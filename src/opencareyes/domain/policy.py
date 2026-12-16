@@ -26,6 +26,8 @@ class AutoPausePolicy:
         preferences: AutoPausePreferences,
         app_rules: Iterable[AppRule],
         manual_break_override: bool = False,
+        *,
+        is_on_break: bool = False,
     ) -> SuppressionDecision:
         reasons: dict[str, list[str]] = {
             "filter": [],
@@ -97,13 +99,13 @@ class AutoPausePolicy:
             # Neither mode treats that time as a completed natural rest.
             and not (fullscreen_reason and explicit_fullscreen_mode is not None)
         ):
-            if not manual_break_override:
+            if not manual_break_override and not is_on_break:
                 suppress("breaks", "idle", "user_returns")
             if (
                 preferences.natural_rest_enabled
                 and snapshot.idle_seconds >= cls.NATURAL_REST_SECONDS
             ):
-                natural_rest = not manual_break_override
+                natural_rest = not manual_break_override and not is_on_break
                 suppress("focus", "natural_rest", "user_returns")
 
         return SuppressionDecision(

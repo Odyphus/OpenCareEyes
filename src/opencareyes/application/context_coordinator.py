@@ -165,6 +165,9 @@ class ContextCoordinator(QObject):
             ),
             self._app_rules(),
             manual_break_override=self._manual_break_override,
+            is_on_break=bool(
+                getattr(self._effects, "is_on_break", False)
+            ),
         )
         if decision == self._applied_decision:
             self._timer.stop()
