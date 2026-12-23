@@ -22,6 +22,12 @@ Windows 10 / 11 · 免费开源 · 无需账号 · 核心功能离线可用
 
 便携版先解压再运行。两个体验版共用设置，切换前从托盘退出程序。[使用说明](使用说明.md) · [版本与校验值](https://github.com/Odyphus/OpenCareEyes/releases/tag/v0.10.0b16) · [反馈问题](https://github.com/Odyphus/OpenCareEyes/issues/new/choose)
 
+## 40 秒看鼬鼬和小汐陪你工作
+
+https://github.com/user-attachments/assets/817dff9d-407b-4352-8632-30a5cbd4e185
+
+[下载横版 MP4](https://github.com/Odyphus/OpenCareEyes/releases/download/v0.10.0b16/OpenCareEyes-Film.mp4) · [下载竖版 MP4](https://github.com/Odyphus/OpenCareEyes/releases/download/v0.10.0b16/OpenCareEyes-Vertical.mp4) · 片中双伙伴来自 v0.10.0b16 体验版，使用时可随时切换。
+
 ## 先试这三个动作
 
 1. **打个招呼。** 首次启动选一位伙伴，或打开「伙伴」切换。单击摸头，长按拖动，松手看它站稳。

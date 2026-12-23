@@ -143,7 +143,10 @@ def main() -> int:
     parser.add_argument("--pet", choices=("snow_ferret", "tide_whale"), default="snow_ferret")
     parser.add_argument(
         "--page",
-        choices=("首页", "伙伴", "屏幕与休息", "陪伴屋", "宠物图鉴", "学习桌", "休息角", "屏幕舒适", "自动日程", "设置"),
+        choices=(
+            "首页", "伙伴", "屏幕与休息", "陪伴屋", "宠物图鉴", "学习桌", "休息角",
+            "屏幕舒适", "免打扰", "自动日程", "设置",
+        ),
         default="首页",
     )
     parser.add_argument("--output", type=Path, required=True)
@@ -188,10 +191,8 @@ def main() -> int:
     QTest.qWait(100)
     panel.show_page(args.page)
     app.processEvents()
-    if args.page == "自动日程":
-        page = panel._stack.currentWidget()
-        page.verticalScrollBar().setValue(420)
-        app.processEvents()
+    # show_page also maps the legacy 自动日程 route to the 免打扰 tab.
+    # The top-level settings container is no longer a scroll area.
     # Native Windows widgets can finish their first paint asynchronously.
     # Waiting for one short paint cycle avoids partially rendered README art.
     QTest.qWait(200)
