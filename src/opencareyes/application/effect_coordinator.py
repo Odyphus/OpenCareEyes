@@ -73,13 +73,11 @@ class EffectCoordinator(QObject):
         self._last_apply_succeeded = True
         self._state = self._build_state(self._intent)
         self._last_result = ReconcileResult(policy=self._state)
-        
+
     @property
     def is_on_break(self) -> bool:
-        """Return whether a scheduled rest is in progress."""
-        return bool(
-            getattr(self._break_reminder, "is_on_break", False)
-        )
+        """A manual or scheduled rest, including one held by a safety pause."""
+        return bool(getattr(self._break_reminder, "is_on_break", False))
 
     @property
     def state(self) -> EffectivePolicyState:

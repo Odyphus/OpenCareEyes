@@ -165,9 +165,7 @@ class ContextCoordinator(QObject):
             ),
             self._app_rules(),
             manual_break_override=self._manual_break_override,
-            is_on_break=bool(
-                getattr(self._effects, "is_on_break", False)
-            ),
+            is_on_break=bool(getattr(self._effects, "is_on_break", False)),
         )
         if decision == self._applied_decision:
             self._timer.stop()
@@ -216,13 +214,12 @@ class ContextCoordinator(QObject):
     def _apply_pending(self) -> None:
         if self._pending_decision is None or self._pending_snapshot is None:
             return
-        decision = self._pending_decision
-        snapshot = self._pending_snapshot
-        report_failure = self._pending_report_failure
-        self._pending_decision = None
-        self._pending_snapshot = None
-        self._pending_report_failure = False
-        self._apply(snapshot, decision, report_failure=report_failure)
+        # A rest can start or end while an idle decision awaits its debounce.
+        self._evaluate(
+            self._pending_snapshot,
+            immediate=True,
+            report_failure=self._pending_report_failure,
+        )
 
     def _apply(
         self,
