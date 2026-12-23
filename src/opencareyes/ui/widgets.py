@@ -12,6 +12,7 @@ from typing import Any
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
+    QBoxLayout,
     QFrame,
     QFormLayout,
     QHBoxLayout,
@@ -22,6 +23,8 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
+
+from opencareyes.i18n import tr
 
 
 def state_value(state: object, path: str, default: Any = None) -> Any:
@@ -58,7 +61,7 @@ def format_duration(seconds: int | float | None, fallback: str = "--") -> str:
     if seconds >= 3600:
         hours, remainder = divmod(seconds, 3600)
         minutes = remainder // 60
-        return f"{hours} 小时 {minutes} 分" if minutes else f"{hours} 小时"
+        return tr('{0} 小时 {1} 分', hours, minutes) if minutes else tr('{0} 小时', hours)
     minutes, secs = divmod(seconds, 60)
     return f"{minutes}:{secs:02d}"
 
@@ -67,37 +70,37 @@ def temperature_description(kelvin: int) -> str:
     """Translate a Kelvin value into a calm, non-medical description."""
 
     if kelvin <= 3200:
-        return "暖色"
+        return tr("暖色")
     if kelvin <= 4300:
-        return "偏暖"
+        return tr("偏暖")
     if kelvin <= 5600:
-        return "自然"
-    return "清爽"
+        return tr("自然")
+    return tr("清爽")
 
 
 def schedule_event_description(event: str) -> str:
     """Return the user-facing display-profile action for a schedule boundary."""
 
     return {
-        "sunset": "切换到夜间方案",
-        "sunrise": "切换到日间方案",
-        "on": "切换到夜间方案",
-        "off": "切换到日间方案",
-        "enable": "切换到夜间方案",
-        "disable": "切换到日间方案",
-    }.get(event, "执行自动化切换")
+        "sunset": tr("切换到夜间方案"),
+        "sunrise": tr("切换到日间方案"),
+        "on": tr("切换到夜间方案"),
+        "off": tr("切换到日间方案"),
+        "enable": tr("切换到夜间方案"),
+        "disable": tr("切换到日间方案"),
+    }.get(event, tr("执行自动化切换"))
 
 
 def display_backend_description(backend: str) -> str:
     """Return a readable label without exposing an internal backend code."""
 
     return {
-        "gamma_ramp": "Windows 显示色彩调节",
-        "windows_night_light": "Windows 夜间模式",
-        "gdi_gamma": "Windows 显示色彩调节",
-        "overlay": "屏幕覆盖层",
-        "GDI Gamma + 覆盖层": "Windows 显示色彩调节与屏幕覆盖层",
-    }.get(str(backend), "系统显示接口")
+        "gamma_ramp": tr("Windows 显示色彩调节"),
+        "windows_night_light": tr("Windows 夜间模式"),
+        "gdi_gamma": tr("Windows 显示色彩调节"),
+        "overlay": tr("屏幕覆盖层"),
+        "GDI Gamma + 覆盖层": tr("Windows 显示色彩调节与屏幕覆盖层"),
+    }.get(str(backend), tr("系统显示接口"))
 
 
 def suppression_reason_description(reason: str) -> str:
@@ -106,32 +109,32 @@ def suppression_reason_description(reason: str) -> str:
     value = str(reason)
     if value.startswith("app:"):
         app_id = value.removeprefix("app:")
-        return f"应用 {app_id}" if app_id else "应用规则"
+        return tr('应用 {0}', app_id) if app_id else tr("应用规则")
     return {
-        "global_pause": "全局暂停",
-        "fullscreen": "全屏应用",
-        "presentation": "演示模式",
-        "d3d_fullscreen": "全屏游戏",
-        "app_rule": "应用规则",
-        "idle": "离开电脑",
-        "natural_rest": "自然休息",
-        "locked": "锁屏",
-        "session_locked": "锁屏",
-        "suspended": "系统睡眠",
-        "system_suspended": "系统睡眠",
-        "hdr_active": "HDR 已开启",
-    }.get(value, "未知情境")
+        "global_pause": tr("全局暂停"),
+        "fullscreen": tr("全屏应用"),
+        "presentation": tr("演示模式"),
+        "d3d_fullscreen": tr("全屏游戏"),
+        "app_rule": tr("应用规则"),
+        "idle": tr("离开电脑"),
+        "natural_rest": tr("自然休息"),
+        "locked": tr("锁屏"),
+        "session_locked": tr("锁屏"),
+        "suspended": tr("系统睡眠"),
+        "system_suspended": tr("系统睡眠"),
+        "hdr_active": tr("HDR 已开启"),
+    }.get(value, tr("未知情境"))
 
 
 def feature_description(feature: str) -> str:
     """Translate a feature identifier for status and accessibility text."""
 
     return {
-        "breaks": "暂停休息",
-        "focus": "隐藏专注",
-        "filter": "暂停色温",
-        "dimmer": "暂停调暗",
-    }.get(str(feature), "未知功能")
+        "breaks": tr("暂停休息"),
+        "focus": tr("隐藏专注"),
+        "filter": tr("暂停色温"),
+        "dimmer": tr("暂停调暗"),
+    }.get(str(feature), tr("未知功能"))
 
 
 def set_accessible(widget: QWidget, name: str, description: str = "") -> QWidget:
@@ -139,6 +142,13 @@ def set_accessible(widget: QWidget, name: str, description: str = "") -> QWidget
     if description:
         widget.setAccessibleDescription(description)
     return widget
+
+
+def fit_action_row(row: QBoxLayout, width: int) -> None:
+    """Stack action buttons when translated labels need more room."""
+    row.setDirection(QBoxLayout.LeftToRight)
+    if row.sizeHint().width() > width:
+        row.setDirection(QBoxLayout.TopToBottom)
 
 
 class PageHeader(QWidget):
@@ -153,7 +163,7 @@ class PageHeader(QWidget):
 
         title_label = QLabel(title)
         title_label.setObjectName("pageTitle")
-        title_label.setAccessibleName(f"页面标题：{title}")
+        title_label.setAccessibleName(tr('页面标题：{0}', title))
         layout.addWidget(title_label)
 
         description_label = QLabel(description)
@@ -181,7 +191,7 @@ class Card(QFrame):
         if title:
             heading = QLabel(title)
             heading.setObjectName("cardTitle")
-            heading.setAccessibleName(f"分区：{title}")
+            heading.setAccessibleName(tr('分区：{0}', title))
             self.body.addWidget(heading)
         if description:
             copy = QLabel(description)
@@ -226,7 +236,7 @@ class Disclosure(QFrame):
     def set_expanded(self, expanded: bool) -> None:
         self.toggle.setChecked(expanded)
         self.toggle.setArrowType(Qt.DownArrow if expanded else Qt.RightArrow)
-        self.toggle.setAccessibleName(f'{"收起" if expanded else "展开"}{self._title}')
+        self.toggle.setAccessibleName(f'{tr("收起") if expanded else tr("展开")}{self._title}')
         self.contents.setVisible(expanded)
 
 
@@ -239,7 +249,7 @@ class StatusCard(Card):
         heading_row.setSpacing(8)
         heading = QLabel(title)
         heading.setObjectName("statusCardTitle")
-        self.badge = QLabel("未启用")
+        self.badge = QLabel(tr("未启用"))
         self.badge.setObjectName("statusBadge")
         heading_row.addWidget(heading)
         heading_row.addStretch()
@@ -264,7 +274,7 @@ class StatusCard(Card):
         active_text: str = "运行中",
         inactive_text: str = "未启用",
     ) -> None:
-        self.badge.setText(active_text if enabled else inactive_text)
+        self.badge.setText(tr(active_text if enabled else inactive_text))
         self.badge.setProperty("active", enabled)
         self.badge.style().unpolish(self.badge)
         self.badge.style().polish(self.badge)

@@ -2,6 +2,7 @@
 """PyInstaller specification for the portable, single-file Windows build."""
 
 from importlib.metadata import distribution
+import os
 
 from scripts.release_version import resolve_release_version
 
@@ -17,6 +18,8 @@ from PyInstaller.utils.win32.versioninfo import (
 
 
 _distribution = distribution("opencareyes")
+_multilingual = os.environ.get("OPENCAREYES_BUILD_MULTILINGUAL") == "1"
+_app_name = "OpenCareEyes_Multilingual" if _multilingual else "OpenCareEyes"
 _distribution_path = _distribution._path
 _metadata_file = _distribution_path / "METADATA"
 _version = _distribution.version
@@ -56,6 +59,7 @@ a = Analysis(
     binaries=[],
     datas=[
         ("assets", "assets"),
+        ("artwork/companion/rig-parts.png", "artwork/companion"),
         ("LICENSE", "."),
         ("THIRD_PARTY_NOTICES.md", "."),
         ("licenses", "licenses"),
@@ -101,6 +105,8 @@ _metadata_seen = False
 _filtered_datas = []
 for entry in a.datas:
     destination = entry[0].replace("\\", "/").lower()
+    if destination.startswith("assets/i18n/") and not _multilingual:
+        continue
     if destination.startswith(_metadata_prefix):
         if destination == _metadata_destination and not _metadata_seen:
             _filtered_datas.append(entry)
@@ -151,7 +157,7 @@ exe = EXE(
     a.binaries,
     a.datas,
     [],
-    name="OpenCareEyes",
+    name=_app_name,
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,

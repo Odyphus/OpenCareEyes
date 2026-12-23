@@ -6,7 +6,7 @@ from PySide6.QtCore import QPoint, QRect, QRectF, Signal, Qt
 from PySide6.QtGui import QColor, QFont, QMouseEvent, QPainter, QPalette, QPen
 from PySide6.QtWidgets import (
     QApplication,
-    QGridLayout,
+    QBoxLayout,
     QHBoxLayout,
     QLabel,
     QMenu,
@@ -15,6 +15,9 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
+
+from opencareyes.i18n import active_language, tr
+from opencareyes.ui.widgets import fit_action_row
 
 
 _THEMES = {
@@ -71,8 +74,8 @@ class PetBubble(QWidget):
         self.setAttribute(Qt.WA_ShowWithoutActivating)
         self.setAttribute(Qt.WA_DeleteOnClose, False)
         self.setFixedSize(342, 194)
-        self.setAccessibleName('桌面伙伴快捷气泡')
-        self.setToolTip('按住空白处可拖动快捷气泡')
+        self.setAccessibleName(tr('桌面伙伴快捷气泡'))
+        self.setToolTip(tr('按住空白处可拖动快捷气泡'))
         self.setCursor(Qt.OpenHandCursor)
 
         self._build_ui()
@@ -101,22 +104,23 @@ class PetBubble(QWidget):
 
         header = QHBoxLayout()
         header.setSpacing(8)
-        self._title = QLabel('伙伴在陪你')
+        self._title = QLabel(tr('伙伴在陪你'))
+        self._title.setWordWrap(active_language() != 'zh-CN')
         self._title.setFont(QFont('Microsoft YaHei UI', 10, QFont.DemiBold))
-        self._title.setAccessibleName('伙伴状态')
+        self._title.setAccessibleName(tr('伙伴状态'))
         self._title.setAttribute(Qt.WA_TransparentForMouseEvents)
         header.addWidget(self._title, 1)
 
         self._interact = QToolButton(self)
-        self._interact.setText('互动')
-        self._interact.setAccessibleName('和伙伴互动')
+        self._interact.setText(tr('互动'))
+        self._interact.setAccessibleName(tr('和伙伴互动'))
         self._interact.setFocusPolicy(Qt.StrongFocus)
         self._interact.setPopupMode(QToolButton.InstantPopup)
         interaction_menu = QMenu(self._interact)
         self._interaction_actions = {}
         for label, event in (
-            ('摸摸头', 'click'), ('玩一会儿', 'item.play'),
-            ('伸个懒腰', 'item.stretch'), ('打个招呼', 'item.wave'),
+            (tr('摸摸头'), 'click'), (tr('玩一会儿'), 'item.play'),
+            (tr('伸个懒腰'), 'item.stretch'), (tr('打个招呼'), 'item.wave'),
         ):
             action = interaction_menu.addAction(label)
             self._interaction_actions[event] = action
@@ -130,39 +134,38 @@ class PetBubble(QWidget):
         self._close.setText('×')
         self._close.setFixedSize(24, 24)
         self._close.setCursor(Qt.PointingHandCursor)
-        self._close.setAccessibleName('关闭伙伴快捷气泡')
-        self._close.setToolTip('关闭')
+        self._close.setAccessibleName(tr('关闭伙伴快捷气泡'))
+        self._close.setToolTip(tr('关闭'))
         self._close.setFocusPolicy(Qt.StrongFocus)
         self._close.clicked.connect(self._close_requested)
         header.addWidget(self._close)
         layout.addLayout(header)
 
-        self._detail = QLabel('距离下次休息')
+        self._detail = QLabel(tr('距离下次休息'))
         self._detail.setFont(QFont('Microsoft YaHei UI', 9))
         self._detail.setWordWrap(True)
-        self._detail.setAccessibleName('伙伴状态说明')
+        self._detail.setAccessibleName(tr('伙伴状态说明'))
         self._detail.setAttribute(Qt.WA_TransparentForMouseEvents)
         layout.addWidget(self._detail)
 
         self._countdown = QLabel('--:--')
         self._countdown.setFont(QFont('Microsoft YaHei UI', 20, QFont.DemiBold))
-        self._countdown.setAccessibleName('休息倒计时')
+        self._countdown.setAccessibleName(tr('休息倒计时'))
         self._countdown.setAttribute(Qt.WA_TransparentForMouseEvents)
         layout.addWidget(self._countdown)
 
         self._tools_widget = QWidget(self)
-        tools = QGridLayout(self._tools_widget)
+        tools = self._tools_layout = QBoxLayout(QBoxLayout.LeftToRight, self._tools_widget)
         tools.setContentsMargins(0, 0, 0, 0)
-        tools.setHorizontalSpacing(7)
-        tools.setVerticalSpacing(7)
+        tools.setSpacing(7)
         definitions = (
-            ('rest', '立即休息'),
-            ('timer', '计时器'),
-            ('note', '便签'),
-            ('status', '状态'),
+            ('rest', tr('立即休息')),
+            ('timer', tr('计时器')),
+            ('note', tr('便签')),
+            ('status', tr('状态')),
         )
         self._tool_buttons: dict[str, QPushButton] = {}
-        for column, (tool_id, label) in enumerate(definitions):
+        for tool_id, label in definitions:
             button = QPushButton(label)
             button.setCursor(Qt.PointingHandCursor)
             button.setAccessibleName(label)
@@ -170,33 +173,35 @@ class PetBubble(QWidget):
             button.clicked.connect(
                 lambda _checked=False, selected=tool_id: self.tool_requested.emit(selected)
             )
-            tools.addWidget(button, 0, column)
+            tools.addWidget(button)
             self._tool_buttons[tool_id] = button
         layout.addWidget(self._tools_widget)
 
         self._rest_actions_widget = QWidget(self)
-        rest_actions = QHBoxLayout(self._rest_actions_widget)
+        rest_actions = self._rest_actions_layout = QBoxLayout(
+            QBoxLayout.LeftToRight, self._rest_actions_widget
+        )
         rest_actions.setContentsMargins(0, 0, 0, 0)
         rest_actions.setSpacing(8)
 
-        self._start_due_button = QPushButton('现在休息')
+        self._start_due_button = QPushButton(tr('现在休息'))
         self._start_due_button.setCursor(Qt.PointingHandCursor)
-        self._start_due_button.setAccessibleName('现在开始本次休息')
+        self._start_due_button.setAccessibleName(tr('现在开始本次休息'))
         self._start_due_button.setFocusPolicy(Qt.StrongFocus)
         self._start_due_button.clicked.connect(self._request_start_due)
         rest_actions.addWidget(self._start_due_button)
 
         self._snooze_button = QToolButton(self)
-        self._snooze_button.setText('稍后提醒')
+        self._snooze_button.setText(tr('稍后提醒'))
         self._snooze_button.setPopupMode(QToolButton.InstantPopup)
         self._snooze_button.setCursor(Qt.PointingHandCursor)
-        self._snooze_button.setAccessibleName('选择稍后提醒时间')
+        self._snooze_button.setAccessibleName(tr('选择稍后提醒时间'))
         self._snooze_button.setFocusPolicy(Qt.StrongFocus)
         self._snooze_menu = QMenu(self._snooze_button)
-        self._snooze_menu.setAccessibleName('稍后提醒时间')
+        self._snooze_menu.setAccessibleName(tr('稍后提醒时间'))
         self._snooze_actions = {}
         for minutes in (5, 10, 30):
-            action = self._snooze_menu.addAction(f'{minutes} 分钟')
+            action = self._snooze_menu.addAction(tr('{0} 分钟', minutes))
             action.triggered.connect(
                 lambda _checked=False, value=minutes: self._request_snooze(value)
             )
@@ -204,9 +209,9 @@ class PetBubble(QWidget):
         self._snooze_button.setMenu(self._snooze_menu)
         rest_actions.addWidget(self._snooze_button)
 
-        self._skip_button = QPushButton('本次跳过')
+        self._skip_button = QPushButton(tr('本次跳过'))
         self._skip_button.setCursor(Qt.PointingHandCursor)
-        self._skip_button.setAccessibleName('跳过本次休息提醒')
+        self._skip_button.setAccessibleName(tr('跳过本次休息提醒'))
         self._skip_button.setFocusPolicy(Qt.StrongFocus)
         self._skip_button.clicked.connect(self._request_skip)
         rest_actions.addWidget(self._skip_button)
@@ -232,12 +237,12 @@ class PetBubble(QWidget):
         self,
         anchor,
         *,
-        title: str = '该休息一下眼睛了',
-        detail: str = '看看远处，让眼睛放松一下。',
+        title: str | None = None,
+        detail: str | None = None,
     ) -> None:
         self._set_mode('rest_prompt')
-        self._title.setText(str(title))
-        self._detail.setText(str(detail))
+        self._title.setText(tr('该休息一下眼睛了') if title is None else str(title))
+        self._detail.setText(tr('看看远处，让眼睛放松一下。') if detail is None else str(detail))
         self.show_for(anchor)
 
     def clear_rest_prompt(self) -> None:
@@ -326,6 +331,14 @@ class PetBubble(QWidget):
 
         self._focusable = bool(focusable)
         self.setAttribute(Qt.WA_ShowWithoutActivating, not self._focusable)
+        if active_language() != 'zh-CN':
+            layout = self.layout()
+            margins = layout.contentsMargins()
+            row = self._rest_actions_layout if self.is_rest_prompt_active else self._tools_layout
+            fit_action_row(row, self.width() - margins.left() - margins.right())
+            self.setFixedHeight(max(
+                194, layout.totalHeightForWidth(self.width()), layout.sizeHint().height()
+            ))
         self._anchor_target = anchor
         self._anchor_rect = self._resolve_anchor(anchor)
         self._position_for_anchor(self._anchor_rect)

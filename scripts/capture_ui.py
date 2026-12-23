@@ -36,6 +36,7 @@ from opencareyes.state import (
     GlobalPauseState,
     PetCatalogEntryState,
     PetCatalogState,
+    PetState,
 )
 from opencareyes.ui.main_panel import MainPanel
 from opencareyes.ui.break_overlay import BreakOverlay
@@ -47,7 +48,7 @@ class DemoController(QObject):
     operation_failed = Signal(str, str)
     notification_requested = Signal(str, str)
 
-    def __init__(self, theme: str):
+    def __init__(self, theme: str, pet_id: str = "snow_ferret"):
         super().__init__()
         next_event = datetime.now().astimezone() + timedelta(hours=2, minutes=18)
         self.state = AppState(
@@ -113,16 +114,22 @@ class DemoController(QObject):
                 mode="20-20-20",
                 short_remaining=18 * 60 + 24,
             ),
+            companion=PetState(pet_id=pet_id),
             pet_catalog=PetCatalogState(
                 available_pets=(
                     PetCatalogEntryState(
                         pet_id="snow_ferret",
-                        display_name="鼬鼬 · 白鼬",
+                        display_name="鼬鼬",
                         pack_version="3.6.0",
                         preview_path="preview.png",
                     ),
+                    PetCatalogEntryState(
+                        pet_id="tide_whale",
+                        display_name="小汐 · 蓝鲸",
+                        preview_path="preview.png",
+                    ),
                 ),
-                active_pet_id="snow_ferret",
+                active_pet_id=pet_id,
             ),
         )
 
@@ -133,16 +140,20 @@ class DemoController(QObject):
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--theme", choices=("light", "dark"), required=True)
+    parser.add_argument("--pet", choices=("snow_ferret", "tide_whale"), default="snow_ferret")
     parser.add_argument(
         "--page",
-        choices=("陪伴屋", "宠物图鉴", "学习桌", "休息角", "屏幕舒适", "自动日程", "设置"),
-        default="陪伴屋",
+        choices=("首页", "伙伴", "屏幕与休息", "陪伴屋", "宠物图鉴", "学习桌", "休息角", "屏幕舒适", "自动日程", "设置"),
+        default="首页",
     )
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--rest-scene", choices=("gaze", "snow_breathing", "stretch", "sleep"))
     args = parser.parse_args()
 
     app = QApplication.instance() or QApplication(sys.argv)
+    app.theme_snapshot = SimpleNamespace(
+        resolved=args.theme, high_contrast=False, motion_profile='reduced'
+    )
     fonts_dir = Path(os.environ.get("WINDIR", r"C:\Windows")) / "Fonts"
     for filename in ("segoeui.ttf", "msyh.ttc"):
         path = fonts_dir / filename
@@ -157,7 +168,7 @@ def main() -> int:
         panel.resize(1280, 720)
         panel.apply_theme(SimpleNamespace(resolved=args.theme, high_contrast=False,
                                           motion_profile='reduced'))
-        state = DemoController(args.theme).state
+        state = DemoController(args.theme, args.pet).state
         panel.render(replace(state, breaks=replace(state.breaks, phase='resting',
                                                   remaining=20, rest_scene=args.rest_scene)))
         app.processEvents()
@@ -167,7 +178,7 @@ def main() -> int:
         panel.close()
         return 0 if saved else 1
     repository = PetAssetRepository(PetPackRegistry(PETS_DIR))
-    panel = MainPanel(DemoController(args.theme), asset_repository=repository)
+    panel = MainPanel(DemoController(args.theme, args.pet), asset_repository=repository)
     # The offscreen plugin exposes an 800 px virtual desktop. Keep the real
     # 980x720 product layout for documentation captures instead of triggering
     # the compact responsive fallback used on genuinely small screens.
@@ -198,6 +209,7 @@ def main() -> int:
         panel.render(frame)
         saved = frame.save(str(args.output), "PNG")
     panel.close()
+    repository.shutdown()
     return 0 if saved else 1
 
 

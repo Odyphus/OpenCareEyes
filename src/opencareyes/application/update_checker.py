@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from PySide6.QtCore import QObject, QRunnable, QThreadPool, Qt, Signal, Slot
 
+from opencareyes.i18n import tr
 from opencareyes.application.update_service import ManualUpdateService
 from opencareyes.state import UpdateState
 
@@ -79,5 +80,5 @@ class UpdateChecker(QObject):
         if state.status == "failed":
             self.operation_failed.emit(
                 "update_check",
-                "检查更新失败，请检查网络连接后重试。",
+                tr("检查更新失败，请检查网络连接后重试。"),
             )

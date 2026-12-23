@@ -7,6 +7,7 @@ import time
 from dataclasses import replace
 from PySide6.QtCore import QObject, Signal
 
+from opencareyes.i18n import tr
 from opencareyes.domain.context import FeatureSuppression, SuppressionDecision
 from opencareyes.domain.runtime import (
     DesiredEffectState,
@@ -191,8 +192,8 @@ class EffectCoordinator(QObject):
         except _TransitionError as exc:
             self._last_apply_succeeded = False
             self._intent = previous_intent
-            feature_text = _FEATURE_TEXT.get(exc.feature, "运行时效果")
-            message = f"{feature_text}未能应用，请重试。"
+            feature_text = tr(_FEATURE_TEXT.get(exc.feature, "运行时效果"))
+            message = tr('{0}未能应用，请重试。', feature_text)
             failure = ReconcileFailure(exc.feature, str(exc))
             log.error("Effect reconciliation failed [%s]: %s", exc.feature, exc)
             self.operation_failed.emit("context_effect", message)
@@ -212,7 +213,7 @@ class EffectCoordinator(QObject):
         except Exception as exc:  # defensive service boundary
             self._last_apply_succeeded = False
             self._intent = previous_intent
-            message = "运行时效果未能应用，请重试。"
+            message = tr("运行时效果未能应用，请重试。")
             log.exception("Unexpected effect reconciliation failure")
             self.operation_failed.emit("context_effect", message)
             rollback_succeeded = self._restore_before_state(
@@ -378,7 +379,7 @@ class EffectCoordinator(QObject):
 
         if reminder is None:
             if desired and not intent.global_pause and not suppressed:
-                raise _TransitionError("breaks", "休息提醒服务不可用")
+                raise _TransitionError("breaks", tr("休息提醒服务不可用"))
             return
 
         try:
@@ -434,7 +435,7 @@ class EffectCoordinator(QObject):
             raise _TransitionError("breaks", str(exc)) from exc
 
         if not bool(getattr(reminder, "enabled", False)):
-            raise _TransitionError("breaks", "服务未进入启用状态")
+            raise _TransitionError("breaks", tr("服务未进入启用状态"))
 
     @staticmethod
     def _apply_toggle(
@@ -451,7 +452,7 @@ class EffectCoordinator(QObject):
     ) -> object | None:
         if service is None:
             if target:
-                raise _TransitionError(feature, "所需服务不可用")
+                raise _TransitionError(feature, tr("所需服务不可用"))
             return None
         actual = bool(getattr(service, "enabled", False))
         pending = bool(getattr(service, "pending", False))
@@ -461,33 +462,33 @@ class EffectCoordinator(QObject):
             if target and force_barrier:
                 if not actual:
                     if enable is None:
-                        raise RuntimeError("服务无法启用")
+                        raise RuntimeError(tr("服务无法启用"))
                     result = enable()
                 elif update_parameter is not None:
                     result = update_parameter()
                 else:
                     result = True
                 if result is False:
-                    raise RuntimeError("原生操作被拒绝")
+                    raise RuntimeError(tr("原生操作被拒绝"))
                 operation_result = result
             elif target and (not actual or pending_target is False):
                 if pending_target is True and not actual:
                     if parameter_changed and update_parameter is not None:
                         result = update_parameter()
                         if result is False:
-                            raise RuntimeError("参数应用失败")
+                            raise RuntimeError(tr("参数应用失败"))
                         operation_result = result
                     return EffectCoordinator._request_token(operation_result)
                 if enable is None:
-                    raise RuntimeError("服务无法启用")
+                    raise RuntimeError(tr("服务无法启用"))
                 result = enable()
                 if result is False:
-                    raise RuntimeError("原生操作被拒绝")
+                    raise RuntimeError(tr("原生操作被拒绝"))
                 operation_result = result
             elif target and parameter_changed and update_parameter is not None:
                 result = update_parameter()
                 if result is False:
-                    raise RuntimeError("参数应用失败")
+                    raise RuntimeError(tr("参数应用失败"))
                 operation_result = result
             elif not target and force_barrier:
                 request_disable = getattr(service, "request_disable", None)
@@ -501,7 +502,7 @@ class EffectCoordinator(QObject):
                 else:
                     result = True
                 if result is False:
-                    raise RuntimeError("原生操作被拒绝")
+                    raise RuntimeError(tr("原生操作被拒绝"))
                 operation_result = result
             elif not target and (actual or pending_target is True):
                 if pending_target is False and actual:
@@ -513,7 +514,7 @@ class EffectCoordinator(QObject):
                     else service.disable()
                 )
                 if result is False:
-                    raise RuntimeError("原生操作被拒绝")
+                    raise RuntimeError(tr("原生操作被拒绝"))
                 operation_result = result
         except _TransitionError:
             raise
@@ -523,7 +524,7 @@ class EffectCoordinator(QObject):
         if bool(getattr(service, "pending", pending)):
             return EffectCoordinator._request_token(operation_result)
         if bool(getattr(service, "enabled", False)) != bool(target):
-            raise _TransitionError(feature, "服务未进入请求的状态")
+            raise _TransitionError(feature, tr("服务未进入请求的状态"))
         return None
 
     @staticmethod
@@ -611,15 +612,15 @@ class EffectCoordinator(QObject):
                         else update(level)
                     )
                     if result is False:
-                        raise RuntimeError("原生回滚操作被拒绝")
+                        raise RuntimeError(tr("原生回滚操作被拒绝"))
                 elif actual or pending_target is True:
                     result = service.disable()
                     if result is False:
-                        raise RuntimeError("原生回滚操作被拒绝")
+                        raise RuntimeError(tr("原生回滚操作被拒绝"))
                 if not bool(getattr(service, "pending", False)) and (
                     bool(getattr(service, "enabled", False)) != bool(enabled)
                 ):
-                    raise RuntimeError("回滚状态验证失败")
+                    raise RuntimeError(tr("回滚状态验证失败"))
             except Exception as exc:  # fault-injection boundary
                 failures.append(f"{name}: {exc}")
 
@@ -656,7 +657,7 @@ class EffectCoordinator(QObject):
                         or bool(getattr(reminder, "paused", False))
                         != bool(before["break_paused"])
                     ):
-                        raise RuntimeError("回滚状态验证失败")
+                        raise RuntimeError(tr("回滚状态验证失败"))
             except Exception as exc:
                 failures.append(f"breaks: {exc}")
         self._auto_paused_breaks = bool(before["auto_paused"])
@@ -665,7 +666,7 @@ class EffectCoordinator(QObject):
             log.error("Effect compensation incomplete: %s", "; ".join(failures))
             self.operation_failed.emit(
                 "context_compensation",
-                "效果回滚不完整，请重启 OpenCareEyes 后检查设置。",
+                tr("效果回滚不完整，请重启 OpenCareEyes 后检查设置。"),
             )
         return not failures
 
@@ -704,9 +705,9 @@ class EffectCoordinator(QObject):
                 effective_enabled=actual and not bool(reasons),
                 suppressed_by=tuple(dict.fromkeys(reasons)),
                 resume_condition=(
-                    "等待手动恢复"
+                    tr("等待手动恢复")
                     if global_reason
-                    else _RESUME_TEXT.get(resume_condition, "情境结束后恢复")
+                    else tr(_RESUME_TEXT.get(resume_condition, "情境结束后恢复"))
                 ),
             )
 

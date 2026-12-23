@@ -6,6 +6,7 @@ import logging
 
 from PySide6.QtCore import QObject, QTimer, Signal
 
+from opencareyes.i18n import tr
 from opencareyes.domain.context import (
     AppRule,
     AutoPausePreferences,
@@ -265,7 +266,7 @@ class ContextCoordinator(QObject):
             log.error("Context effect application failed: %s", detail)
             self.operation_failed.emit(
                 "context_effect",
-                "情境切换效果未能应用，请重试。",
+                tr("情境切换效果未能应用，请重试。"),
             )
         self._publish()
 
@@ -310,7 +311,7 @@ class ContextCoordinator(QObject):
             self._availability_error_reported = True
             self.operation_failed.emit(
                 "context_unavailable",
-                "情境检测不可用，已解除非安全自动暂停",
+                tr("情境检测不可用，已解除非安全自动暂停"),
             )
 
     def _to_context_state(self, snapshot: ContextSnapshot) -> ContextState:

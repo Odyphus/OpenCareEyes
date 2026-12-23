@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import re
-from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 
 from opencareyes.constants import APP_VERSION
@@ -12,11 +11,14 @@ from opencareyes.state import UpdateState
 
 
 RELEASE_API_URL = "https://api.github.com/repos/Odyphus/OpenCareEyes/releases/latest"
+PREVIEW_API_URL = "https://api.github.com/repos/Odyphus/OpenCareEyes/releases?per_page=30"
+RELEASE_PAGE = "https://github.com/Odyphus/OpenCareEyes/releases/tag/"
 _MAX_RESPONSE_BYTES = 1024 * 1024
-_STABLE_VERSION = re.compile(
+_VERSION = re.compile(
     r"^v?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)"
-    r"(?:\+[0-9A-Za-z.-]+)?$"
+    r"(?:(a|b|rc)([1-9]\d*))?(?:\+[0-9A-Za-z.-]+)?$"
 )
+_PHASE = {"a": 0, "b": 1, "rc": 2, None: 3}
 _PRERELEASE_VERSION = re.compile(
     r"^v?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)"
     r"-[0-9A-Za-z.-]+(?:\+[0-9A-Za-z.-]+)?$"
@@ -42,12 +44,13 @@ class ManualUpdateService:
 
     def check_for_updates(self) -> UpdateState:
         self._state = UpdateState("checking", self._current_version)
-        current = _parse_stable_version(self._current_version)
+        current = _version_key(self._current_version)
         if current is None:
             return self._finish(UpdateState("failed", self._current_version))
 
+        preview = current[3] < _PHASE[None]
         request = Request(
-            RELEASE_API_URL,
+            PREVIEW_API_URL if preview else RELEASE_API_URL,
             headers={
                 "Accept": "application/vnd.github+json",
                 "User-Agent": "OpenCareEyes-UpdateCheck",
@@ -67,38 +70,38 @@ class ManualUpdateService:
             if callable(close):
                 close()
 
-        if not isinstance(payload, dict):
+        if not isinstance(payload, list if preview else dict):
             return self._finish(UpdateState("failed", self._current_version))
-        if payload.get("draft") is True or payload.get("prerelease") is True:
-            return self._finish(UpdateState("up_to_date", self._current_version))
-
-        latest_text = payload.get("tag_name")
-        if isinstance(latest_text, str) and _PRERELEASE_VERSION.fullmatch(
-            latest_text.strip()
-        ):
-            return self._finish(UpdateState("up_to_date", self._current_version))
-        latest = _parse_stable_version(latest_text)
-        if latest is None:
+        candidates = []
+        for release in payload if preview else [payload]:
+            if not isinstance(release, dict):
+                continue
+            tag = release.get("tag_name")
+            key = _version_key(tag)
+            if not preview and (
+                release.get("draft")
+                or release.get("prerelease")
+                or (key and key[3] < _PHASE[None])
+                or (isinstance(tag, str) and _PRERELEASE_VERSION.fullmatch(tag))
+            ):
+                return self._finish(UpdateState("up_to_date", self._current_version))
+            if release.get("draft") or key is None:
+                continue
+            # A preview tag may also be marked as a stable release by mistake.
+            # Tag syntax determines version order, including b9 < b10 < rc1 < final.
+            candidates.append((key, tag, release))
+        if not candidates:
             return self._finish(UpdateState("failed", self._current_version))
-        normalized_latest = ".".join(str(part) for part in latest)
-        release_url = _validated_release_url(payload.get("html_url"))
-        if latest > current:
-            if release_url is None:
-                return self._finish(UpdateState("failed", self._current_version))
-            return self._finish(
-                UpdateState(
-                    "available",
-                    self._current_version,
-                    normalized_latest,
-                    release_url,
-                )
-            )
+        latest, tag, release = max(candidates, key=lambda entry: entry[0])
+        release_url = RELEASE_PAGE + tag
+        if release.get("html_url") != release_url:
+            return self._finish(UpdateState("failed", self._current_version))
         return self._finish(
             UpdateState(
-                "up_to_date",
+                "available" if latest > current else "up_to_date",
                 self._current_version,
-                normalized_latest,
-                release_url or "",
+                tag.removeprefix("v").split("+", 1)[0],
+                release_url,
             )
         )
 
@@ -110,22 +113,11 @@ class ManualUpdateService:
         return state
 
 
-def _parse_stable_version(value: object) -> tuple[int, int, int] | None:
-    if not isinstance(value, str):
+def _version_key(value: object) -> tuple[int, int, int, int, int] | None:
+    if not isinstance(value, str) or len(value) > 80:
         return None
-    match = _STABLE_VERSION.fullmatch(value.strip())
+    match = _VERSION.fullmatch(value)
     if match is None:
         return None
-    return tuple(int(part) for part in match.groups())
-
-
-def _validated_release_url(value: object) -> str | None:
-    if not isinstance(value, str):
-        return None
-    parsed = urlparse(value)
-    if parsed.scheme != "https" or parsed.netloc.lower() != "github.com":
-        return None
-    prefix = "/Odyphus/OpenCareEyes/releases/"
-    if not parsed.path.startswith(prefix):
-        return None
-    return value
+    major, minor, patch, phase, serial = match.groups()
+    return int(major), int(minor), int(patch), _PHASE[phase], int(serial or 0)

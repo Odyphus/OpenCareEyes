@@ -10,6 +10,7 @@ from typing import Protocol
 
 from PySide6.QtCore import QObject, Qt, Signal, Slot
 
+from opencareyes.i18n import tr
 from opencareyes.platform.windows_event_hub import WindowsEventHub
 
 if sys.platform == "win32":
@@ -88,14 +89,14 @@ def parse_hotkey(sequence: str) -> tuple[str, int, int]:
 
     tokens = [token.strip().casefold() for token in sequence.split("+")]
     if not tokens or any(not token for token in tokens):
-        raise ValueError("快捷键不能为空")
+        raise ValueError(tr("快捷键不能为空"))
     tokens = [_MODIFIER_ALIASES.get(token, token) for token in tokens]
     modifiers = {token for token in tokens if token in _MODIFIER_ORDER}
     keys = [token for token in tokens if token not in _MODIFIER_ORDER]
     if len(keys) != 1 or not modifiers:
-        raise ValueError("快捷键必须包含修饰键和一个按键")
+        raise ValueError(tr("快捷键必须包含修饰键和一个按键"))
     if len(tokens) != len(modifiers) + 1:
-        raise ValueError("快捷键包含重复按键")
+        raise ValueError(tr("快捷键包含重复按键"))
 
     key = keys[0]
     if len(key) == 1 and ("a" <= key <= "z" or "0" <= key <= "9"):
@@ -105,7 +106,7 @@ def parse_hotkey(sequence: str) -> tuple[str, int, int]:
     else:
         virtual_key = _SPECIAL_KEYS.get(key, 0)
     if not virtual_key:
-        raise ValueError(f"不支持的快捷键按键：{key}")
+        raise ValueError(tr('不支持的快捷键按键：{0}', key))
 
     if api is None:
         modifier_bits = {
@@ -208,17 +209,17 @@ class HotkeyManager(QObject):
         """Install the complete mapping or restore the previous mapping."""
 
         if not self.available:
-            self.registration_failed.emit("", "系统全局快捷键不可用")
+            self.registration_failed.emit("", tr("系统全局快捷键不可用"))
             return False
         parsed: list[tuple[str, int, int, Callable]] = []
         seen: set[str] = set()
         try:
             for raw_sequence, callback in mapping.items():
                 if not callable(callback):
-                    raise ValueError("快捷键回调不可调用")
+                    raise ValueError(tr("快捷键回调不可调用"))
                 canonical, modifiers, key = parse_hotkey(raw_sequence)
                 if canonical in seen:
-                    raise ValueError(f"快捷键冲突：{canonical}")
+                    raise ValueError(tr('快捷键冲突：{0}', canonical))
                 seen.add(canonical)
                 parsed.append((canonical, modifiers, key, callback))
         except ValueError as exc:
@@ -236,9 +237,9 @@ class HotkeyManager(QObject):
                 if sequence not in self._registered
             ]
             restore_failed = self._install_parsed(missing)
-            message = "无法释放现有快捷键"
+            message = tr("无法释放现有快捷键")
             if restore_failed is not None:
-                message += f"；旧快捷键恢复不完整：{restore_failed}"
+                message += tr('；旧快捷键恢复不完整：{0}', restore_failed)
             self.registration_failed.emit("", message)
             return False
         failed_sequence = self._install_parsed(parsed)
@@ -252,9 +253,9 @@ class HotkeyManager(QObject):
         ]
         # parse_hotkey returns canonical, modifiers, key, matching _install_parsed.
         restore_failed = self._install_parsed(previous_parsed)
-        message = f"快捷键被其他程序占用：{failed_sequence}"
+        message = tr('快捷键被其他程序占用：{0}', failed_sequence)
         if restore_failed is not None:
-            message += f"；旧快捷键恢复不完整：{restore_failed}"
+            message += tr('；旧快捷键恢复不完整：{0}', restore_failed)
         self.registration_failed.emit(failed_sequence, message)
         return False
 
@@ -313,5 +314,5 @@ class HotkeyManager(QObject):
             log.exception("Hotkey callback failed: %s", hotkey)
             self.callback_failed.emit(
                 hotkey,
-                "快捷键操作未能完成，请在主界面重试。",
+                tr("快捷键操作未能完成，请在主界面重试。"),
             )

@@ -7,6 +7,7 @@ image at a time. High-frequency frame updates therefore stay out of AppState.
 
 from __future__ import annotations
 
+import logging
 import math
 import time
 from collections import OrderedDict
@@ -14,8 +15,10 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any, Callable
 
-from PySide6.QtCore import QObject, QTimer, Signal, Slot
+from PySide6.QtCore import QObject, QTimer, Qt, Signal, Slot
 from PySide6.QtGui import QImage
+
+from opencareyes.ui.companion_motion import ACTIVE, CONTINUOUS, CompanionRig
 
 
 class PetAnimator(QObject):
@@ -46,6 +49,10 @@ class PetAnimator(QObject):
         self._surface_visible = False
         self._reduced_motion = False
         self._clock = clock or time.monotonic
+        self._rig: CompanionRig | None = None
+        self._rig_active = False
+        self._render_extent = 384
+        self._rig_last: float | None = None
         self._frame_deadline: float | None = None
         self._cache_limit = max(1, int(cache_limit))
         self._cache_limit_bytes = max(1, int(cache_limit_bytes))
@@ -89,6 +96,38 @@ class PetAnimator(QObject):
         if changed:
             self.clear_cache()
             self.stop(clear_frame=True)
+            self._rig = None
+            # Only opt in the known base artwork. Outfit atlases, test doubles
+            # and packs with other layouts keep their declared frame player.
+            frames = self._frames(self._resolve_action("idle"))
+            source = getattr(frames[0], "path", "") if frames else ""
+            if (self._pet_id, source) in {
+                ("snow_ferret", "sprites/ferret_atlas_2x.png"),
+                ("tide_whale", "poses/idle.png"),
+            }:
+                try:
+                    self._rig = CompanionRig(self._pet_id)
+                    self._rig.extent = self._render_extent
+                except (OSError, ValueError):
+                    logging.getLogger(__name__).warning("Using packaged companion poses")
+
+    @property
+    def joint_motion(self) -> bool:
+        return self._rig_active and not self._reduced_motion
+
+    @property
+    def has_rig(self) -> bool:
+        return self._rig is not None
+
+    def set_render_extent(self, pixels: int) -> None:
+        self._render_extent = min(384, max(128, pixels))
+        if self._rig is not None:
+            self._rig.extent = self._render_extent
+
+    def set_look_target(self, x: float, y: float) -> None:
+        if self._rig is not None:
+            extent = max(180., abs(x), abs(y))
+            self._rig.target = (x / extent, y / extent)
 
     def set_surface_visible(self, visible: bool) -> None:
         '''Start or suspend frame advancement with the top-level surface.'''
@@ -102,6 +141,7 @@ class PetAnimator(QObject):
         else:
             self._timer.stop()
             self._frame_deadline = None
+            self._rig_last = None
 
     def set_reduced_motion(self, reduced: bool) -> None:
         '''Snap to a static frame and stop animation when requested.'''
@@ -111,6 +151,7 @@ class PetAnimator(QObject):
             return
         self._reduced_motion = reduced
         self._timer.stop()
+        self._rig_last = None
         self._frame_deadline = None
         if self._action is None:
             return
@@ -146,6 +187,14 @@ class PetAnimator(QObject):
         self._frame_index = (
             self._static_frame_index(resolved) if self._reduced_motion else 0
         )
+        self._rig_active = (
+            self._rig is not None and resolved_id in ACTIVE
+            and resolved is self._resolve_action(resolved_id)
+        )
+        self._rig_last = None
+        if self._rig_active:
+            duration = sum(self._frame_duration(f) for f in self._frames(resolved)) / 1000
+            self._rig.begin(resolved_id, duration)
         self.action_changed.emit(self._action_id)
         self._emit_current_frame()
         self._schedule_current_frame()
@@ -153,6 +202,8 @@ class PetAnimator(QObject):
 
     def stop(self, *, clear_frame: bool = False) -> None:
         self._timer.stop()
+        self._rig_active = False
+        self._rig_last = None
         self._action = None
         self._action_id = ''
         self._frame_index = 0
@@ -222,6 +273,18 @@ class PetAnimator(QObject):
         ):
             self._timer.stop()
             return
+        if self.joint_motion:
+            if self._rig_last is None:
+                self._rig_last = self._clock()
+            interval = self._rig.interval()
+            if self._action_id not in CONTINUOUS:
+                interval = min(interval, max(1, math.ceil(
+                    (self._rig.length - self._rig.elapsed) * 1000
+                )))
+            self._timer.setTimerType(Qt.PreciseTimer if interval < 50 else Qt.CoarseTimer)
+            self._timer.start(interval)
+            return
+        self._timer.setTimerType(Qt.CoarseTimer)
         frames = self._frames(self._action)
         if len(frames) <= 1:
             self._timer.stop()
@@ -238,6 +301,18 @@ class PetAnimator(QObject):
         if not self._surface_visible or self._reduced_motion or self._action is None:
             self._timer.stop()
             self._frame_deadline = None
+            return
+        if self.joint_motion:
+            now = self._clock()
+            delta = max(0., now - self._rig_last) if self._rig_last is not None else 0.
+            self._rig_last = now
+            self.frame_changed.emit(self._rig.advance(delta))
+            if self._action_id not in CONTINUOUS and self._rig.elapsed >= self._rig.length:
+                self._timer.stop()
+                self._action_finished = True
+                self.animation_finished.emit(self._action_id)
+            else:
+                self._schedule_current_frame()
             return
         frames = self._frames(self._action)
         if len(frames) <= 1:
@@ -294,6 +369,9 @@ class PetAnimator(QObject):
         self._schedule_current_frame()
 
     def _emit_current_frame(self) -> None:
+        if self.joint_motion:
+            self.frame_changed.emit(self._rig.advance(0))
+            return
         if self._action is None:
             self.frame_changed.emit(None)
             return
@@ -458,7 +536,7 @@ class PetAnimator(QObject):
 
     @Slot(str, str)
     def _on_resource_ready(self, pet_id: str, resource_path: str) -> None:
-        if pet_id != self._pet_id or self._action is None:
+        if self.joint_motion or pet_id != self._pet_id or self._action is None:
             return
         frames = self._frames(self._action)
         if not any(str(getattr(frame, 'path', '')) == resource_path for frame in frames):

@@ -65,7 +65,8 @@ def test_baked_neck_and_forepaws_belong_to_the_same_solid_body():
                 if name == 'play':
                     # The green ball is a separate prop. It must not mask a
                     # disconnected white paw, head, neck or charcoal tail.
-                    pixels = image.getdata()
+                    pixels = (image.get_flattened_data() if hasattr(image, "get_flattened_data")
+                              else image.getdata())
                     alpha.putdata([0 if g > r + 12 and g > b + 5 else a
                                    for r, g, b, a in pixels])
                 solid = alpha.point(lambda a: 255 if a >= 192 else 0)

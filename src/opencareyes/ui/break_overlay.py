@@ -6,6 +6,7 @@ from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QCursor, QFont, QKeyEvent, QPainter
 from PySide6.QtWidgets import QApplication, QHBoxLayout, QLabel, QLayout, QPushButton, QSizePolicy, QVBoxLayout, QWidget
 
+from opencareyes.i18n import tr
 from opencareyes.ui.widgets import first_state_value
 from opencareyes.ui.rest_scene import GentleEntrance, RestScene
 from opencareyes.ui.theme import rest_palette
@@ -53,7 +54,7 @@ class BreakOverlay(QWidget):
         self.setObjectName("breakOverlay")
         self.setWindowFlags(Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool)
         self.setAttribute(Qt.WA_TranslucentBackground)
-        self.setAccessibleName("全屏休息提醒")
+        self.setAccessibleName(tr("全屏休息提醒"))
         self._remaining = 0
         self._force = False
         self._kind = "short"
@@ -91,33 +92,33 @@ class BreakOverlay(QWidget):
             self.snooze_requested.connect(lambda _minutes: self.end_break())
 
     def _build_ui(self) -> None:
-        self._title_label = QLabel("该休息一下眼睛了")
+        self._title_label = QLabel(tr("该休息一下眼睛了"))
         self._title_label.setAlignment(Qt.AlignCenter)
-        self._title_label.setAccessibleName("休息标题")
+        self._title_label.setAccessibleName(tr("休息标题"))
         self._title_label.setFont(QFont("Segoe UI", 25, QFont.DemiBold))
         self._title_label.setWordWrap(True)
         self._title_label.setStyleSheet("color: white; background: transparent;")
         self._countdown_label = QLabel("0:00")
         self._countdown_label.setAlignment(Qt.AlignCenter)
-        self._countdown_label.setAccessibleName("休息剩余时间")
+        self._countdown_label.setAccessibleName(tr("休息剩余时间"))
         self._countdown_label.setFont(QFont("Segoe UI", 32, QFont.Normal))
         self._countdown_label.setStyleSheet("color: white; background: transparent;")
         self._tip_label = QLabel("")
         self._tip_label.setAlignment(Qt.AlignCenter)
-        self._tip_label.setAccessibleName("休息建议")
+        self._tip_label.setAccessibleName(tr("休息建议"))
         self._tip_label.setFont(QFont("Segoe UI", 15))
         self._tip_label.setStyleSheet("color: rgba(255,255,255,190); background: transparent;")
         self._tip_label.setWordWrap(True)
 
-        self._snooze_button = QPushButton("5 分钟后提醒")
-        self._resume_button = QPushButton("继续休息计时")
-        self._skip_button = QPushButton("结束本次休息")
+        self._snooze_button = QPushButton(tr("5 分钟后提醒"))
+        self._resume_button = QPushButton(tr("继续休息计时"))
+        self._skip_button = QPushButton(tr("结束本次休息"))
         for button in (self._snooze_button, self._resume_button, self._skip_button):
             button.setMinimumSize(136, 42)
             button.setFocusPolicy(Qt.StrongFocus)
-        self._snooze_button.setAccessibleName("5 分钟后再次提醒")
-        self._resume_button.setAccessibleName("继续休息倒计时")
-        self._skip_button.setAccessibleName("安全结束本次休息")
+        self._snooze_button.setAccessibleName(tr("5 分钟后再次提醒"))
+        self._resume_button.setAccessibleName(tr("继续休息倒计时"))
+        self._skip_button.setAccessibleName(tr("安全结束本次休息"))
         self._snooze_button.clicked.connect(lambda: self.snooze_requested.emit(5))
         self._resume_button.clicked.connect(self.resume_requested.emit)
         self._skip_button.clicked.connect(self.skip_requested.emit)
@@ -142,7 +143,7 @@ class BreakOverlay(QWidget):
         layout.addWidget(self._countdown_label)
         layout.addSpacing(30)
         layout.addLayout(actions)
-        self._exit_hint = QLabel("随时按 Esc 结束休息")
+        self._exit_hint = QLabel(tr("随时按 Esc 结束休息"))
         self._exit_hint.setAlignment(Qt.AlignCenter)
         layout.addSpacing(12)
         layout.addWidget(self._exit_hint)
@@ -239,24 +240,24 @@ class BreakOverlay(QWidget):
         self._force = bool(force)
         self._kind = "long" if kind == "long" else "short"
         if paused:
-            title = "休息计时已暂停"
+            title = tr("休息计时已暂停")
         elif self._force:
-            title = "现在是严格休息时间"
+            title = tr("现在是严格休息时间")
         elif self._kind == "long":
-            title = "现在进行一次长休息"
+            title = tr("现在进行一次长休息")
         else:
-            title = _REST_SCENES[self._scene][0]
+            title = tr(_REST_SCENES[self._scene][0])
         self._title_label.setText(title)
         self._snooze_button.setVisible(not self._force)
         self._resume_button.setVisible(paused)
         self._skip_button.setText(
-            "安全结束本次休息" if self._force else "结束本次休息"
+            tr("安全结束本次休息") if self._force else tr("结束本次休息")
         )
         self._update_display()
         self._cover_all_screens()
         if not self.isVisible():
-            scene_tip = _REST_SCENES[self._scene][1]
-            fallback_tip = _TIPS[self._tip_index % len(_TIPS)]
+            scene_tip = tr(_REST_SCENES[self._scene][1])
+            fallback_tip = tr(_TIPS[self._tip_index % len(_TIPS)])
             self._tip_label.setText(scene_tip or fallback_tip)
             self._tip_index += 1
             self._entrance.show()
@@ -267,6 +268,9 @@ class BreakOverlay(QWidget):
         self._skip_button.setVisible(True)
 
     def render(self, state) -> None:
+        self._scene_widget.set_pet(first_state_value(
+            state, "pet_catalog.active_pet_id", "companion.pet_id", default="snow_ferret"
+        ))
         enabled = bool(first_state_value(state, "breaks.enabled", default=False))
         phase = str(first_state_value(state, "breaks.phase", default="stopped"))
         paused = bool(first_state_value(state, "breaks.paused", default=False))
@@ -284,7 +288,7 @@ class BreakOverlay(QWidget):
         if scene != self._scene:
             self._scene = scene
             self.apply_theme(self._theme_snapshot)
-            self._tip_label.setText(_REST_SCENES[scene][1])
+            self._tip_label.setText(tr(_REST_SCENES[scene][1]))
         suppressed = tuple(first_state_value(
             state, "effective_policy.breaks.suppressed_by", default=()
         ))
@@ -322,7 +326,7 @@ class BreakOverlay(QWidget):
         minutes, seconds = divmod(max(0, self._remaining), 60)
         text = f"{minutes}:{seconds:02d}"
         self._countdown_label.setText(text)
-        self.setAccessibleDescription(f"休息剩余 {minutes} 分 {seconds} 秒")
+        self.setAccessibleDescription(tr('休息剩余 {0} 分 {1} 秒', minutes, seconds))
 
     def _cover_all_screens(self) -> None:
         app = QApplication.instance()
@@ -377,7 +381,7 @@ class _RestBackdrop(QWidget):
     def __init__(self, parent):
         super().__init__(parent, Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool)
         self.setAttribute(Qt.WA_ShowWithoutActivating)
-        self.setAccessibleName("休息背景，按 Esc 结束")
+        self.setAccessibleName(tr("休息背景，按 Esc 结束"))
         self.color = "#17242C"
         self.entrance = GentleEntrance(self)
 

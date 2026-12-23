@@ -8,6 +8,7 @@ from PySide6.QtWidgets import (
     QBoxLayout,
     QButtonGroup,
     QCheckBox,
+    QComboBox,
     QDialog,
     QFrame,
     QHBoxLayout,
@@ -21,18 +22,22 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from opencareyes.i18n import tr
 from opencareyes.ui.widgets import Card, set_accessible
-from opencareyes.ui.companion_pages import FerretPreview
+from opencareyes.ui.companion_pages import FerretPreview, companion_hint
 
 
 class OnboardingDialog(QDialog):
     """A sub-minute setup flow; changes are committed only on completion."""
 
-    def __init__(self, controller, parent=None):
+    def __init__(self, controller, parent=None, *, asset_repository=None):
         super().__init__(parent)
         self._controller = controller
+        self._asset_repository = asset_repository
+        catalog = getattr(getattr(controller, "state", None), "pet_catalog", None)
+        self._initial_pet = getattr(catalog, "active_pet_id", "snow_ferret")
         self.setObjectName("onboardingDialog")
-        self.setWindowTitle("欢迎使用 OpenCareEyes")
+        self.setWindowTitle(tr("欢迎使用 OpenCareEyes"))
         self.setModal(True)
         self.setMinimumSize(360, 320)
         self.resize(720, 520)
@@ -74,16 +79,16 @@ class OnboardingDialog(QDialog):
         root.addWidget(self._content_scroll, 1)
 
         navigation = QHBoxLayout()
-        self._back_button = QPushButton("上一步")
+        self._back_button = QPushButton(tr("上一步"))
         self._back_button.setObjectName("quietButton")
         self._back_button.clicked.connect(
             lambda: self._stack.setCurrentIndex(self._stack.currentIndex() - 1)
         )
-        self._next_button = QPushButton("下一步")
+        self._next_button = QPushButton(tr("下一步"))
         self._next_button.setObjectName("primaryButton")
         self._next_button.clicked.connect(self._advance)
-        set_accessible(self._back_button, "返回上一步")
-        set_accessible(self._next_button, "进入下一步")
+        set_accessible(self._back_button, tr("返回上一步"))
+        set_accessible(self._next_button, tr("进入下一步"))
         navigation.addStretch()
         navigation.addWidget(self._back_button)
         navigation.addWidget(self._next_button)
@@ -92,7 +97,7 @@ class OnboardingDialog(QDialog):
         self._error_label.setObjectName("messageBanner")
         self._error_label.setProperty("kind", "error")
         self._error_label.setWordWrap(True)
-        self._error_label.setAccessibleName("首次设置错误提示")
+        self._error_label.setAccessibleName(tr("首次设置错误提示"))
         self._error_label.hide()
         root.addWidget(self._error_label)
         root.addLayout(navigation)
@@ -115,9 +120,9 @@ class OnboardingDialog(QDialog):
         page = QWidget()
         layout = QVBoxLayout(page)
         layout.setContentsMargins(0, 0, 0, 0)
-        title = QLabel("先认识你的桌面伙伴")
+        title = QLabel(tr("先认识你的桌面伙伴"))
         title.setObjectName("onboardingTitle")
-        description = QLabel("鼬鼬会在桌面陪伴、提示休息，并帮你打开常用工具。")
+        description = QLabel(tr("选一位桌面伙伴，试试摸摸头或一起玩。"))
         description.setObjectName("pageDescription")
         description.setWordWrap(True)
         layout.addWidget(title)
@@ -126,25 +131,30 @@ class OnboardingDialog(QDialog):
         card = Card()
         row = QHBoxLayout()
         self._companion_layout = row
-        preview = FerretPreview()
+        preview = FerretPreview(asset_repository=self._asset_repository)
         self._companion_preview = preview
         preview.setMinimumSize(220, 180)
         row.addWidget(preview, 3)
         copy = QVBoxLayout()
-        name = QLabel("鼬鼬 · 白鼬")
-        name.setObjectName("statusValue")
-        detail = QLabel("可拖动、可隐藏；锁屏、全屏和睡眠时会安静退场。")
-        detail.setWordWrap(True)
-        self._pet_toggle = QCheckBox("完成后在桌面显示鼬鼬（推荐）")
+        self._pet_choice = QComboBox()
+        self._pet_choice.setAccessibleName(tr("选择桌面宠物"))
+        self._pet_choice.addItem(tr("鼬鼬 · 白鼬"), "snow_ferret")
+        self._pet_choice.addItem(tr("小汐 · 蓝鲸"), "tide_whale")
+        self._pet_choice.setCurrentIndex(max(0, self._pet_choice.findData(self._initial_pet)))
+        self._pet_detail = QLabel()
+        self._pet_detail.setWordWrap(True)
+        self._pet_choice.currentIndexChanged.connect(self._preview_choice)
+        self._preview_choice()
+        self._pet_toggle = QCheckBox(tr("在桌面显示伙伴"))
         self._pet_toggle.setChecked(True)
-        self._pet_toggle.setToolTip("可随时从托盘显示或隐藏")
+        self._pet_toggle.setToolTip(tr("可随时从托盘显示或隐藏"))
         set_accessible(
             self._pet_toggle,
-            "显示桌面伙伴",
-            "完成设置后在桌面右下角显示可互动、可拖动的鼬鼬伙伴",
+            tr("显示桌面伙伴"),
+            tr("可随时从托盘显示或隐藏"),
         )
-        copy.addWidget(name)
-        copy.addWidget(detail)
+        copy.addWidget(self._pet_choice)
+        copy.addWidget(self._pet_detail)
         copy.addStretch()
         copy.addWidget(self._pet_toggle)
         row.addLayout(copy, 2)
@@ -153,13 +163,20 @@ class OnboardingDialog(QDialog):
         layout.addStretch()
         return page
 
+    def _preview_choice(self) -> None:
+        pet_id = self._pet_choice.currentData()
+        self._companion_preview.set_preview(
+            "preview.png", self._pet_choice.currentText(), pet_id=pet_id
+        )
+        self._pet_detail.setText(companion_hint(pet_id))
+
     def _break_step(self) -> QWidget:
         page = QWidget()
         layout = QVBoxLayout(page)
         layout.setContentsMargins(0, 0, 0, 0)
-        title = QLabel("选择适合你的休息节奏")
+        title = QLabel(tr("选择适合你的休息节奏"))
         title.setObjectName("onboardingTitle")
-        description = QLabel("默认使用温和提醒，不会突然锁定屏幕。")
+        description = QLabel(tr("默认使用温和提醒，不会突然锁定屏幕。"))
         description.setObjectName("pageDescription")
         description.setWordWrap(True)
         layout.addWidget(title)
@@ -170,10 +187,10 @@ class OnboardingDialog(QDialog):
         options = QHBoxLayout()
         self._break_layout = options
         for key, label, detail in (
-            ("20-20-20", "20-20-20", "每 20 分钟远眺 20 秒"),
-            ("pomodoro", "番茄钟", "专注 25 分钟，休息 5 分钟"),
-            ("balanced", "平衡节奏", "短休息 + 每小时长休息"),
-            ("custom", "暂不启用", "以后在休息节奏中设置"),
+            ("20-20-20", "20-20-20", tr("每 20 分钟远眺 20 秒")),
+            ("pomodoro", tr("番茄钟"), tr("专注 25 分钟，休息 5 分钟")),
+            ("balanced", tr("平衡节奏"), tr("短休息 + 每小时长休息")),
+            ("custom", tr("暂不启用"), tr("以后在休息节奏中设置")),
         ):
             choice = QRadioButton(f"{label}\n{detail}")
             choice.setObjectName("choiceButton")
@@ -193,18 +210,18 @@ class OnboardingDialog(QDialog):
         page = QWidget()
         layout = QVBoxLayout(page)
         layout.setContentsMargins(0, 0, 0, 0)
-        title = QLabel("最后，选择启动方式")
+        title = QLabel(tr("最后，选择启动方式"))
         title.setObjectName("onboardingTitle")
-        description = QLabel("屏幕调暗默认关闭，需要时手动开启；色温在 Windows 夜间模式中设置。")
+        description = QLabel(tr("屏幕调暗默认关闭，需要时手动开启；色温在 Windows 夜间模式中设置。"))
         description.setObjectName("pageDescription")
         description.setWordWrap(True)
         layout.addWidget(title)
         layout.addWidget(description)
 
         card = Card()
-        self._autostart_toggle = QCheckBox("登录 Windows 后自动启动")
+        self._autostart_toggle = QCheckBox(tr("登录 Windows 后自动启动"))
         self._autostart_toggle.setChecked(True)
-        set_accessible(self._autostart_toggle, "开机自动启动")
+        set_accessible(self._autostart_toggle, tr("开机自动启动"))
         card.body.addWidget(self._autostart_toggle)
         layout.addWidget(card)
         layout.addStretch()
@@ -266,11 +283,11 @@ class OnboardingDialog(QDialog):
 
     def _update_navigation(self, *_args) -> None:
         index = self._stack.currentIndex()
-        self._step_label.setText(f"步骤 {index + 1} / {self._stack.count()}")
+        self._step_label.setText(tr('步骤 {0} / {1}', index + 1, self._stack.count()))
         self._back_button.setVisible(index > 0)
         last = index == self._stack.count() - 1
-        self._next_button.setText("完成设置" if last else "下一步")
-        self._next_button.setAccessibleName("完成首次设置" if last else "进入下一步")
+        self._next_button.setText(tr("完成设置") if last else tr("下一步"))
+        self._next_button.setAccessibleName(tr("完成首次设置") if last else tr("进入下一步"))
 
     def _advance(self) -> None:
         if self._stack.currentIndex() < self._stack.count() - 1:
@@ -290,7 +307,7 @@ class OnboardingDialog(QDialog):
 
         break_button = self._break_group.checkedButton()
         if break_button is None:
-            self._show_error("onboarding_break", "请选择一个休息节奏后重试。")
+            self._show_error("onboarding_break", tr("请选择一个休息节奏后重试。"))
             return False
         mode = break_button.property("mode")
         display_setter = getattr(
@@ -303,6 +320,11 @@ class OnboardingDialog(QDialog):
             "floating" if self._pet_toggle.isChecked() else "tray",
         ):
             return False
+        chosen = self._pet_choice.currentData()
+        if chosen != self._initial_pet:
+            if not self._run_command(self._controller.set_active_pet, chosen):
+                return False
+            self._initial_pet = chosen
         companion_setter = getattr(
             self._controller,
             "set_companion_enabled",
@@ -339,7 +361,7 @@ class OnboardingDialog(QDialog):
         if not callable(complete):
             complete = getattr(self._controller, "mark_onboarding_complete", None)
         if not callable(complete):
-            self._show_error("onboarding", "无法保存首次设置，请重试。")
+            self._show_error("onboarding", tr("无法保存首次设置，请重试。"))
             return False
         return self._run_command(complete)
 
@@ -347,11 +369,11 @@ class OnboardingDialog(QDialog):
         if command(*args, **kwargs):
             return True
         if self._error_label.isHidden():
-            self._show_error("onboarding", "设置未能应用，请检查后重试。")
+            self._show_error("onboarding", tr("设置未能应用，请检查后重试。"))
         return False
 
     def _show_error(self, _code: str, message: str) -> None:
-        self._error_label.setText(f"设置未能完成：{message}")
+        self._error_label.setText(tr('设置未能完成：{0}', message))
         self._error_label.show()
 
 

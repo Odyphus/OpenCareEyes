@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from opencareyes.i18n import tr
 import logging
 import math
 import time
@@ -395,7 +396,7 @@ class BreakReminder(QObject):
         if not self._enabled:
             return
         if self._force_break:
-            raise ValueError("严格休息模式下不能稍后提醒")
+            raise ValueError(tr("严格休息模式下不能稍后提醒"))
         seconds = max(1, int(seconds))
 
         kind = self._active_break_kind or self._due_kind
@@ -517,7 +518,7 @@ class BreakReminder(QObject):
 
     def set_reminder_style(self, style: str) -> None:
         if style not in _VALID_REMINDER_STYLES:
-            raise ValueError(f"未知提醒样式：{style}")
+            raise ValueError(tr('未知提醒样式：{0}', style))
         changed = style != self._reminder_style
         self._reminder_style = style
         if style == "fullscreen" and self._due_kind and not self._is_on_break:
@@ -529,7 +530,7 @@ class BreakReminder(QObject):
         """Set ``pomodoro``, ``20-20-20``, ``balanced`` or ``custom``."""
 
         if mode not in _VALID_MODES:
-            raise ValueError(f"未知休息节奏：{mode}")
+            raise ValueError(tr('未知休息节奏：{0}', mode))
         self._mode = mode
         if mode in _MODE_PRESETS:
             (
@@ -557,13 +558,13 @@ class BreakReminder(QObject):
         """Atomically configure a custom cadence, rejecting ambiguous cycles."""
 
         if mode not in _VALID_MODES:
-            raise ValueError(f"未知休息节奏：{mode}")
+            raise ValueError(tr('未知休息节奏：{0}', mode))
         short_interval = max(1, int(short_interval))
         short_duration = max(1, int(short_duration))
         long_interval = max(1, int(long_interval))
         long_duration = max(1, int(long_duration))
         if long_enabled and long_interval <= short_interval:
-            raise ValueError("长休息周期必须大于短休息周期")
+            raise ValueError(tr("长休息周期必须大于短休息周期"))
         self._mode = mode
         self._short_interval = short_interval
         self._short_duration = short_duration

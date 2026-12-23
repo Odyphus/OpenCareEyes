@@ -9,6 +9,7 @@ from PySide6.QtGui import QColor, QImage, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import QWidget
 
 from opencareyes.constants import PETS_DIR
+from opencareyes.domain.pet import PET_ID_PATTERN
 
 
 class GentleEntrance(QObject):
@@ -56,7 +57,20 @@ class RestScene(QWidget):
         self.setAttribute(Qt.WA_TransparentForMouseEvents)
         self.scene = "gaze"
         self.high_contrast = False
-        self._pet = QImage(os.path.join(PETS_DIR, "snow_ferret", "rest_sleep.png"))
+        self._pet_id = ""
+        self.set_pet("snow_ferret")
+
+    def set_pet(self, pet_id: str) -> None:
+        """Load the quiet pose once per companion switch, never on timer ticks."""
+        if not isinstance(pet_id, str) or not PET_ID_PATTERN.fullmatch(pet_id):
+            pet_id = "snow_ferret"
+        if self._pet_id == pet_id:
+            return
+        self._pet_id = pet_id
+        self._pet = QImage(os.path.join(PETS_DIR, pet_id, "rest_sleep.png"))
+        if self._pet.isNull():
+            self._pet = QImage(os.path.join(PETS_DIR, pet_id, "preview.png"))
+        self.update()
 
     def configure(self, scene: str, high_contrast: bool) -> None:
         self.scene = scene

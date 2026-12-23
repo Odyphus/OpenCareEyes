@@ -7,6 +7,7 @@ from PySide6.QtWidgets import (
     QBoxLayout, QCheckBox, QHBoxLayout, QLabel, QPushButton, QSlider,
 )
 
+from opencareyes.i18n import tr
 from opencareyes.constants import DIM_MAX
 from opencareyes.ui.widgets import (
     Card, PageHeader, ScrollPage, first_state_value, set_accessible,
@@ -30,16 +31,16 @@ class BlueLightPage(ScrollPage):
 
     def _build_ui(self) -> None:
         self.layout.addWidget(PageHeader(
-            "屏幕舒适度", "色温交给 Windows，屏幕调暗只由你手动控制。",
+            tr("屏幕舒适度"), tr("色温交给 Windows，屏幕调暗只由你手动控制。"),
         ))
         night_card = Card(
-            "Windows 夜间模式", "在系统设置中开启夜间模式、调整暖色强度和定时。",
+            tr("Windows 夜间模式"), tr("在系统设置中开启夜间模式、调整暖色强度和定时。"),
         )
         night_row = self._night_row = QBoxLayout(QBoxLayout.LeftToRight)
-        night_copy = QLabel("系统夜间模式独立运行，软件不会自动改变屏幕明暗。")
+        night_copy = QLabel(tr("系统夜间模式独立运行，软件不会自动改变屏幕明暗。"))
         night_copy.setObjectName("cardDescription")
         night_copy.setWordWrap(True)
-        self._night_light_button = QPushButton("打开 Windows 夜间模式")
+        self._night_light_button = QPushButton(tr("打开 Windows 夜间模式"))
         self._night_light_button.setObjectName("secondaryButton")
         self._night_light_button.setMinimumHeight(40)
         self._night_light_button.setStyleSheet("QPushButton { min-height: 28px; }")
@@ -47,18 +48,18 @@ class BlueLightPage(ScrollPage):
         self._night_light_button.setEnabled(callable(opener))
         if callable(opener):
             self._night_light_button.clicked.connect(opener)
-        set_accessible(self._night_light_button, "打开 Windows 夜间模式设置")
+        set_accessible(self._night_light_button, tr("打开 Windows 夜间模式设置"))
         night_row.addWidget(night_copy, 1)
         night_row.addWidget(self._night_light_button)
         night_card.body.addLayout(night_row)
         self.layout.addWidget(night_card)
 
         profile_card = Card(
-            "手动调暗", "默认关闭。开启后按需调整；不会随时间或应用自动切换。",
+            tr("手动调暗"), tr("默认关闭。开启后按需调整；不会随时间或应用自动切换。"),
         )
         dim_top = QHBoxLayout()
-        self._dimmer_toggle = QCheckBox("启用屏幕调暗")
-        set_accessible(self._dimmer_toggle, "启用屏幕调暗")
+        self._dimmer_toggle = QCheckBox(tr("启用屏幕调暗"))
+        set_accessible(self._dimmer_toggle, tr("启用屏幕调暗"))
         self._dim_value = QLabel("0%")
         self._dim_value.setObjectName("accentValue")
         dim_top.addWidget(self._dimmer_toggle)
@@ -69,27 +70,27 @@ class BlueLightPage(ScrollPage):
         self._dim_slider.setRange(0, 100)
         self._dim_slider.setSingleStep(1)
         self._dim_slider.setPageStep(10)
-        set_accessible(self._dim_slider, "屏幕调暗百分比", "0% 为不调暗，100% 为最暗")
+        set_accessible(self._dim_slider, tr("屏幕调暗百分比"), tr("0% 为不调暗，100% 为最暗"))
         profile_card.body.addWidget(self._dim_slider)
         dim_range = QHBoxLayout()
-        dim_range.addWidget(QLabel("0%  不调暗"))
+        dim_range.addWidget(QLabel(tr("0%  不调暗")))
         dim_range.addStretch()
-        dim_range.addWidget(QLabel("100%  最暗"))
+        dim_range.addWidget(QLabel(tr("100%  最暗")))
         profile_card.body.addLayout(dim_range)
         self.layout.addWidget(profile_card)
 
-        health_card = Card("软件显示状态")
+        health_card = Card(tr("软件显示状态"))
         health_row = self._health_row = QBoxLayout(QBoxLayout.LeftToRight)
         self._health_label = QLabel()
         self._health_label.setObjectName("sectionLead")
         self._health_label.setWordWrap(True)
-        self._restore_button = QPushButton("关闭软件显示效果")
+        self._restore_button = QPushButton(tr("关闭软件显示效果"))
         self._restore_button.setObjectName("quietButton")
         restore = getattr(self._controller, "restore_display_effects", None)
         self._restore_button.setEnabled(callable(restore))
         if callable(restore):
             self._restore_button.clicked.connect(restore)
-        self._restore_button.setToolTip("关闭软件的调暗和专注遮罩；Windows 夜间模式由系统设置管理。")
+        self._restore_button.setToolTip(tr("关闭软件的调暗和专注遮罩；Windows 夜间模式由系统设置管理。"))
         health_row.addWidget(self._health_label, 1)
         health_row.addWidget(self._restore_button)
         health_card.body.addLayout(health_row)
@@ -114,7 +115,7 @@ class BlueLightPage(ScrollPage):
     def _on_dim_changed(self, percent: int) -> None:
         self._preview_dim = round(percent * DIM_MAX / 100)
         self._dim_value.setText(f"{percent}%")
-        self._dim_slider.setAccessibleDescription(f"当前调暗 {percent}%")
+        self._dim_slider.setAccessibleDescription(tr('当前调暗 {0}%', percent))
         if self._dim_slider.isSliderDown():
             self._dim_timer.start()
         else:
@@ -142,21 +143,21 @@ class BlueLightPage(ScrollPage):
             self._preview_dim = dim_level
             self._dim_value.setText(f"{percent}%")
         if pending:
-            self._health_label.setText("正在应用软件显示效果…")
+            self._health_label.setText(tr("正在应用软件显示效果…"))
         elif status in {"error", "failed", "unavailable"}:
-            self._health_label.setText(message or "软件显示效果暂时不可用。")
+            self._health_label.setText(message or tr("软件显示效果暂时不可用。"))
         else:
             effective = bool(first_state_value(
                 state, "effective_policy.dimmer.effective_enabled", default=dimmer_enabled,
             ))
             if dimmer_enabled and not effective:
-                text = "屏幕调暗已暂停，恢复全部效果后继续。"
+                text = tr("屏幕调暗已暂停，恢复全部效果后继续。")
             elif dimmer_enabled and dim_level == 0:
-                text = "屏幕调暗已开启 · 当前 0%，屏幕未调暗。"
+                text = tr("屏幕调暗已开启 · 当前 0%，屏幕未调暗。")
             elif dimmer_enabled:
-                text = f"手动调暗 {round(dim_level * 100 / max(1, DIM_MAX))}%"
+                text = tr('手动调暗 {0}%', round(dim_level * 100 / max(1, DIM_MAX)))
             else:
-                text = "屏幕调暗已关闭，调整滑块不会自动开启。"
+                text = tr("屏幕调暗已关闭，调整滑块不会自动开启。")
             self._health_label.setText(text)
         available = bool(first_state_value(state, "capabilities.dimmer_available", default=True))
         self._dimmer_toggle.setEnabled(available)

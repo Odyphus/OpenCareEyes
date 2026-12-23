@@ -6,6 +6,7 @@ from PySide6.QtCore import QObject, Qt, Signal
 from PySide6.QtGui import QColor, QPainter, QScreen
 from PySide6.QtWidgets import QApplication, QWidget
 
+from opencareyes.i18n import tr
 from opencareyes.platform.win32_api import (
     GWL_EXSTYLE,
     WS_EX_LAYERED,
@@ -107,7 +108,7 @@ class ScreenDimmer(QObject):
             self._enabled = False
             self._report_failure(
                 "dimmer_overlay_failed",
-                "无法为当前屏幕创建调暗层。",
+                tr("无法为当前屏幕创建调暗层。"),
             )
             return False
         try:
@@ -121,7 +122,7 @@ class ScreenDimmer(QObject):
             self.disable()
             self._report_failure(
                 "dimmer_overlay_failed",
-                "调暗层未能在所有屏幕上显示。",
+                tr("调暗层未能在所有屏幕上显示。"),
             )
             return False
         self._enabled = True
@@ -150,7 +151,7 @@ class ScreenDimmer(QObject):
         else:
             self._report_failure(
                 "dimmer_restore_failed",
-                "部分调暗层未能正常移除。",
+                tr("部分调暗层未能正常移除。"),
             )
         log.info("Screen dimmer disabled")
         return success
@@ -161,7 +162,7 @@ class ScreenDimmer(QObject):
         if self._enabled and not self._overlays:
             self._report_failure(
                 "dimmer_overlay_missing",
-                "调暗层已丢失，请重新启用。",
+                tr("调暗层已丢失，请重新启用。"),
             )
             self._enabled = False
             return False

@@ -8,6 +8,7 @@ from PySide6.QtCore import QSignalBlocker
 from PySide6.QtGui import QAction, QActionGroup, QColor, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import QApplication, QMenu, QSystemTrayIcon
 
+from opencareyes.i18n import tr
 from opencareyes.application.status_presenter import StatusPresenter
 from opencareyes.constants import ICONS_DIR
 from opencareyes.ui.widgets import (
@@ -76,59 +77,59 @@ class TrayIcon(QSystemTrayIcon):
 
     def _create_menu(self) -> None:
         self._menu = QMenu()
-        self._status_action = self._menu.addAction("伙伴正在陪伴你")
+        self._status_action = self._menu.addAction(tr("伙伴正在陪伴你"))
         self._status_action.setEnabled(False)
         self._menu.addSeparator()
-        self._open_action = self._menu.addAction("打开 OpenCareEyes")
+        self._open_action = self._menu.addAction(tr("打开 OpenCareEyes"))
         self._open_action.triggered.connect(self._show_panel)
-        self._pet_action = self._check_action("显示桌面伙伴", self._toggle_pet)
-        self._rest_now_action = self._menu.addAction("现在休息")
+        self._pet_action = self._check_action(tr("显示桌面伙伴"), self._toggle_pet)
+        self._rest_now_action = self._menu.addAction(tr("现在休息"))
         self._rest_now_action.triggered.connect(self._start_break_now)
 
         # Explicit Qt parents keep submenus alive across repeated menuAction
         # inspection; the string overload can transfer a wrapper to a
         # temporary QAction and destroy the nested menu when it is released.
-        pause_menu = QMenu("暂停全部效果", self._menu)
+        pause_menu = QMenu(tr("暂停全部效果"), self._menu)
         self._menu.addMenu(pause_menu)
         self._pause_menu_action = pause_menu.menuAction()
-        pause_menu.addAction("30 分钟").triggered.connect(
+        pause_menu.addAction(tr("30 分钟")).triggered.connect(
             lambda: self._controller.pause_all(minutes=30)
         )
-        pause_menu.addAction("1 小时").triggered.connect(
+        pause_menu.addAction(tr("1 小时")).triggered.connect(
             lambda: self._controller.pause_all(minutes=60)
         )
-        pause_menu.addAction("直到手动恢复").triggered.connect(
+        pause_menu.addAction(tr("直到手动恢复")).triggered.connect(
             lambda: self._controller.pause_all(minutes=None)
         )
-        self._resume_all_action = self._menu.addAction("恢复全部效果")
+        self._resume_all_action = self._menu.addAction(tr("恢复全部效果"))
         self._resume_all_action.triggered.connect(self._controller.resume_all)
         self._menu.addSeparator()
 
-        more_menu = QMenu("更多操作", self._menu)
+        more_menu = QMenu(tr("更多操作"), self._menu)
         self._menu.addMenu(more_menu)
         protection_menu = more_menu
-        self._filter_action = protection_menu.addAction("Windows 夜间模式…")
+        self._filter_action = protection_menu.addAction(tr("Windows 夜间模式…"))
         self._filter_action.triggered.connect(self.toggle_filter)
         self._dimmer_action = self._check_action(
-            "屏幕调暗", self.toggle_dimmer, protection_menu
+            tr("屏幕调暗"), self.toggle_dimmer, protection_menu
         )
         self._focus_action = self._check_action(
-            "专注模式", self.toggle_focus, protection_menu
+            tr("专注模式"), self.toggle_focus, protection_menu
         )
-        self._break_control_menu = QMenu("休息提醒", more_menu)
+        self._break_control_menu = QMenu(tr("休息提醒"), more_menu)
         more_menu.addMenu(self._break_control_menu)
         self._break_action = self._check_action(
-            "启用休息提醒", self.toggle_break, self._break_control_menu
+            tr("启用休息提醒"), self.toggle_break, self._break_control_menu
         )
-        self._pause_break_action = self._break_control_menu.addAction("暂停计时")
+        self._pause_break_action = self._break_control_menu.addAction(tr("暂停计时"))
         self._pause_break_action.triggered.connect(self._toggle_break_pause)
-        self._fullscreen_break_menu = QMenu("全屏时的休息", self._break_control_menu)
+        self._fullscreen_break_menu = QMenu(tr("全屏时的休息"), self._break_control_menu)
         self._break_control_menu.addMenu(self._fullscreen_break_menu)
         self._fullscreen_break_group = QActionGroup(self)
         self._fullscreen_break_group.setExclusive(True)
         self._fullscreen_break_actions = {}
         mode_setter = getattr(self._controller, 'set_fullscreen_break_mode', None)
-        for mode, label in (("continue", "继续计时并提醒"), ("pause", "暂停计时")):
+        for mode, label in (("continue", tr("继续计时并提醒")), ("pause", tr("暂停计时"))):
             action = self._fullscreen_break_menu.addAction(label)
             action.setCheckable(True)
             action.setEnabled(callable(mode_setter))
@@ -138,50 +139,50 @@ class TrayIcon(QSystemTrayIcon):
                 )
             self._fullscreen_break_group.addAction(action)
             self._fullscreen_break_actions[mode] = action
-        self._snooze_menu = QMenu("稍后提醒", self._break_control_menu)
+        self._snooze_menu = QMenu(tr("稍后提醒"), self._break_control_menu)
         self._break_control_menu.addMenu(self._snooze_menu)
         for minutes in (5, 10, 30):
-            self._snooze_menu.addAction(f"{minutes} 分钟").triggered.connect(
+            self._snooze_menu.addAction(tr('{0} 分钟', minutes)).triggered.connect(
                 lambda checked=False, delay=minutes: self._controller.snooze_break(delay)
             )
         self._context_status_action = self._break_control_menu.addAction(
-            "智能免打扰：未触发"
+            tr("智能免打扰：未触发")
         )
         self._context_status_action.setEnabled(False)
         self._resume_context_action = self._break_control_menu.addAction(
-            "本次场景继续提醒"
+            tr("本次场景继续提醒")
         )
         self._resume_context_action.triggered.connect(
             self._controller.resume_breaks_for_current_context
         )
 
-        companion_menu = QMenu("伙伴", more_menu)
+        companion_menu = QMenu(tr("伙伴"), more_menu)
         more_menu.addMenu(companion_menu)
-        self._preview_pet_action = companion_menu.addAction("预览桌面伙伴")
+        self._preview_pet_action = companion_menu.addAction(tr("预览桌面伙伴"))
         self._preview_pet_action.triggered.connect(self._preview_pet)
-        self._reset_pet_action = companion_menu.addAction("重置桌宠位置")
+        self._reset_pet_action = companion_menu.addAction(tr("重置桌宠位置"))
         self._reset_pet_action.triggered.connect(self._reset_pet_position)
 
-        tools_menu = QMenu("小工具", self._menu)
+        tools_menu = QMenu(tr("小工具"), self._menu)
         self._menu.insertMenu(more_menu.menuAction(), tools_menu)
-        for label, tool_id in (("倒计时", "timer"), ("便签", "notes"), ("电脑状态", "system")):
+        for label, tool_id in ((tr("倒计时"), "timer"), (tr("便签"), "notes"), (tr("电脑状态"), "system")):
             tools_menu.addAction(label).triggered.connect(
                 lambda _checked=False, selected=tool_id: self._controller.show_quick_tool(selected)
             )
 
-        settings_menu = QMenu("设置", more_menu)
+        settings_menu = QMenu(tr("设置"), more_menu)
         more_menu.addMenu(settings_menu)
         self._autostart_action = self._check_action(
-            "开机自动启动", self._controller.set_autostart, settings_menu
+            tr("开机自动启动"), self._controller.set_autostart, settings_menu
         )
-        settings_menu.addAction("免打扰…").triggered.connect(
-            lambda: self._panel.show_page("免打扰")
+        settings_menu.addAction(tr("免打扰…")).triggered.connect(
+            lambda: self._panel.show_page("quiet_rules")
         )
-        settings_menu.addAction("设置…").triggered.connect(
-            lambda: self._panel.show_page("设置")
+        settings_menu.addAction(tr("设置…")).triggered.connect(
+            lambda: self._panel.show_page("settings")
         )
         self._menu.addSeparator()
-        self._menu.addAction("退出 OpenCareEyes").triggered.connect(QApplication.quit)
+        self._menu.addAction(tr("退出 OpenCareEyes")).triggered.connect(QApplication.quit)
         self._menu.aboutToShow.connect(lambda: self.render(self._controller.state))
         # Retain Python wrappers as well as Qt parents. Inspecting menuAction
         # and menu() can otherwise release a submenu wrapper on some bindings,
@@ -275,7 +276,7 @@ class TrayIcon(QSystemTrayIcon):
         self.showMessage(title, message, QSystemTrayIcon.Information, 5000)
 
     def _show_error(self, _code: str, message: str) -> None:
-        self.showMessage("OpenCareEyes 操作未完成", message, QSystemTrayIcon.Warning, 7000)
+        self.showMessage(tr("OpenCareEyes 操作未完成"), message, QSystemTrayIcon.Warning, 7000)
 
     def render(self, state) -> None:
         dimmer_enabled = bool(first_state_value(state, "display.dimmer_enabled", default=False))
@@ -310,27 +311,27 @@ class TrayIcon(QSystemTrayIcon):
         with QSignalBlocker(self._pet_action):
             self._pet_action.setChecked(companion_enabled)
         self._pet_action.setEnabled(True)
-        self._pet_action.setToolTip("在桌面显示可拖动的陪伴宠物")
+        self._pet_action.setToolTip(tr("在桌面显示可拖动的陪伴宠物"))
         pet_available = self._mini_countdown is not None
         self._preview_pet_action.setEnabled(pet_available)
         self._reset_pet_action.setEnabled(pet_available)
-        self._filter_action.setText("Windows 夜间模式…")
+        self._filter_action.setText(tr("Windows 夜间模式…"))
         self._dimmer_action.setText(
-            f"屏幕调暗 · {round(dim_level * 100 / 200)}%"
-            if dimmer_enabled else "屏幕调暗"
+            tr('屏幕调暗 · {0}%', round(dim_level * 100 / 200))
+            if dimmer_enabled else tr("屏幕调暗")
         )
         if break_enabled and break_suppressed:
-            break_text = "休息提醒 · 智能暂停"
+            break_text = tr("休息提醒 · 智能暂停")
         elif break_enabled and countdown_display == "hidden":
-            break_text = "休息提醒 · 运行中"
+            break_text = tr("休息提醒 · 运行中")
         elif break_enabled and break_phase == "resting":
-            break_text = f"休息中 · {format_duration(remaining)}"
+            break_text = tr('休息中 · {0}', format_duration(remaining))
         elif break_enabled:
-            break_text = f"休息提醒 · {format_duration(remaining)}"
+            break_text = tr('休息提醒 · {0}', format_duration(remaining))
         else:
-            break_text = "休息提醒"
+            break_text = tr("休息提醒")
         self._break_action.setText(break_text)
-        self._pause_break_action.setText("继续计时" if break_paused else "暂停计时")
+        self._pause_break_action.setText(tr("继续计时") if break_paused else tr("暂停计时"))
         self._pause_break_action.setEnabled(break_enabled and not break_suppressed)
         fullscreen_mode = str(first_state_value(state, 'breaks.fullscreen_mode', default='pause'))
         for mode, action in self._fullscreen_break_actions.items():
@@ -347,9 +348,9 @@ class TrayIcon(QSystemTrayIcon):
                 for item in break_suppressed
             )
             detail = f" · {break_resume}" if break_resume else ""
-            self._context_status_action.setText(f"智能免打扰：{reason}{detail}")
+            self._context_status_action.setText(tr('智能免打扰：{0}{1}', reason, detail))
         else:
-            self._context_status_action.setText("智能免打扰：未触发")
+            self._context_status_action.setText(tr("智能免打扰：未触发"))
         self._resume_context_action.setVisible(
             bool(break_suppressed)
             and not {

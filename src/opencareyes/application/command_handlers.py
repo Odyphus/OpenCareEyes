@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from opencareyes.i18n import tr
 import time
 from dataclasses import replace
 from datetime import datetime, timedelta
@@ -42,7 +43,7 @@ class DisplayCommands:
         if enabled and controller.system_color_management:
             controller.operation_failed.emit(
                 "system_color_managed",
-                "色温由 Windows 管理，请打开系统夜间模式设置。",
+                tr("色温由 Windows 管理，请打开系统夜间模式设置。"),
             )
             return False
         proposal = replace(
@@ -75,7 +76,7 @@ class DisplayCommands:
         if controller.system_color_management:
             controller.operation_failed.emit(
                 "system_color_managed",
-                "色温由 Windows 管理，请打开系统夜间模式设置。",
+                tr("色温由 Windows 管理，请打开系统夜间模式设置。"),
             )
             return False
         kelvin = max(TEMP_MIN, min(TEMP_MAX, int(kelvin)))
@@ -134,7 +135,7 @@ class DisplayCommands:
         controller = self._controller
         if controller.manual_dimming_only:
             controller.operation_failed.emit(
-                "manual_dimming_only", "屏幕调暗仅支持手动调整，请使用开关和滑块。",
+                "manual_dimming_only", tr("屏幕调暗仅支持手动调整，请使用开关和滑块。"),
             )
             return False
         try:
@@ -199,13 +200,13 @@ class DisplayCommands:
         if minutes is not None and until_next_schedule:
             controller.operation_failed.emit(
                 "global_pause",
-                "暂停方式只能选择时长或直到下次自动切换。",
+                tr("暂停方式只能选择时长或直到下次自动切换。"),
             )
             return False
         if minutes is not None and int(minutes) <= 0:
             controller.operation_failed.emit(
                 "global_pause",
-                "暂停时长必须大于 0 分钟。",
+                tr("暂停时长必须大于 0 分钟。"),
             )
             return False
         if until_next_schedule and (
@@ -213,7 +214,7 @@ class DisplayCommands:
         ):
             controller.operation_failed.emit(
                 "global_pause",
-                "自动化未运行，无法暂停到下次自动切换。",
+                tr("自动化未运行，无法暂停到下次自动切换。"),
             )
             return False
 
@@ -376,7 +377,7 @@ class BreakFocusCommands:
         if values[2] and values[3] <= values[0]:
             controller.operation_failed.emit(
                 "break_cadence",
-                "长休息周期必须大于短休息周期",
+                tr("长休息周期必须大于短休息周期"),
             )
             return False
 
@@ -421,7 +422,7 @@ class BreakFocusCommands:
         if style not in {"progressive", "fullscreen"}:
             controller.operation_failed.emit(
                 "break_reminder_style",
-                "不支持该休息提醒方式。",
+                tr("不支持该休息提醒方式。"),
             )
             return False
 
@@ -444,7 +445,7 @@ class BreakFocusCommands:
                 "break reminder",
             )
             if not controller._break_reminder.start_due_break():
-                raise RuntimeError("当前没有待开始的休息")
+                raise RuntimeError(tr("当前没有待开始的休息"))
 
         return controller._run(
             "break_start_due",
@@ -463,7 +464,7 @@ class BreakFocusCommands:
                 "break reminder",
             )
             if not controller._break_reminder.start_break_now(str(kind)):
-                raise RuntimeError("当前无法开始休息")
+                raise RuntimeError(tr("当前无法开始休息"))
 
         return controller._run(
             "break_start_now",
@@ -489,7 +490,7 @@ class BreakFocusCommands:
         if mode not in {"floating", "tray", "hidden"}:
             controller.operation_failed.emit(
                 "break_display",
-                "不支持该倒计时显示方式。",
+                tr("不支持该倒计时显示方式。"),
             )
             return False
         return controller._run(
@@ -531,7 +532,7 @@ class BreakFocusCommands:
                 "break reminder",
             )
             if controller._break_reminder.force_break:
-                raise ValueError("严格休息模式下不能稍后提醒")
+                raise ValueError(tr("严格休息模式下不能稍后提醒"))
             controller._break_reminder.snooze(minutes * 60)
 
         return controller._run("break_snooze", operation)
@@ -558,7 +559,7 @@ class BreakFocusCommands:
             )
             undo = getattr(controller._break_reminder, "undo_snooze", None)
             if not callable(undo) or not undo():
-                raise RuntimeError("当前没有可撤销的稍后提醒")
+                raise RuntimeError(tr("当前没有可撤销的稍后提醒"))
 
         return controller._run(
             "break_snooze_undo",
@@ -572,7 +573,7 @@ class BreakFocusCommands:
         if minutes <= 0:
             controller.operation_failed.emit(
                 "focus_session",
-                "专注时长必须大于 0 分钟。",
+                tr("专注时长必须大于 0 分钟。"),
             )
             return False
         if not controller.set_focus_enabled(True):
@@ -610,7 +611,7 @@ class AutomationCommands:
         controller = self._controller
         if controller.manual_dimming_only:
             controller.operation_failed.emit(
-                "manual_dimming_only", "自动调暗已停用，请手动调整屏幕调暗。",
+                "manual_dimming_only", tr("自动调暗已停用，请手动调整屏幕调暗。"),
             )
             return False
         enabled = bool(enabled)
@@ -618,37 +619,37 @@ class AutomationCommands:
         if selected_mode not in {"sun", "fixed"}:
             controller.operation_failed.emit(
                 "schedule_mode",
-                "请选择固定时间或日出日落自动化。",
+                tr("请选择固定时间或日出日落自动化。"),
             )
             return False
         if (latitude is None) != (longitude is None):
             controller.operation_failed.emit(
                 "schedule_location",
-                "纬度和经度必须同时填写。",
+                tr("纬度和经度必须同时填写。"),
             )
             return False
         if latitude is not None and not (-90 <= float(latitude) <= 90):
             controller.operation_failed.emit(
                 "schedule_location",
-                "纬度必须在 -90 到 90 之间。",
+                tr("纬度必须在 -90 到 90 之间。"),
             )
             return False
         if longitude is not None and not (-180 <= float(longitude) <= 180):
             controller.operation_failed.emit(
                 "schedule_location",
-                "经度必须在 -180 到 180 之间。",
+                tr("经度必须在 -180 到 180 之间。"),
             )
             return False
         if on_time is not None and not controller._valid_clock_time(on_time):
             controller.operation_failed.emit(
                 "schedule_time",
-                "开启时间格式无效，请使用 HH:MM。",
+                tr("开启时间格式无效，请使用 HH:MM。"),
             )
             return False
         if off_time is not None and not controller._valid_clock_time(off_time):
             controller.operation_failed.emit(
                 "schedule_time",
-                "关闭时间格式无效，请使用 HH:MM。",
+                tr("关闭时间格式无效，请使用 HH:MM。"),
             )
             return False
         selected_days = None if days is None else tuple(sorted(set(days)))
@@ -661,7 +662,7 @@ class AutomationCommands:
         ):
             controller.operation_failed.emit(
                 "schedule_days",
-                "请至少选择一个有效执行日。",
+                tr("请至少选择一个有效执行日。"),
             )
             return False
         location_configured = (
@@ -670,7 +671,7 @@ class AutomationCommands:
         if enabled and selected_mode == "sun" and not location_configured:
             controller.operation_failed.emit(
                 "schedule_location",
-                "请先设置自动化位置。",
+                tr("请先设置自动化位置。"),
             )
             return False
 
@@ -692,14 +693,14 @@ class AutomationCommands:
         ):
             controller.operation_failed.emit(
                 "schedule_profile",
-                "请选择有效的日间和夜间显示方案。",
+                tr("请选择有效的日间和夜间显示方案。"),
             )
             return False
         for value in (sunrise_offset, sunset_offset):
             if value is not None and not -120 <= int(value) <= 120:
                 controller.operation_failed.emit(
                     "schedule_offset",
-                    "日出和日落偏移必须在 -120 到 120 分钟之间。",
+                    tr("日出和日落偏移必须在 -120 到 120 分钟之间。"),
                 )
                 return False
 
@@ -756,7 +757,7 @@ class AutomationCommands:
         if not (-90 <= latitude <= 90) or not (-180 <= longitude <= 180):
             controller.operation_failed.emit(
                 "location",
-                "纬度或经度超出有效范围。",
+                tr("纬度或经度超出有效范围。"),
             )
             return False
 
@@ -826,7 +827,7 @@ class AutomationCommands:
         if controller._context_runtime is None:
             controller.operation_failed.emit(
                 "context_override",
-                "智能免打扰当前不可用。",
+                tr("智能免打扰当前不可用。"),
             )
             return False
         return bool(
@@ -949,18 +950,18 @@ class AutomationCommands:
         if operation_error is not None or restore_errors:
             controller._fail(
                 code,
-                operation_error or "自动化暂存状态恢复失败",
+                operation_error or tr("自动化暂存状态恢复失败"),
             )
             if restore_errors:
                 controller._fail(
                     f"{code}_rollback",
-                    "自动化设置或运行状态回滚不完整："
+                    tr("自动化设置或运行状态回滚不完整：")
                     + "; ".join(restore_errors),
                 )
             controller.refresh_state(force=True)
             return False
         if not isinstance(settings_proposal, _OwnedSettingsSnapshot):
-            controller._fail(code, "无法暂存自动化设置")
+            controller._fail(code, tr("无法暂存自动化设置"))
             controller.refresh_state(force=True)
             return False
 
@@ -995,7 +996,7 @@ class AutomationCommands:
                 if rollback_errors:
                     controller._fail(
                         f"{code}_rollback",
-                        "自动化设置或运行状态回滚不完整："
+                        tr("自动化设置或运行状态回滚不完整：")
                         + "; ".join(rollback_errors),
                     )
                 controller.refresh_state(force=True)
@@ -1020,7 +1021,7 @@ class AutomationCommands:
             if rollback_errors:
                 controller._fail(
                     f"{code}_rollback",
-                    "自动化设置或运行状态回滚不完整："
+                    tr("自动化设置或运行状态回滚不完整：")
                     + "; ".join(rollback_errors),
                 )
             controller.refresh_state(force=True)
@@ -1172,7 +1173,7 @@ class CompanionToolCommands:
         if request_preload(manifest, selected, request_id):
             return True
         controller._cancel_wardrobe_request()
-        controller._wardrobe_error = '造型资源无法加载，已保留当前造型。'
+        controller._wardrobe_error = tr('造型资源无法加载，已保留当前造型。')
         controller.operation_failed.emit('pet_outfit', controller._wardrobe_error)
         controller.refresh_state()
         return False
@@ -1228,7 +1229,7 @@ class CompanionToolCommands:
                     controller._settings.wardrobe_mode = 'automatic'
             except Exception:
                 controller._wardrobe_error = (
-                    '造型资源无法加载，已保留当前造型。'
+                    tr('造型资源无法加载，已保留当前造型。')
                 )
                 raise
             controller._wardrobe_error = ''
@@ -1291,7 +1292,7 @@ class CompanionToolCommands:
         controller = self._controller
         tool = str(tool_id).strip().lower()
         if tool not in {"timer", "notes", "system", "wardrobe", "more"}:
-            controller.operation_failed.emit("quick_tool", "不支持这个快捷工具。")
+            controller.operation_failed.emit("quick_tool", tr("不支持这个快捷工具。"))
             return False
         controller.quick_tool_requested.emit(tool)
         return True

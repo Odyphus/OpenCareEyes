@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from opencareyes.i18n import tr
 from opencareyes.constants import ICONS_DIR
 from opencareyes.ui.companion_pages import (
     CompanionHomePage,
@@ -39,6 +40,7 @@ _PAGES = (
 )
 
 _PAGE_ROUTES = {
+    'settings': ('设置', '常规'), 'quiet_rules': ('设置', '免打扰'),
     '陪伴屋': ('首页', ''), '宠物图鉴': ('伙伴', ''),
     '学习桌': ('屏幕与休息', '专注'), '屏幕舒适': ('屏幕与休息', '屏幕'),
     '休息角': ('屏幕与休息', '休息'), '自动日程': ('设置', '免打扰'), '免打扰': ('设置', '免打扰'),
@@ -55,7 +57,7 @@ class MainPanel(QWidget):
         self._asset_repository = asset_repository
         self._applied_theme = ""
         self.setObjectName("mainPanel")
-        self.setWindowTitle('OpenCareEyes · 桌面伙伴')
+        self.setWindowTitle(tr('OpenCareEyes · 桌面伙伴'))
         self.resize(980, 720)
         # Pages scroll independently, so a compact top-level minimum is safer
         # on 200% DPI laptops than forcing the window below the work area.
@@ -83,8 +85,8 @@ class MainPanel(QWidget):
 
         self._brand = QLabel("OpenCareEyes")
         self._brand.setObjectName("brandTitle")
-        self._brand.setAccessibleName("OpenCareEyes 主导航")
-        self._subtitle = QLabel('陪你专注，也陪你休息')
+        self._brand.setAccessibleName(tr("OpenCareEyes 主导航"))
+        self._subtitle = QLabel(tr('陪你专注，也陪你休息'))
         self._subtitle.setObjectName("brandSubtitle")
         sidebar_layout.addWidget(self._brand)
         sidebar_layout.addWidget(self._subtitle)
@@ -93,10 +95,11 @@ class MainPanel(QWidget):
         self._navigation.setObjectName("navigation")
         self._navigation.setFrameShape(QFrame.NoFrame)
         self._navigation.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        self._navigation.setAccessibleName("页面导航")
+        self._navigation.setAccessibleName(tr("页面导航"))
         self._navigation.setIconSize(QSize(20, 20))
         self._nav_labels = []
         for index, (label, _, icon_name) in enumerate(_PAGES):
+            label = tr(label)
             item = QListWidgetItem(label)
             item.setIcon(QIcon(os.path.join(ICONS_DIR, icon_name)))
             item.setData(Qt.UserRole, index)
@@ -108,7 +111,7 @@ class MainPanel(QWidget):
             self._nav_labels.append(label)
         sidebar_layout.addWidget(self._navigation, 1)
 
-        self._privacy = QLabel("本地运行 · 无账号 · 无遥测")
+        self._privacy = QLabel(tr("本地运行 · 无账号 · 无遥测"))
         self._privacy.setObjectName("sidebarFooter")
         self._privacy.setWordWrap(True)
         sidebar_layout.addWidget(self._privacy)
@@ -125,12 +128,12 @@ class MainPanel(QWidget):
         self._message = QLabel(content)
         self._message.setObjectName("messageBanner")
         self._message.setWordWrap(True)
-        self._message.setAccessibleName("操作提示")
+        self._message.setAccessibleName(tr("操作提示"))
         self._message.setContentsMargins(0, 0, 36, 0)
         self._message.setTextInteractionFlags(Qt.TextSelectableByMouse)
         self._message_close = QPushButton('×', self._message)
         self._message_close.setObjectName('quietButton')
-        self._message_close.setAccessibleName('关闭操作提示')
+        self._message_close.setAccessibleName(tr('关闭操作提示'))
         self._message_close.setFixedSize(32, 32)
         self._message_close.clicked.connect(self._message.hide)
         self._message.hide()
@@ -203,10 +206,10 @@ class MainPanel(QWidget):
             first_state_value(
                 state,
                 'pet_catalog.active_display_name',
-                default='伙伴',
+                default=tr('伙伴'),
             )
         )
-        self.setWindowTitle(f'OpenCareEyes · {pet_name}桌面伙伴')
+        self.setWindowTitle(tr('OpenCareEyes · {0}桌面伙伴', pet_name))
         self.apply_theme(theme)
 
     def apply_theme(self, theme: str) -> None:
@@ -250,7 +253,9 @@ class MainPanel(QWidget):
                 item.setIcon(QIcon())
                 available = max(0, self.width() - 16)
                 unit = (available - 48) // 4
-                item.setSizeHint(QSize(unit + (48 if label == '屏幕与休息' else 0), 44))
+                slot_width = unit + (48 if _PAGES[index][0] == '屏幕与休息' else 0)
+                text_width = self._navigation.fontMetrics().horizontalAdvance(label)
+                item.setSizeHint(QSize(max(slot_width, text_width + 20), 44))
             else:
                 item.setIcon(QIcon(os.path.join(ICONS_DIR, _PAGES[index][2])))
                 item.setSizeHint(QSize(0, 44))
@@ -285,7 +290,7 @@ class MainPanel(QWidget):
 
     def _show_error(self, code: str, message: str) -> None:
         self._message.setProperty("kind", "error")
-        self._message.setText(f"操作未完成：{message}")
+        self._message.setText(tr('操作未完成：{0}', message))
         self._message.style().unpolish(self._message)
         self._message.style().polish(self._message)
         self._message.show()

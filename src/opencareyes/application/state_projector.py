@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import replace
 from datetime import datetime
 
+from opencareyes.i18n import tr
 from opencareyes.state import (
     AppRuleState,
     AppState,
@@ -224,6 +225,7 @@ class StateProjector:
                 ),
             ),
             general=GeneralState(
+                ui_language=str(getattr(settings, "ui_language", "en-US")),
                 theme=settings.theme,
                 autostart=settings.autostart,
                 onboarding_completed=settings.onboarding_completed,
@@ -318,7 +320,7 @@ class StateProjector:
             available_pets=(
                 PetCatalogEntryState(
                     pet_id='snow_ferret',
-                    display_name='鼬鼬',
+                    display_name=tr('鼬鼬'),
                 ),
             ),
             active_pet_id=pet_id,
@@ -393,13 +395,13 @@ class StateProjector:
                 backend="windows_night_light",
                 status="ok",
                 reason_code="system_color_managed",
-                message="色温由 Windows 夜间模式管理，强度和定时请在系统设置中查看。",
+                message=tr("色温由 Windows 夜间模式管理，强度和定时请在系统设置中查看。"),
             )
         if service is None:
             return DisplayHealthState(
                 status="unavailable",
                 reason_code="service_unavailable",
-                message="色温服务不可用",
+                message=tr("色温服务不可用"),
             )
         hdr_active = bool(getattr(service, "hdr_active", False))
         pending = bool(
@@ -417,27 +419,27 @@ class StateProjector:
                 hdr_active=True,
                 pending=pending,
                 reason_code="hdr_active",
-                message="HDR 已开启，色温效果已安全暂停",
+                message=tr("HDR 已开启，色温效果已安全暂停"),
             )
         if error_code and error_code != "hdr_active":
             return DisplayHealthState(
                 status="error",
                 pending=pending,
                 reason_code=error_code,
-                message="色温效果未能安全应用，请重试或恢复原始显示。",
+                message=tr("色温效果未能安全应用，请重试或恢复原始显示。"),
             )
         if not verified:
             return DisplayHealthState(
                 status="degraded",
                 pending=pending,
                 reason_code="capability_probe_unavailable",
-                message="显示能力未完全验证，正在使用兼容模式",
+                message=tr("显示能力未完全验证，正在使用兼容模式"),
             )
         return DisplayHealthState(
             status="ok",
             pending=pending,
             reason_code="sdr_ready",
-            message="显示效果可用",
+            message=tr("显示效果可用"),
         )
 
     def _default_effective_policy(self) -> EffectivePolicyState:

@@ -6,6 +6,7 @@ from PySide6.QtCore import QObject, Qt, Signal, Slot
 from PySide6.QtGui import QColor, QPainter, QScreen
 from PySide6.QtWidgets import QApplication, QWidget
 
+from opencareyes.i18n import tr
 from opencareyes.platform.win32_api import (
     GWL_EXSTYLE,
     HWND_NOTOPMOST,
@@ -118,7 +119,7 @@ class FocusMode(QObject):
         if not self._create_overlays():
             self._report_failure(
                 "focus_overlay_failed",
-                "无法为当前屏幕创建专注遮罩。",
+                tr("无法为当前屏幕创建专注遮罩。"),
             )
             return False
         try:
@@ -131,7 +132,7 @@ class FocusMode(QObject):
             self._destroy_overlays()
             self._report_failure(
                 "focus_overlay_failed",
-                "专注遮罩未能在所有屏幕上显示。",
+                tr("专注遮罩未能在所有屏幕上显示。"),
             )
             return False
 
@@ -151,7 +152,7 @@ class FocusMode(QObject):
         if not removed:
             self._report_failure(
                 "focus_restore_failed",
-                "部分专注遮罩未能正常移除。",
+                tr("部分专注遮罩未能正常移除。"),
             )
             return False
         self._last_error_code = ""

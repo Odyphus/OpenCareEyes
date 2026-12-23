@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from opencareyes.i18n import tr
 from opencareyes.ui.widgets import first_state_value
 
 
@@ -76,7 +77,7 @@ class _PetFace(QWidget):
         self._blinking = False
         self.setFixedSize(82, 88)
         self.setAttribute(Qt.WA_TransparentForMouseEvents)
-        self.setAccessibleName("护眼倒计时小伙伴")
+        self.setAccessibleName(tr("护眼倒计时小伙伴"))
 
     @property
     def mood(self) -> str:
@@ -210,8 +211,8 @@ class MiniCountdownWidget(QWidget):
         self.setAttribute(Qt.WA_TranslucentBackground)
         self.setAttribute(Qt.WA_ShowWithoutActivating)
         self.setFixedSize(260, 112)
-        self.setAccessibleName("休息倒计时桌宠")
-        self.setToolTip("拖动桌宠可调整位置；点击右上角可隐藏")
+        self.setAccessibleName(tr("休息倒计时桌宠"))
+        self.setToolTip(tr("拖动桌宠可调整位置；点击右上角可隐藏"))
 
         self._build_ui()
         self._build_animations()
@@ -268,7 +269,7 @@ class MiniCountdownWidget(QWidget):
         text_layout.setContentsMargins(0, 15, 0, 13)
         text_layout.setSpacing(1)
 
-        self._label = QLabel("距离下次休息")
+        self._label = QLabel(tr("距离下次休息"))
         self._label.setFont(QFont("Microsoft YaHei UI", 9))
         self._label.setAttribute(Qt.WA_TransparentForMouseEvents)
         text_layout.addWidget(self._label)
@@ -280,7 +281,7 @@ class MiniCountdownWidget(QWidget):
         self._countdown_label.setAttribute(Qt.WA_TransparentForMouseEvents)
         text_layout.addWidget(self._countdown_label)
 
-        self._hint_label = QLabel("护眼小伙伴正在陪你")
+        self._hint_label = QLabel(tr("护眼小伙伴正在陪你"))
         self._hint_label.setFont(QFont("Microsoft YaHei UI", 9))
         self._hint_label.setAttribute(Qt.WA_TransparentForMouseEvents)
         text_layout.addWidget(self._hint_label)
@@ -292,8 +293,8 @@ class MiniCountdownWidget(QWidget):
         self._close_button.setText("×")
         self._close_button.setFixedSize(24, 24)
         self._close_button.setCursor(Qt.PointingHandCursor)
-        self._close_button.setAccessibleName("隐藏倒计时桌宠")
-        self._close_button.setToolTip("隐藏桌宠，可在休息节奏中重新开启")
+        self._close_button.setAccessibleName(tr("隐藏倒计时桌宠"))
+        self._close_button.setToolTip(tr("隐藏桌宠，可在休息节奏中重新开启"))
         self._close_button.clicked.connect(self._handle_close)
         close_layout.addWidget(self._close_button)
         close_layout.addStretch()
@@ -304,26 +305,26 @@ class MiniCountdownWidget(QWidget):
         prompt_layout = QHBoxLayout(self._prompt_actions)
         prompt_layout.setContentsMargins(92, 0, 4, 0)
         prompt_layout.setSpacing(7)
-        self._start_button = QPushButton("现在休息")
+        self._start_button = QPushButton(tr("现在休息"))
         self._start_button.setObjectName("primaryButton")
-        self._start_button.setAccessibleName("现在开始休息")
+        self._start_button.setAccessibleName(tr("现在开始休息"))
         self._start_button.clicked.connect(self._accept_due_break)
-        self._snooze_button = QPushButton("稍后提醒")
+        self._snooze_button = QPushButton(tr("稍后提醒"))
         self._snooze_button.setObjectName("secondaryButton")
-        self._snooze_button.setAccessibleName("选择稍后提醒时间")
+        self._snooze_button.setAccessibleName(tr("选择稍后提醒时间"))
         self._snooze_menu = QMenu(self._snooze_button)
         self._snooze_actions = {}
         for minutes in (5, 10, 30):
-            action = self._snooze_menu.addAction(f"{minutes} 分钟")
-            action.setStatusTip(f"{minutes} 分钟后再次提醒")
+            action = self._snooze_menu.addAction(tr('{0} 分钟', minutes))
+            action.setStatusTip(tr('{0} 分钟后再次提醒', minutes))
             action.triggered.connect(
                 lambda _checked=False, value=minutes: self._snooze_due_break(value)
             )
             self._snooze_actions[minutes] = action
         self._snooze_button.setMenu(self._snooze_menu)
-        self._skip_button = QPushButton("本次跳过")
+        self._skip_button = QPushButton(tr("本次跳过"))
         self._skip_button.setObjectName("quietButton")
-        self._skip_button.setAccessibleName("跳过本次休息")
+        self._skip_button.setAccessibleName(tr("跳过本次休息"))
         self._skip_button.clicked.connect(self._skip_due_break)
         prompt_layout.addWidget(self._start_button)
         prompt_layout.addWidget(self._snooze_button)
@@ -336,11 +337,11 @@ class MiniCountdownWidget(QWidget):
         undo_layout = QHBoxLayout(self._undo_bar)
         undo_layout.setContentsMargins(92, 2, 4, 0)
         undo_layout.setSpacing(8)
-        self._undo_label = QLabel("已延后 5 分钟")
+        self._undo_label = QLabel(tr("已延后 5 分钟"))
         self._undo_label.setFont(QFont("Microsoft YaHei UI", 9))
-        self._undo_button = QPushButton("撤销")
+        self._undo_button = QPushButton(tr("撤销"))
         self._undo_button.setObjectName("quietButton")
-        self._undo_button.setAccessibleName("撤销稍后提醒")
+        self._undo_button.setAccessibleName(tr("撤销稍后提醒"))
         self._undo_button.clicked.connect(self._undo_snooze)
         undo_layout.addWidget(self._undo_label, 1)
         undo_layout.addWidget(self._undo_button)
@@ -525,8 +526,8 @@ class MiniCountdownWidget(QWidget):
         self._hide_undo()
         self._set_prompt_expanded(False)
         self._set_mood("working")
-        self._label.setText("倒计时桌宠预览")
-        self._hint_label.setText("拖动可调整下次显示位置")
+        self._label.setText(tr("倒计时桌宠预览"))
+        self._hint_label.setText(tr("拖动可调整下次显示位置"))
         self._countdown_label.setText("20:00")
         self._ensure_visible_position()
         self.show()
@@ -554,7 +555,7 @@ class MiniCountdownWidget(QWidget):
         minutes, seconds = divmod(max(0, int(remaining_seconds)), 60)
         self._countdown_label.setText(f"{minutes}:{seconds:02d}")
         self.setAccessibleDescription(
-            f"{self._label.text()}，剩余 {minutes} 分 {seconds} 秒"
+            tr('{0}，剩余 {1} 分 {2} 秒', self._label.text(), minutes, seconds)
         )
 
     def _on_break_tick(self, *values) -> None:
@@ -588,7 +589,7 @@ class MiniCountdownWidget(QWidget):
         self.skip_requested.emit()
 
     def _show_undo(self, minutes: int) -> None:
-        self._undo_label.setText(f"已延后 {int(minutes)} 分钟")
+        self._undo_label.setText(tr('已延后 {0} 分钟', int(minutes)))
         self._undo_visible = True
         self._undo_bar.show()
         self._undo_timer.start()
@@ -615,24 +616,24 @@ class MiniCountdownWidget(QWidget):
 
     def set_break_mode(self) -> None:
         self._set_mood("resting")
-        self._label.setText("休息时间")
-        self._hint_label.setText("看看远处，慢慢放松")
-        self._countdown_label.setText("放松一下")
-        self.setAccessibleDescription("当前正在休息")
+        self._label.setText(tr("休息时间"))
+        self._hint_label.setText(tr("看看远处，慢慢放松"))
+        self._countdown_label.setText(tr("放松一下"))
+        self.setAccessibleDescription(tr("当前正在休息"))
 
     def expand_prompt(self, kind: str = "short", stage: str = "gentle") -> None:
         """Expand the pet into a functional due-break action card."""
 
         self._hide_undo()
         self._set_mood("due")
-        self._label.setText("长休息提醒" if kind == "long" else "该休息一下了")
+        self._label.setText(tr("长休息提醒") if kind == "long" else tr("该休息一下了"))
         self._hint_label.setText(
-            "现在处理这次提醒" if stage == "prominent" else "准备好后开始休息"
+            tr("现在处理这次提醒") if stage == "prominent" else tr("准备好后开始休息")
         )
-        self._countdown_label.setText("到时间啦")
+        self._countdown_label.setText(tr("到时间啦"))
         self._set_prompt_expanded(True)
         self.setAccessibleDescription(
-            "长休息已到期" if kind == "long" else "短休息已到期"
+            tr("长休息已到期") if kind == "long" else tr("短休息已到期")
         )
 
     def _set_prompt_expanded(self, expanded: bool) -> None:
@@ -663,11 +664,11 @@ class MiniCountdownWidget(QWidget):
 
     def _update_close_action(self) -> None:
         if self._prompt_expanded:
-            self._close_button.setAccessibleName("关闭提醒并延后 5 分钟")
-            self._close_button.setToolTip("关闭本次提示，5 分钟后再次提醒")
+            self._close_button.setAccessibleName(tr("关闭提醒并延后 5 分钟"))
+            self._close_button.setToolTip(tr("关闭本次提示，5 分钟后再次提醒"))
         else:
-            self._close_button.setAccessibleName("隐藏倒计时桌宠")
-            self._close_button.setToolTip("隐藏桌宠，可在休息节奏中重新开启")
+            self._close_button.setAccessibleName(tr("隐藏倒计时桌宠"))
+            self._close_button.setToolTip(tr("隐藏桌宠，可在休息节奏中重新开启"))
 
     def hide_pet(self) -> None:
         self.hide()
@@ -790,9 +791,9 @@ class MiniCountdownWidget(QWidget):
         if paused:
             self._set_prompt_expanded(False)
             self._set_mood("paused")
-            self._label.setText("休息已暂停" if phase == "resting" else "计时已暂停")
+            self._label.setText(tr("休息已暂停") if phase == "resting" else tr("计时已暂停"))
             self._hint_label.setText(
-                "继续后完成剩余休息" if phase == "resting" else "准备好后再继续"
+                tr("继续后完成剩余休息") if phase == "resting" else tr("准备好后再继续")
             )
         elif (
             phase == "prompting"
@@ -804,18 +805,18 @@ class MiniCountdownWidget(QWidget):
         elif phase == "resting":
             self._set_prompt_expanded(False)
             self._set_mood("resting")
-            self._label.setText("休息时间")
-            self._hint_label.setText("看看远处，慢慢放松")
+            self._label.setText(tr("休息时间"))
+            self._hint_label.setText(tr("看看远处，慢慢放松"))
         elif phase == "snoozed":
             self._set_prompt_expanded(False)
             self._set_mood("paused")
-            self._label.setText("稍后再次提醒")
-            self._hint_label.setText("这段等待不会计入活跃用眼")
+            self._label.setText(tr("稍后再次提醒"))
+            self._hint_label.setText(tr("这段等待不会计入活跃用眼"))
         else:
             self._set_prompt_expanded(False)
             self._set_mood("working")
-            self._label.setText("距离下次休息")
-            self._hint_label.setText("护眼小伙伴正在陪你")
+            self._label.setText(tr("距离下次休息"))
+            self._hint_label.setText(tr("护眼小伙伴正在陪你"))
 
         if not self._prompt_expanded:
             self.update_countdown(remaining)

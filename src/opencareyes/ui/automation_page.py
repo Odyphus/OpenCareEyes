@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (
     QHeaderView, QLabel, QPushButton, QTableWidget, QTableWidgetItem,
 )
 
+from opencareyes.i18n import tr
 from opencareyes.application.status_presenter import StatusPresenter
 
 from opencareyes.ui.widgets import (
@@ -39,39 +40,39 @@ class AutomationPage(ScrollPage):
 
     def _build_ui(self) -> None:
         self.layout.addWidget(PageHeader(
-            "免打扰", "按使用情境暂停休息和专注效果，手动调暗保持不变。",
+            tr("免打扰"), tr("按使用情境暂停休息和专注效果，手动调暗保持不变。"),
         ))
-        context_card = Card("当前情境", "只使用本机系统状态，不读取窗口标题或屏幕内容。")
+        context_card = Card(tr("当前情境"), tr("只使用本机系统状态，不读取窗口标题或屏幕内容。"))
         context_row = self._context_row = QBoxLayout(QBoxLayout.LeftToRight)
-        self._context_status = QLabel("正在检测当前情境…")
+        self._context_status = QLabel(tr("正在检测当前情境…"))
         self._context_status.setWordWrap(True)
         self._context_status.setObjectName("statusValue")
-        self._resume_context_button = QPushButton("本次场景继续提醒")
+        self._resume_context_button = QPushButton(tr("本次场景继续提醒"))
         self._resume_context_button.setObjectName("secondaryButton")
-        set_accessible(self._context_status, "当前智能免打扰状态")
-        set_accessible(self._resume_context_button, "在本次场景继续休息提醒")
+        set_accessible(self._context_status, tr("当前智能免打扰状态"))
+        set_accessible(self._resume_context_button, tr("在本次场景继续休息提醒"))
         context_row.addWidget(self._context_status, 1)
         context_row.addWidget(self._resume_context_button)
         context_card.body.addLayout(context_row)
         self.layout.addWidget(context_card)
 
         smart_card = Card(
-            "智能免打扰",
-            "休息的全屏行为在“休息”页选择；这里设置专注避让、离开电脑和应用例外。",
+            tr("智能免打扰"),
+            tr("休息的全屏行为在“休息”页选择；这里设置专注避让、离开电脑和应用例外。"),
         )
         smart_form = QFormLayout()
         smart_form.setHorizontalSpacing(24)
         smart_form.setVerticalSpacing(10)
-        self._smart_pause_toggle = QCheckBox("启用情境感知")
-        self._fullscreen_pause_toggle = QCheckBox("全屏或演示时隐藏专注遮罩")
-        self._natural_rest_toggle = QCheckBox("离开电脑时暂停提醒")
-        set_accessible(self._smart_pause_toggle, "启用智能免打扰")
-        set_accessible(self._fullscreen_pause_toggle, "全屏时隐藏专注遮罩")
-        set_accessible(self._natural_rest_toggle, "启用自然休息")
-        smart_form.addRow("总开关", self._smart_pause_toggle)
-        smart_form.addRow("专注避让", self._fullscreen_pause_toggle)
-        smart_form.addRow("离开电脑", self._natural_rest_toggle)
-        natural_rest_hint = QLabel('离开 2 分钟后暂停；达到 5 分钟按自然休息处理。')
+        self._smart_pause_toggle = QCheckBox(tr("启用情境感知"))
+        self._fullscreen_pause_toggle = QCheckBox(tr("全屏或演示时隐藏专注遮罩"))
+        self._natural_rest_toggle = QCheckBox(tr("离开电脑时暂停提醒"))
+        set_accessible(self._smart_pause_toggle, tr("启用智能免打扰"))
+        set_accessible(self._fullscreen_pause_toggle, tr("全屏时隐藏专注遮罩"))
+        set_accessible(self._natural_rest_toggle, tr("启用自然休息"))
+        smart_form.addRow(tr("总开关"), self._smart_pause_toggle)
+        smart_form.addRow(tr("专注避让"), self._fullscreen_pause_toggle)
+        smart_form.addRow(tr("离开电脑"), self._natural_rest_toggle)
+        natural_rest_hint = QLabel(tr('离开 2 分钟后暂停；达到 5 分钟按自然休息处理。'))
         natural_rest_hint.setWordWrap(True)
         natural_rest_hint.setObjectName('cardDescription')
         smart_form.addRow('', natural_rest_hint)
@@ -79,19 +80,19 @@ class AutomationPage(ScrollPage):
         self.layout.addWidget(smart_card)
 
         apps_card = Card(
-            "应用例外",
-            "只暂停休息提醒和专注遮罩，不改变手动调暗。仅保存程序文件名。",
+            tr("应用例外"),
+            tr("只暂停休息提醒和专注遮罩，不改变手动调暗。仅保存程序文件名。"),
         )
         app_actions = self._app_actions = QBoxLayout(QBoxLayout.LeftToRight)
-        self._current_app_label = QLabel("当前应用：尚未识别")
+        self._current_app_label = QLabel(tr("当前应用：尚未识别"))
         self._current_app_label.setObjectName("cardDescription")
         self._current_app_label.setWordWrap(True)
-        self._add_current_app_button = QPushButton("添加当前应用")
+        self._add_current_app_button = QPushButton(tr("添加当前应用"))
         self._add_current_app_button.setObjectName("secondaryButton")
-        self._choose_app_button = QPushButton("选择程序…")
+        self._choose_app_button = QPushButton(tr("选择程序…"))
         self._choose_app_button.setObjectName("secondaryButton")
-        set_accessible(self._add_current_app_button, "添加当前前台应用")
-        set_accessible(self._choose_app_button, "选择要添加例外规则的程序")
+        set_accessible(self._add_current_app_button, tr("添加当前前台应用"))
+        set_accessible(self._choose_app_button, tr("选择要添加例外规则的程序"))
         app_actions.addWidget(self._current_app_label, 1)
         app_actions.addWidget(self._add_current_app_button)
         app_actions.addWidget(self._choose_app_button)
@@ -100,9 +101,9 @@ class AutomationPage(ScrollPage):
         self._rules_table = QTableWidget(0, 4)
         self._rules_table.setHorizontalHeaderLabels(
             (
-                "应用",
-                "暂停休息",
-                "隐藏专注",
+                tr("应用"),
+                tr("暂停休息"),
+                tr("隐藏专注"),
                 "",
             )
         )
@@ -117,7 +118,7 @@ class AutomationPage(ScrollPage):
                 column, QHeaderView.ResizeToContents
             )
         self._rules_table.setMinimumHeight(150)
-        self._rules_table.setAccessibleName("智能免打扰应用规则")
+        self._rules_table.setAccessibleName(tr("智能免打扰应用规则"))
         apps_card.body.addWidget(self._rules_table)
         self.layout.addWidget(apps_card)
         self.layout.addStretch()
@@ -129,8 +130,8 @@ class AutomationPage(ScrollPage):
         for row in (self._context_row, self._app_actions):
             row.setDirection(direction)
         self._rules_table.setHorizontalHeaderLabels(
-            ('程序', '休息', '专注', '') if compact
-            else ('应用', '暂停休息', '隐藏专注', '')
+            (tr('程序'), tr('休息'), tr('专注'), '') if compact
+            else (tr('应用'), tr('暂停休息'), tr('隐藏专注'), '')
         )
 
     def _connect_signals(self) -> None:
@@ -158,7 +159,7 @@ class AutomationPage(ScrollPage):
         ))
         if not app_id:
             self._context_status.setText(
-                "尚未识别到外部前台应用，请先切换到目标应用后再返回。"
+                tr("尚未识别到外部前台应用，请先切换到目标应用后再返回。")
             )
             return
         self._controller.upsert_app_rule({
@@ -172,15 +173,15 @@ class AutomationPage(ScrollPage):
     def _choose_app(self) -> None:
         path, _selected_filter = QFileDialog.getOpenFileName(
             self,
-            "选择应用程序",
+            tr("选择应用程序"),
             "",
-            "Windows 应用程序 (*.exe)",
+            tr("Windows 应用程序 (*.exe)"),
         )
         if not path:
             return
         app_id = _basename_app_id(path)
         if not app_id:
-            self._context_status.setText("请选择有效的 Windows 可执行程序（.exe）。")
+            self._context_status.setText(tr("请选择有效的 Windows 可执行程序（.exe）。"))
             return
         self._controller.upsert_app_rule(
             {
@@ -244,7 +245,7 @@ class AutomationPage(ScrollPage):
                     )
                 )
                 self._rules_table.setCellWidget(row, column, checkbox)
-            remove = QPushButton("删除")
+            remove = QPushButton(tr("删除"))
             remove.setObjectName("quietButton")
             remove.clicked.connect(
                 lambda checked=False, app=rule["app_id"]: self._controller.remove_app_rule(app)
@@ -281,7 +282,7 @@ class AutomationPage(ScrollPage):
             state, "context.recent_app_id", default=""
         ))
         self._current_app_label.setText(
-            f"当前应用：{app_id}" if app_id else "当前应用：尚未识别"
+            tr('当前应用：{0}', app_id) if app_id else tr("当前应用：尚未识别")
         )
         reasons = tuple(first_state_value(
             state,
@@ -295,10 +296,10 @@ class AutomationPage(ScrollPage):
             resume = str(first_state_value(
                 state,
                 "effective_policy.breaks.resume_condition",
-                default="情境结束后恢复",
+                default=tr("情境结束后恢复"),
             ))
             self._context_status.setText(
-                f"休息提醒已开启，当前因{reason_text}暂停 · {resume}"
+                tr('休息提醒已开启，当前因{0}暂停 · {1}', reason_text, resume)
             )
         else:
             session = str(first_state_value(state, "context.session", default="active"))
@@ -306,16 +307,16 @@ class AutomationPage(ScrollPage):
                 state, "context.fullscreen", default=False
             ))
             if session != "active":
-                self._context_status.setText("当前会话不可交互，提醒已安全让出。")
+                self._context_status.setText(tr("当前会话不可交互，提醒已安全让出。"))
             elif fullscreen or StatusPresenter.is_fullscreen_context(state):
                 mode = str(first_state_value(state, 'breaks.fullscreen_mode', default='pause'))
                 self._context_status.setText(
-                    "当前为全屏，休息继续计时并按所选方式提醒。"
+                    tr("当前为全屏，休息继续计时并按所选方式提醒。")
                     if mode == 'continue'
-                    else "检测到全屏应用，正在确认稳定状态…"
+                    else tr("检测到全屏应用，正在确认稳定状态…")
                 )
             else:
-                self._context_status.setText("当前没有需要暂停的情境。")
+                self._context_status.setText(tr("当前没有需要暂停的情境。"))
         self._resume_context_button.setVisible(
             bool(reasons)
             and not {
