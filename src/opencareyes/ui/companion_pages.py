@@ -45,6 +45,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from opencareyes.i18n import tr
 from opencareyes.application.status_presenter import StatusPresenter
 from opencareyes.ui.blue_light_page import BlueLightPage
 from opencareyes.ui.break_page import BreakPage
@@ -52,6 +53,14 @@ from opencareyes.ui.focus_page import FocusPage
 from opencareyes.ui.widgets import (
     Card, Disclosure, PageHeader, ScrollPage, first_state_value, format_duration,
 )
+
+
+def companion_hint(pet_id: str) -> str:
+    if pet_id == "tide_whale":
+        return tr("右键选「玩一会儿」，看小汐捧起饭团。")
+    if pet_id == "snow_ferret":
+        return tr("右键选「玩一会儿」，看原版鼬鼬抛球。")
+    return tr("动作与性格由当前官方宠物包定义。")
 
 
 class FerretPreview(QWidget):
@@ -62,7 +71,7 @@ class FerretPreview(QWidget):
         self._asset_repository = asset_repository
         self.setMinimumSize(240, 220)
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
-        self.setAccessibleName('桌面伙伴预览')
+        self.setAccessibleName(tr('桌面伙伴预览'))
         self._preview_path = ''
         self._preview_pet_id = ''
         self._preview_image = QImage()
@@ -89,7 +98,7 @@ class FerretPreview(QWidget):
             self._preview_image = QImage()
             self._load_preview()
             self.update()
-        self.setAccessibleName(f'{display_name or "桌面伙伴"}预览')
+        self.setAccessibleName(tr('{0}预览', display_name or tr("桌面伙伴")))
 
     def _load_preview(self) -> None:
         if (
@@ -213,7 +222,7 @@ class _WardrobeModel(QAbstractListModel):
         if entry is None:
             return None
         outfit_id = str(getattr(entry, 'outfit_id', ''))
-        display_name = str(getattr(entry, 'display_name', outfit_id or '未命名造型'))
+        display_name = str(getattr(entry, 'display_name', outfit_id or tr('未命名造型')))
         description = str(getattr(entry, 'description', ''))
         available = self.is_available(index)
         effective = bool(outfit_id and outfit_id == self._effective_id)
@@ -223,10 +232,10 @@ class _WardrobeModel(QAbstractListModel):
         if role == Qt.ToolTipRole:
             return description
         if role == Qt.AccessibleTextRole:
-            status = '正在穿戴' if loading else ('已穿戴' if effective else '未穿戴')
-            return f'装扮：{display_name}，{status}'
+            status = tr('正在穿戴') if loading else (tr('已穿戴') if effective else tr('未穿戴'))
+            return tr('装扮：{0}，{1}', display_name, status)
         if role == Qt.AccessibleDescriptionRole:
-            suffix = '资源可用' if available else '资源不可用'
+            suffix = tr('资源可用') if available else tr('资源不可用')
             return f'{description}；{suffix}' if description else suffix
         if role == self.EntryRole:
             return entry
@@ -318,15 +327,15 @@ class _WardrobeModel(QAbstractListModel):
     def thumbnail_placeholder(self, index) -> str:
         entry = self.entry(index)
         if entry is None:
-            return '资源不可用'
+            return tr('资源不可用')
         path = str(getattr(entry, 'thumbnail_path', ''))
         if (
             self._asset_repository is None
             or not bool(getattr(entry, 'available', True))
             or path in self._failed
         ):
-            return '资源不可用'
-        return '预览加载中'
+            return tr('资源不可用')
+        return tr('预览加载中')
 
     def ensure_thumbnail(self, index) -> None:
         entry = self.entry(index)
@@ -380,7 +389,7 @@ class _WardrobeDelegate(QStyledItemDelegate):
         entry = index.data(_WardrobeModel.EntryRole)
         if entry is None:
             return
-        display_name = str(getattr(entry, 'display_name', '未命名造型'))
+        display_name = str(getattr(entry, 'display_name', tr('未命名造型')))
         effective = bool(index.data(_WardrobeModel.EffectiveRole))
         available = bool(index.data(_WardrobeModel.AvailableRole))
         loading = bool(index.data(_WardrobeModel.LoadingRole))
@@ -458,16 +467,16 @@ class _WardrobeDelegate(QStyledItemDelegate):
         painter.setFont(font)
         if loading:
             painter.setPen(palette.highlight().color())
-            painter.drawText(status_rect, Qt.AlignCenter, '正在穿戴…')
+            painter.drawText(status_rect, Qt.AlignCenter, tr('正在穿戴…'))
         elif effective:
             painter.setPen(palette.highlight().color())
-            painter.drawText(status_rect, Qt.AlignCenter, '✓  已穿戴')
+            painter.drawText(status_rect, Qt.AlignCenter, tr('✓  已穿戴'))
         elif current and available:
             painter.setPen(palette.highlight().color())
-            painter.drawText(status_rect, Qt.AlignCenter, '双击立即穿戴')
+            painter.drawText(status_rect, Qt.AlignCenter, tr('双击立即穿戴'))
         elif not available:
             painter.setPen(palette.placeholderText().color())
-            painter.drawText(status_rect, Qt.AlignCenter, '资源不可用')
+            painter.drawText(status_rect, Qt.AlignCenter, tr('资源不可用'))
 
         if focused:
             focus = card.adjusted(3, 3, -3, -3)
@@ -510,8 +519,8 @@ class CompanionHomePage(ScrollPage):
         self._controller = controller
         self.layout.addWidget(
             PageHeader(
-                '专注，也记得休息',
-                '看看当前状态，按自己的节奏歇一会儿。',
+                tr('专注，也记得休息'),
+                tr('看看当前状态，按自己的节奏歇一会儿。'),
             )
         )
 
@@ -526,16 +535,16 @@ class CompanionHomePage(ScrollPage):
         self._hero_layout.addWidget(self._preview, 40)
         copy = QVBoxLayout()
         copy.setSpacing(8)
-        self._name = QLabel('伙伴')
+        self._name = QLabel(tr('伙伴'))
         self._name.setObjectName('cardTitle')
-        self._status = QLabel('正在安静陪伴')
+        self._status = QLabel(tr('正在安静陪伴'))
         self._status.setObjectName('statusDetail')
         self._status.setWordWrap(True)
         self._next_break = QLabel()
         self._next_break.setObjectName('restStatus')
         self._next_break.setWordWrap(True)
-        self._next_break.setAccessibleName('下一次休息')
-        self._detail = QLabel('本地运行 · 所有数据仅保存在本机')
+        self._next_break.setAccessibleName(tr('下一次休息'))
+        self._detail = QLabel(tr('本地运行 · 所有数据仅保存在本机'))
         self._detail.setObjectName('statusDetail')
         self._detail.setWordWrap(True)
         copy.addWidget(self._name)
@@ -546,26 +555,27 @@ class CompanionHomePage(ScrollPage):
         copy.addStretch()
         actions = QBoxLayout(QBoxLayout.LeftToRight)
         self._rest_actions = actions
-        rest = QPushButton('现在休息')
+        rest = QPushButton(tr('现在休息'))
         self._rest_button = rest
         rest.setObjectName('primaryButton')
         rest.clicked.connect(self._start_rest)
         actions.addWidget(rest)
-        self._pause_button = QPushButton('暂停全部')
+        self._pause_button = QPushButton(tr('暂停全部'))
         self._pause_button.setObjectName('secondaryButton')
-        self._pause_button.setAccessibleName('暂停或恢复全部效果')
+        self._pause_button.setAccessibleName(tr('暂停或恢复全部效果'))
         self._pause_button.clicked.connect(self._toggle_pause)
         actions.addWidget(self._pause_button)
         copy.addLayout(actions)
-        configure = QPushButton('调整休息节奏')
+        configure = QPushButton(tr('调整休息节奏'))
         configure.setObjectName('quietButton')
+        # Use MainPanel's stable route keys, independent of translated labels.
         configure.clicked.connect(lambda: self.page_requested.emit('休息角'))
         copy.addWidget(configure, 0, Qt.AlignLeft)
         self._hero_layout.addLayout(copy, 60)
         hero.body.addLayout(self._hero_layout)
         self.layout.addWidget(hero)
 
-        self._quick_card = Card('常用工具')
+        self._quick_card = Card(tr('常用工具'))
         self._quick_card.body.setContentsMargins(20, 14, 20, 14)
         self._quick_card.body.setSpacing(8)
         self._quick_grid = QGridLayout()
@@ -573,7 +583,7 @@ class CompanionHomePage(ScrollPage):
         self._quick_grid.setContentsMargins(0, 0, 0, 0)
         self._quick_grid.setSpacing(8)
         self._quick_buttons = []
-        for label, tool_id in (('倒计时', 'timer'), ('便签', 'notes')):
+        for label, tool_id in ((tr('倒计时'), 'timer'), (tr('便签'), 'notes')):
             button = QPushButton(label)
             button.setObjectName('toolShortcut')
             button.setMinimumHeight(36)
@@ -582,11 +592,11 @@ class CompanionHomePage(ScrollPage):
             )
             self._quick_buttons.append(button)
         more = QToolButton()
-        more.setText('更多工具')
-        more.setAccessibleName('更多工具')
+        more.setText(tr('更多工具'))
+        more.setAccessibleName(tr('更多工具'))
         more.setPopupMode(QToolButton.InstantPopup)
         menu = QMenu(more)
-        for label, tool_id in (('电脑状态', 'system'), ('衣帽间', 'wardrobe')):
+        for label, tool_id in ((tr('电脑状态'), 'system'), (tr('衣帽间'), 'wardrobe')):
             menu.addAction(label).triggered.connect(
                 lambda _checked=False, selected=tool_id: controller.show_quick_tool(selected)
             )
@@ -595,14 +605,14 @@ class CompanionHomePage(ScrollPage):
         more.setMinimumHeight(36)
         self._quick_buttons.append(more)
 
-        self._effects_card = Card('屏幕与专注')
+        self._effects_card = Card(tr('屏幕与专注'))
         self._effects_card.body.setContentsMargins(20, 14, 20, 14)
         self._effects_card.body.setSpacing(6)
         self._effect_rows = {}
         for feature_id, label, route in (
-            ('filter', 'Windows 夜间模式', '屏幕舒适'),
-            ('dimmer', '屏幕调暗', '屏幕舒适'),
-            ('focus', '专注', '学习桌'),
+            ('filter', tr('Windows 夜间模式'), None),
+            ('dimmer', tr('屏幕调暗'), '屏幕舒适'),
+            ('focus', tr('专注'), '学习桌'),
         ):
             row = QHBoxLayout()
             title = QLabel(label)
@@ -611,11 +621,11 @@ class CompanionHomePage(ScrollPage):
             status = QLabel()
             status.setObjectName('statusDetail')
             status.setWordWrap(True)
-            action = QPushButton('调整' if feature_id != 'focus' else '打开')
+            action = QPushButton(tr('调整') if feature_id != 'focus' else tr('打开'))
             action.setObjectName('quietButton')
-            action.setAccessibleName(f'打开{label}设置')
+            action.setAccessibleName(tr('打开{0}设置', label))
             if feature_id == 'filter':
-                action.setText('打开')
+                action.setText(tr('打开'))
                 opener = getattr(self._controller, 'open_windows_night_light', None)
                 action.setEnabled(callable(opener))
                 if callable(opener):
@@ -665,11 +675,11 @@ class CompanionHomePage(ScrollPage):
         phase = first_state_value(state, 'breaks.phase', default='stopped')
         if presentation.breaks.desired_enabled and not presentation.breaks.suppressed_by and not bool(first_state_value(state, 'breaks.paused', default=False)):
             if phase == 'resting':
-                text = f'本次休息剩余 {format_duration(remaining)}'
+                text = tr('本次休息剩余 {0}', format_duration(remaining))
             elif phase == 'snoozed':
-                text = f'已延后 · {format_duration(remaining)} 后提醒'
+                text = tr('已延后 · {0} 后提醒', format_duration(remaining))
             elif phase == 'working':
-                text = f'距离下次休息 {format_duration(remaining)}'
+                text = tr('距离下次休息 {0}', format_duration(remaining))
             else:
                 text = presentation.next_break_text
         else:
@@ -712,7 +722,7 @@ class CompanionHomePage(ScrollPage):
             first_state_value(
                 state,
                 'pet_catalog.active_display_name',
-                default='伙伴',
+                default=tr('伙伴'),
             )
         )
         if self._name.text() != pet_name:
@@ -740,21 +750,21 @@ class CompanionHomePage(ScrollPage):
         resting = first_state_value(state, 'breaks.phase') == 'resting'
         can_enable = not presentation.breaks.desired_enabled and bool(first_state_value(state, 'capabilities.breaks_available', default=True))
         self._rest_button.setEnabled(presentation.can_start_rest or resting or can_enable)
-        self._rest_button.setText('结束本次休息' if resting else ('现在休息' if presentation.breaks.desired_enabled else '开启休息提醒'))
+        self._rest_button.setText(tr('结束本次休息') if resting else (tr('现在休息') if presentation.breaks.desired_enabled else tr('开启休息提醒')))
         self._rest_button.setAccessibleName(self._rest_button.text())
-        self._rest_button.setToolTip('立即开始一次休息' if presentation.can_start_rest else presentation.next_break_text)
+        self._rest_button.setToolTip(tr('立即开始一次休息') if presentation.can_start_rest else presentation.next_break_text)
         status_text = presentation.headline
         if self._status.text() != status_text:
             self._status.setText(status_text)
 
         self._next_break.setText(presentation.next_break_text)
-        detail_text = presentation.detail if presentation.detail != presentation.next_break_text else f'短休息 {int(first_state_value(state, "breaks.break_duration", default=20))} 秒 · 按活跃用眼时间计时'
+        detail_text = presentation.detail if presentation.detail != presentation.next_break_text else tr('短休息 {0} 秒 · 按活跃用眼时间计时', int(first_state_value(state, "breaks.break_duration", default=20)))
         if self._detail.text() != detail_text:
             self._detail.setText(detail_text)
 
         paused = bool(first_state_value(state, 'global_pause.active', default=False))
-        self._pause_button.setText('恢复全部' if paused else '暂停 30 分钟')
-        self._pause_button.setToolTip(presentation.pause_text if paused else '暂停软件调暗、休息和专注效果，30 分钟后自动恢复')
+        self._pause_button.setText(tr('恢复全部') if paused else tr('暂停 30 分钟'))
+        self._pause_button.setToolTip(presentation.pause_text if paused else tr('暂停软件调暗、休息和专注效果，30 分钟后自动恢复'))
         for effect in presentation.effects:
             label = self._effect_rows.get(effect.feature_id)
             if label is None:
@@ -789,55 +799,55 @@ class PetCatalogPage(ScrollPage):
         self._loading_outfit_id = ''
         self.layout.addWidget(
             PageHeader(
-                '伙伴',
-                '挑一套喜欢的造型，和鼬鼬打个招呼。',
+                tr('伙伴'),
+                tr('选一位桌面伙伴，试试摸摸头或一起玩。'),
             )
         )
 
         self._wardrobe_card = self._build_wardrobe_card()
 
-        selector = Card('桌面伙伴')
+        selector = Card(tr('桌面伙伴'))
         row = QBoxLayout(QBoxLayout.LeftToRight)
         self._selector_layout = row
         self._pet_combo = QComboBox()
-        self._pet_combo.setAccessibleName('选择桌面宠物')
+        self._pet_combo.setAccessibleName(tr('选择桌面宠物'))
         row.addWidget(self._pet_combo, 1)
-        self._enabled = QCheckBox('在桌面显示伙伴')
+        self._enabled = QCheckBox(tr('在桌面显示伙伴'))
         row.addWidget(self._enabled)
         selector.body.addLayout(row)
-        self._personality = QLabel('动作与性格由当前官方宠物包定义。')
+        self._personality = QLabel(tr('动作与性格由当前官方宠物包定义。'))
         self._personality.setWordWrap(True)
         selector.body.addWidget(self._personality)
         self.layout.addWidget(selector)
 
-        appearance = self._behavior_section = Disclosure('大小、声音与行为')
+        appearance = self._behavior_section = Disclosure(tr('大小、声音与行为'))
         scale_row = QBoxLayout(QBoxLayout.LeftToRight)
         self._scale_layout = scale_row
-        scale_row.addWidget(QLabel('大小'))
+        scale_row.addWidget(QLabel(tr('大小')))
         self._scale = QSlider(Qt.Horizontal)
         self._scale.setRange(60, 200)
         self._scale.setSingleStep(5)
-        self._scale.setAccessibleName('桌面伙伴大小')
+        self._scale.setAccessibleName(tr('桌面伙伴大小'))
         self._scale_value = QLabel('100%')
         scale_row.addWidget(self._scale, 1)
         scale_row.addWidget(self._scale_value)
         appearance.body.addLayout(scale_row)
-        self._follow = QCheckBox('跟随当前活动显示器')
-        self._avoid = QCheckBox('窗口靠近时自动让路')
-        self._sound = QCheckBox('允许伙伴音效')
-        self._chime = QCheckBox('允许整点报时')
+        self._follow = QCheckBox(tr('跟随当前活动显示器'))
+        self._avoid = QCheckBox(tr('窗口靠近时自动让路'))
+        self._sound = QCheckBox(tr('允许伙伴音效'))
+        self._chime = QCheckBox(tr('允许整点报时'))
         appearance.body.addWidget(self._follow)
         appearance.body.addWidget(self._avoid)
         appearance.body.addWidget(self._sound)
         appearance.body.addWidget(self._chime)
         countdown_row = QBoxLayout(QBoxLayout.LeftToRight)
         self._countdown_layout = countdown_row
-        countdown_row.addWidget(QLabel('休息倒计时'))
+        countdown_row.addWidget(QLabel(tr('休息倒计时')))
         self._countdown_display = QComboBox()
-        self._countdown_display.addItem('显示在休息提示', 'floating')
-        self._countdown_display.addItem('仅在托盘显示', 'tray')
-        self._countdown_display.addItem('完全隐藏', 'hidden')
-        self._countdown_display.setAccessibleName('休息倒计时显示位置')
+        self._countdown_display.addItem(tr('显示在休息提示'), 'floating')
+        self._countdown_display.addItem(tr('仅在托盘显示'), 'tray')
+        self._countdown_display.addItem(tr('完全隐藏'), 'hidden')
+        self._countdown_display.setAccessibleName(tr('休息倒计时显示位置'))
         countdown_row.addWidget(self._countdown_display, 1)
         appearance.body.addLayout(countdown_row)
         self.layout.addWidget(appearance)
@@ -890,12 +900,12 @@ class PetCatalogPage(ScrollPage):
 
     def _build_wardrobe_card(self) -> Card:
         wardrobe = Card(
-            '百变衣橱',
-            '单击查看大图，双击立即穿戴；也可按 Enter 或 Space 应用当前造型。',
+            tr('百变衣橱'),
+            tr('单击查看大图，双击立即穿戴；也可按 Enter 或 Space 应用当前造型。'),
         )
-        self._wardrobe_status = QLabel('当前：默认外观')
+        self._wardrobe_status = QLabel(tr('当前：默认外观'))
         self._wardrobe_status.setObjectName('statusValue')
-        self._wardrobe_status.setAccessibleName('当前造型状态')
+        self._wardrobe_status.setAccessibleName(tr('当前造型状态'))
         wardrobe.body.addWidget(self._wardrobe_status)
 
         self._wardrobe_content = QWidget()
@@ -912,23 +922,23 @@ class PetCatalogPage(ScrollPage):
         detail_layout = QVBoxLayout(self._wardrobe_detail_panel)
         detail_layout.setContentsMargins(16, 16, 16, 16)
         detail_layout.setSpacing(10)
-        self._wardrobe_detail_preview = QLabel('选择造型查看大图')
+        self._wardrobe_detail_preview = QLabel(tr('选择造型查看大图'))
         self._wardrobe_detail_preview.setObjectName('wardrobeDetailPreview')
-        self._wardrobe_detail_preview.setAccessibleName('当前浏览造型预览')
+        self._wardrobe_detail_preview.setAccessibleName(tr('当前浏览造型预览'))
         self._wardrobe_detail_preview.setAlignment(Qt.AlignCenter)
         self._wardrobe_detail_preview.setMinimumHeight(144)
         self._wardrobe_detail_preview.setSizePolicy(
             QSizePolicy.Expanding,
             QSizePolicy.Fixed,
         )
-        self._wardrobe_detail_title = QLabel('选择一套造型查看详情')
+        self._wardrobe_detail_title = QLabel(tr('选择一套造型查看详情'))
         self._wardrobe_detail_title.setObjectName('cardHeading')
         self._wardrobe_detail = QLabel('')
         self._wardrobe_detail.setObjectName('statusDetail')
         self._wardrobe_detail.setWordWrap(True)
         self._wardrobe_error = QLabel('')
         self._wardrobe_error.setObjectName('errorLabel')
-        self._wardrobe_error.setAccessibleName('衣橱资源错误')
+        self._wardrobe_error.setAccessibleName(tr('衣橱资源错误'))
         self._wardrobe_error.setWordWrap(True)
         detail_layout.addWidget(self._wardrobe_detail_preview)
         detail_layout.addWidget(self._wardrobe_detail_title)
@@ -937,13 +947,13 @@ class PetCatalogPage(ScrollPage):
 
         action_row = QBoxLayout(QBoxLayout.LeftToRight)
         self._wardrobe_action_layout = action_row
-        self._wear_outfit = QPushButton('穿戴这套')
+        self._wear_outfit = QPushButton(tr('穿戴这套'))
         self._wear_outfit.setObjectName('primaryButton')
-        self._wear_outfit.setAccessibleName('穿戴当前浏览的整套造型')
+        self._wear_outfit.setAccessibleName(tr('穿戴当前浏览的整套造型'))
         self._wear_outfit.setMinimumHeight(40)
-        self._restore_outfit = QPushButton('恢复默认外观')
+        self._restore_outfit = QPushButton(tr('恢复默认外观'))
         self._restore_outfit.setObjectName('quietButton')
-        self._restore_outfit.setAccessibleName('恢复伙伴默认外观')
+        self._restore_outfit.setAccessibleName(tr('恢复伙伴默认外观'))
         self._restore_outfit.setMinimumHeight(40)
         action_row.addWidget(self._wear_outfit)
         action_row.addWidget(self._restore_outfit)
@@ -954,7 +964,7 @@ class PetCatalogPage(ScrollPage):
         detail_layout.addWidget(self._wardrobe_error)
 
         self._wardrobe_mode_note = QLabel(
-            '完整造型只改变伙伴外观，不影响休息、专注和互动逻辑。'
+            tr('完整造型只改变伙伴外观，不影响休息、专注和互动逻辑。')
         )
         self._wardrobe_mode_note.setObjectName('statusDetail')
         self._wardrobe_mode_note.setWordWrap(True)
@@ -972,9 +982,9 @@ class PetCatalogPage(ScrollPage):
         )
         self._wardrobe_view = _WardrobeListView()
         self._wardrobe_view.setObjectName('wardrobeGallery')
-        self._wardrobe_view.setAccessibleName('整套造型图鉴')
+        self._wardrobe_view.setAccessibleName(tr('整套造型图鉴'))
         self._wardrobe_view.setAccessibleDescription(
-            '单击查看大图，双击穿戴；也可用方向键浏览并按 Enter 或 Space 穿戴。'
+            tr('单击查看大图，双击穿戴；也可用方向键浏览并按 Enter 或 Space 穿戴。')
         )
         self._wardrobe_view.setModel(self._wardrobe_model)
         self._wardrobe_view.setItemDelegate(_WardrobeDelegate(self._wardrobe_view))
@@ -990,10 +1000,10 @@ class PetCatalogPage(ScrollPage):
         self._wardrobe_view.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         self._wardrobe_view.setSpacing(8)
         self._wardrobe_empty = QLabel(
-            '当前伙伴尚未提供完整造型，将继续使用默认外观。'
+            tr('当前伙伴尚未提供完整造型，将继续使用默认外观。')
         )
         self._wardrobe_empty.setObjectName('statusDetail')
-        self._wardrobe_empty.setAccessibleName('衣橱空状态')
+        self._wardrobe_empty.setAccessibleName(tr('衣橱空状态'))
         self._wardrobe_empty.setWordWrap(True)
         gallery_layout.addWidget(self._wardrobe_empty)
         gallery_layout.addWidget(self._wardrobe_view)
@@ -1119,19 +1129,19 @@ class PetCatalogPage(ScrollPage):
             empty = self._wardrobe_model.rowCount() == 0
             self._wardrobe_detail_preview.clear()
             self._wardrobe_detail_preview.setText(
-                '暂无造型' if empty else '选择造型查看大图'
+                tr('暂无造型') if empty else tr('选择造型查看大图')
             )
             self._wardrobe_detail_title.setText(
-                '暂无整套造型' if empty else '选择一套造型查看详情'
+                tr('暂无整套造型') if empty else tr('选择一套造型查看详情')
             )
             self._wardrobe_detail.setText(
-                '当前伙伴将继续使用默认外观。' if empty else ''
+                tr('当前伙伴将继续使用默认外观。') if empty else ''
             )
             self._wear_outfit.setEnabled(False)
-            self._wear_outfit.setText('穿戴这套')
+            self._wear_outfit.setText(tr('穿戴这套'))
             return
-        display_name = str(getattr(entry, 'display_name', '未命名造型'))
-        description = str(getattr(entry, 'description', '暂无造型说明。'))
+        display_name = str(getattr(entry, 'display_name', tr('未命名造型')))
+        description = str(getattr(entry, 'description', tr('暂无造型说明。')))
         current = self._wardrobe_view.currentIndex()
         available = self._wardrobe_model.is_available(current)
         effective = bool(current.data(_WardrobeModel.EffectiveRole))
@@ -1153,13 +1163,13 @@ class PetCatalogPage(ScrollPage):
             self._wardrobe_detail_preview.setPixmap(pixmap)
         self._wardrobe_detail_title.setText(display_name)
         self._wardrobe_detail.setText(
-            description if available else f'{description}\n资源不可用，当前造型不会改变。'
+            description if available else tr('{0}\n资源不可用，当前造型不会改变。', description)
         )
         self._wear_outfit.setEnabled(available and not effective and not loading)
         if loading:
-            self._wear_outfit.setText('正在应用…')
+            self._wear_outfit.setText(tr('正在应用…'))
         else:
-            self._wear_outfit.setText('已穿戴' if effective else '穿戴这套')
+            self._wear_outfit.setText(tr('已穿戴') if effective else tr('穿戴这套'))
 
     def render_wardrobe(self, wardrobe_state) -> None:
         """Apply a lightweight wardrobe projection without rebuilding the page."""
@@ -1209,29 +1219,29 @@ class PetCatalogPage(ScrollPage):
 
         names = {
             str(getattr(entry, 'outfit_id', '')): str(
-                getattr(entry, 'display_name', '未命名造型')
+                getattr(entry, 'display_name', tr('未命名造型'))
             )
             for entry in wardrobe_entries
         }
         if loading_outfit:
             wardrobe_status = (
-                f'正在穿戴：{names.get(loading_outfit, loading_outfit)}'
+                tr('正在穿戴：{0}', names.get(loading_outfit, loading_outfit))
             )
         elif wardrobe_mode == 'outfit' and effective_outfit:
             wardrobe_status = (
-                f'已锁定：{names.get(effective_outfit, effective_outfit)}'
+                tr('已锁定：{0}', names.get(effective_outfit, effective_outfit))
             )
         else:
-            wardrobe_status = '当前：默认外观'
+            wardrobe_status = tr('当前：默认外观')
         self._wardrobe_status.setText(wardrobe_status)
 
         wardrobe_error = str(getattr(wardrobe_state, 'error', ''))
         self._wardrobe_error.setText(wardrobe_error)
         self._wardrobe_error.setVisible(bool(wardrobe_error))
         self._wardrobe_mode_note.setText(
-            '双击其他造型即可直接切换；休息和互动逻辑保持不变。'
+            tr('双击其他造型即可直接切换；休息和互动逻辑保持不变。')
             if wardrobe_mode == 'outfit' and bool(effective_outfit)
-            else '完整造型只改变伙伴外观，不影响休息、专注和互动逻辑。'
+            else tr('完整造型只改变伙伴外观，不影响休息、专注和互动逻辑。')
         )
         self._restore_outfit.setEnabled(
             wardrobe_mode != 'automatic' and not loading_outfit
@@ -1296,13 +1306,13 @@ class PetCatalogPage(ScrollPage):
         signature = tuple(
             (
                 str(getattr(entry, 'pet_id', '')),
-                str(getattr(entry, 'display_name', getattr(entry, 'pet_id', '伙伴'))),
+                str(getattr(entry, 'display_name', getattr(entry, 'pet_id', tr('伙伴')))),
             )
             for entry in entries
             if str(getattr(entry, 'pet_id', ''))
         )
         if not signature and active:
-            signature = ((active, active.replace('_', ' ').strip() or '伙伴'),)
+            signature = ((active, active.replace('_', ' ').strip() or tr('伙伴')),)
         if signature != self._catalog_signature:
             self._catalog_signature = signature
             with QSignalBlocker(self._pet_combo):
@@ -1312,12 +1322,7 @@ class PetCatalogPage(ScrollPage):
         index = self._pet_combo.findData(active)
         with QSignalBlocker(self._pet_combo):
             self._pet_combo.setCurrentIndex(max(0, index))
-        active_name = (
-            self._pet_combo.currentText().strip()
-            if self._pet_combo.currentIndex() >= 0
-            else '伙伴'
-        )
-        self._personality.setText(f'{active_name}的动作与性格由官方宠物包定义。')
+        self._personality.setText(companion_hint(active))
         with QSignalBlocker(self._enabled):
             self._enabled.setChecked(
                 bool(first_state_value(state, 'companion.enabled', default=True))
@@ -1377,9 +1382,9 @@ class StudyDeskPage(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         tabs = QTabWidget()
-        tabs.setAccessibleName('学习桌工具分类')
-        tabs.addTab(FocusPage(controller), '专注陪伴')
-        tabs.addTab(BlueLightPage(controller), '屏幕舒适')
+        tabs.setAccessibleName(tr('学习桌工具分类'))
+        tabs.addTab(FocusPage(controller), tr('专注陪伴'))
+        tabs.addTab(BlueLightPage(controller), tr('屏幕舒适'))
         layout.addWidget(tabs)
 
 
@@ -1394,10 +1399,10 @@ class _SectionPages(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(16, 12, 16, 0)
         self.tabs = QTabWidget()
-        self.tabs.setAccessibleName('设置分类')
+        self.tabs.setAccessibleName(tr('设置分类'))
         self._loaded = {}
         for name, _factory in self.sections:
-            self.tabs.addTab(QWidget(), name)
+            self.tabs.addTab(QWidget(), tr(name))
         self.tabs.currentChanged.connect(self._select)
         layout.addWidget(self.tabs)
         self._select(0)
@@ -1411,7 +1416,7 @@ class _SectionPages(QWidget):
         old = self.tabs.widget(index)
         with QSignalBlocker(self.tabs):
             self.tabs.removeTab(index)
-            self.tabs.insertTab(index, page, name)
+            self.tabs.insertTab(index, page, tr(name))
             self.tabs.setCurrentIndex(index)
         old.deleteLater()
 

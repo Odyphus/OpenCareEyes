@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any, Literal
 
+from opencareyes.i18n import tr
 from opencareyes.state import AppState
 
 
@@ -106,34 +107,34 @@ def _unique_reasons(value: object) -> tuple[str, ...]:
 def _reason_label(reason: str) -> str:
     if reason.startswith("app:"):
         app_id = reason.removeprefix("app:")
-        return f"应用 {app_id}" if app_id else "应用规则"
-    return _SUPPRESSION_LABELS.get(reason, "当前情境")
+        return tr('应用 {0}', app_id) if app_id else tr("应用规则")
+    return tr(_SUPPRESSION_LABELS.get(reason, "当前情境"))
 
 
 def _reason_text(reasons: tuple[str, ...]) -> str:
-    return "、".join(_reason_label(reason) for reason in reasons)
+    return tr("、").join(_reason_label(reason) for reason in reasons)
 
 
 def _inferred_resume_condition(reasons: tuple[str, ...]) -> str:
     reason_set = set(reasons)
     if reason_set & {"locked", "session_locked"}:
-        return "解锁后自动恢复"
+        return tr("解锁后自动恢复")
     if reason_set & {"suspended", "system_suspended"}:
-        return "唤醒电脑后自动恢复"
+        return tr("唤醒电脑后自动恢复")
     if "global_pause" in reason_set:
-        return "手动恢复后继续"
+        return tr("手动恢复后继续")
     if reason_set & {"fullscreen", "presentation", "d3d_fullscreen"}:
-        return "退出全屏或演示后自动恢复"
+        return tr("退出全屏或演示后自动恢复")
     if reason_set & {"idle", "natural_rest"}:
-        return "检测到继续使用后自动恢复"
+        return tr("检测到继续使用后自动恢复")
     if "hdr_active" in reason_set:
-        return "关闭 HDR 后重新检测"
+        return tr("关闭 HDR 后重新检测")
     if "app_rule" in reason_set or any(
         reason.startswith("app:") for reason in reasons
     ):
-        return "切换离开该应用后自动恢复"
+        return tr("切换离开该应用后自动恢复")
     if reasons:
-        return "当前情境结束后自动恢复"
+        return tr("当前情境结束后自动恢复")
     return ""
 
 
@@ -145,7 +146,7 @@ def _format_duration(seconds: object) -> str:
     if value >= 3600:
         hours, remainder = divmod(value, 3600)
         minutes = remainder // 60
-        return f"{hours} 小时 {minutes} 分" if minutes else f"{hours} 小时"
+        return tr('{0} 小时 {1} 分', hours, minutes) if minutes else tr('{0} 小时', hours)
     minutes, secs = divmod(value, 60)
     return f"{minutes}:{secs:02d}"
 
@@ -223,13 +224,13 @@ class StatusPresenter:
         if feature_id == "filter" and _read(state, "display_health.backend") == "windows_night_light":
             return FeatureStatusPresentation(
                 feature_id="filter",
-                label="Windows 夜间模式",
+                label=tr("Windows 夜间模式"),
                 desired_enabled=False,
                 effective_enabled=False,
                 suppressed_by=(),
                 resume_condition="",
-                status_text="由 Windows 管理",
-                detail="强度和定时在系统设置中调整；软件仅提供独立的手动调暗。",
+                status_text=tr("由 Windows 管理"),
+                detail=tr("强度和定时在系统设置中调整；软件仅提供独立的手动调暗。"),
             )
         runtime = _read(state, f"effective_policy.{feature_id}", None)
         desired_value = _read(runtime, "desired_enabled", _MISSING)
@@ -253,36 +254,36 @@ class StatusPresenter:
         if reasons and not resume:
             resume = _inferred_resume_condition(reasons)
 
-        preference_text = "开启" if desired else "关闭"
+        preference_text = tr("开启") if desired else tr("关闭")
         if not desired:
-            status_text = "未开启"
-            actual_text = "未运行"
+            status_text = tr("未开启")
+            actual_text = tr("未运行")
         elif effective:
-            status_text = "实际生效"
-            actual_text = "正在运行"
+            status_text = tr("实际生效")
+            actual_text = tr("正在运行")
         elif reasons:
-            status_text = "已开启，当前暂停"
-            actual_text = f"因{_reason_text(reasons)}暂停"
+            status_text = tr("已开启，当前暂停")
+            actual_text = tr('因{0}暂停', _reason_text(reasons))
         elif feature_id in {"filter", "dimmer"} and health_pending:
-            status_text = "正在应用"
-            actual_text = "等待系统确认"
+            status_text = tr("正在应用")
+            actual_text = tr("等待系统确认")
         elif feature_id in {"filter", "dimmer"} and health_status in {
             "error",
             "degraded",
             "unavailable",
         }:
-            status_text = "应用失败" if health_status == "error" else "暂不可用"
-            actual_text = health_message or "系统未确认效果"
+            status_text = tr("应用失败") if health_status == "error" else tr("暂不可用")
+            actual_text = health_message or tr("系统未确认效果")
         else:
-            status_text = "已开启，尚未生效"
-            actual_text = "尚未运行"
+            status_text = tr("已开启，尚未生效")
+            actual_text = tr("尚未运行")
 
-        detail = f"用户偏好：{preference_text}；实际效果：{actual_text}"
+        detail = tr('用户偏好：{0}；实际效果：{1}', preference_text, actual_text)
         if resume:
             detail = f"{detail}；{resume}"
         return FeatureStatusPresentation(
             feature_id=feature_id,
-            label=_FEATURE_LABELS[feature_id],
+            label=tr(_FEATURE_LABELS[feature_id]),
             desired_enabled=desired,
             effective_enabled=effective,
             suppressed_by=reasons,
@@ -299,14 +300,14 @@ class StatusPresenter:
         until = _read(state, "global_pause.until", None)
         if isinstance(until, datetime):
             local_until = until.astimezone().strftime("%H:%M")
-            resume = f"{local_until} 自动恢复"
+            resume = tr('{0} 自动恢复', local_until)
         elif mode == "next_schedule":
-            resume = "下一次自动切换时恢复"
+            resume = tr("下一次自动切换时恢复")
         elif mode == "timed":
-            resume = "暂停时间结束后自动恢复"
+            resume = tr("暂停时间结束后自动恢复")
         else:
-            resume = "等待手动恢复"
-        return f"全局暂停中，{resume}", resume
+            resume = tr("等待手动恢复")
+        return tr('全局暂停中，{0}', resume), resume
 
     @staticmethod
     def _next_break_text(
@@ -322,21 +323,21 @@ class StatusPresenter:
         ):
             remaining = _read(state, "breaks.remaining", 0)
         if not status.desired_enabled:
-            return "休息提醒未开启"
+            return tr("休息提醒未开启")
         if phase == "resting":
-            return f"本次休息剩余 {_format_duration(remaining)}"
+            return tr('本次休息剩余 {0}', _format_duration(remaining))
         if phase == "prompting":
-            return "该休息一下了"
+            return tr("该休息一下了")
         if global_pause:
-            return "休息计时已暂停 · 恢复后继续"
+            return tr("休息计时已暂停 · 恢复后继续")
         if status.suppressed_by:
-            suffix = status.resume_condition or "当前情境结束后自动恢复"
-            return f"休息计时已暂停 · {suffix}"
+            suffix = status.resume_condition or tr("当前情境结束后自动恢复")
+            return tr('休息计时已暂停 · {0}', suffix)
         if bool(_read(state, "breaks.paused", False)):
-            return "休息计时已暂停"
+            return tr("休息计时已暂停")
         if int(remaining or 0) <= 0:
-            return "正在准备下一次休息"
-        return f"距离下次休息 {_format_duration(remaining)}"
+            return tr("正在准备下一次休息")
+        return tr('距离下次休息 {0}', _format_duration(remaining))
 
     @staticmethod
     def _companion_copy(
@@ -355,18 +356,18 @@ class StatusPresenter:
         )
 
         if phase == "resting":
-            return "休息进行中", "放下手头工作，和伙伴一起看看远处。"
+            return tr("休息进行中"), tr("放下手头工作，和伙伴一起看看远处。")
         if phase == "prompting":
-            return "该休息一下了", "伙伴在等你完成一次短暂休息。"
+            return tr("该休息一下了"), tr("伙伴在等你完成一次短暂休息。")
         if global_pause:
-            return "陪伴已暂停", pause_text
+            return tr("陪伴已暂停"), pause_text
         if companion_reasons:
             resume = _inferred_resume_condition(companion_reasons)
-            return "伙伴暂时安静", f"因{_reason_text(companion_reasons)}隐藏；{resume}"
+            return tr("伙伴暂时安静"), tr('因{0}隐藏；{1}', _reason_text(companion_reasons), resume)
         if breaks_status.suppressed_by:
-            return "伙伴正在安静陪伴", breaks_status.detail
+            return tr("伙伴正在安静陪伴"), breaks_status.detail
         if not companion_enabled:
-            return "桌面伙伴未开启", "可以随时从托盘或伙伴小屋重新开启。"
+            return tr("桌面伙伴未开启"), tr("可以随时从托盘或伙伴小屋重新开启。")
         if not companion_visible:
-            return "伙伴在托盘等你", "显示桌面伙伴后即可继续互动。"
-        return "伙伴正在陪伴你", next_break_text
+            return tr("伙伴在托盘等你"), tr("显示桌面伙伴后即可继续互动。")
+        return tr("伙伴正在陪伴你"), next_break_text

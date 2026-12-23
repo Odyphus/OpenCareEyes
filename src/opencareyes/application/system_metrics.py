@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from opencareyes.i18n import tr
 import ctypes
 import os
 from dataclasses import dataclass
@@ -170,7 +171,7 @@ class SystemMetricsService(QObject):
                 memory_total_mb=None,
                 captured_at=captured_at,
                 available=False,
-                message='系统指标暂时不可用。',
+                message=tr('系统指标暂时不可用。'),
             )
         self._last_snapshot = snapshot
         self.updated.emit(snapshot)

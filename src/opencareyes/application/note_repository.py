@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from opencareyes.i18n import tr
 import json
 import os
 import tempfile
@@ -64,10 +65,10 @@ class NoteRepository:
         with self._lock:
             notes = self._load()
             if len(notes) >= MAX_NOTES:
-                raise NoteLimitError('最多只能保存 50 条便签。')
+                raise NoteLimitError(tr('最多只能保存 50 条便签。'))
             note_id = self._id_factory()
             if not note_id or any(note.note_id == note_id for note in notes):
-                raise NoteRepositoryError('无法生成唯一的便签标识。')
+                raise NoteRepositoryError(tr('无法生成唯一的便签标识。'))
             timestamp = self._timestamp()
             note = Note(note_id, title, text, timestamp, timestamp)
             notes.append(note)
@@ -114,25 +115,25 @@ class NoteRepository:
         try:
             raw = json.loads(self._path.read_text(encoding='utf-8'))
         except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
-            raise NoteRepositoryError('便签文件无法读取。') from exc
+            raise NoteRepositoryError(tr('便签文件无法读取。')) from exc
         if not isinstance(raw, dict) or raw.get('schema_version') != SCHEMA_VERSION:
-            raise NoteRepositoryError('便签文件版本无效。')
+            raise NoteRepositoryError(tr('便签文件版本无效。'))
         records = raw.get('notes')
         if not isinstance(records, list) or len(records) > MAX_NOTES:
-            raise NoteRepositoryError('便签文件内容无效。')
+            raise NoteRepositoryError(tr('便签文件内容无效。'))
         try:
             notes = [Note(**record) for record in records if isinstance(record, dict)]
         except TypeError as exc:
-            raise NoteRepositoryError('便签文件内容无效。') from exc
+            raise NoteRepositoryError(tr('便签文件内容无效。')) from exc
         if len(notes) != len(records) or len({note.note_id for note in notes}) != len(notes):
-            raise NoteRepositoryError('便签文件内容无效。')
+            raise NoteRepositoryError(tr('便签文件内容无效。'))
         for note in notes:
             try:
                 _validate_content(note.title, note.text)
             except (TypeError, ValueError) as exc:
-                raise NoteRepositoryError('便签文件内容无效。') from exc
+                raise NoteRepositoryError(tr('便签文件内容无效。')) from exc
             if not note.note_id or not note.created_at or not note.updated_at:
-                raise NoteRepositoryError('便签文件内容无效。')
+                raise NoteRepositoryError(tr('便签文件内容无效。'))
         return notes
 
     def _write(self, notes: list[Note]) -> None:
@@ -157,7 +158,7 @@ class NoteRepository:
                 temporary.unlink(missing_ok=True)
             except OSError:
                 pass
-            raise NoteRepositoryError('便签保存失败。') from exc
+            raise NoteRepositoryError(tr('便签保存失败。')) from exc
 
 
 def _validate_content(title: object, text: object) -> None:

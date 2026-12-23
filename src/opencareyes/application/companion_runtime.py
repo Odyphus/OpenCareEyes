@@ -10,6 +10,7 @@ from collections.abc import Callable
 from PySide6.QtCore import QEasingCurve, QPoint, QPropertyAnimation, QTimer
 from PySide6.QtGui import QCursor
 
+from opencareyes.i18n import tr
 from opencareyes.application.status_presenter import StatusPresenter
 from opencareyes.platform.window_geometry import ScreenRect
 
@@ -536,7 +537,7 @@ class CompanionRuntime:
                 self._controller.set_active_pet(self._surface.pet_id)
         self._controller.operation_failed.emit(
             'pet_pack_surface',
-            '新伙伴的画面无法加载，已恢复切换前的伙伴。',
+            tr('新伙伴的画面无法加载，已恢复切换前的伙伴。'),
         )
 
     def _handle_outfit_switch_failure(
@@ -877,8 +878,8 @@ class CompanionRuntime:
             if state.companion.visible and not state.breaks.force_break:
                 self._bubble.show_rest_prompt(
                     self._surface,
-                    title='该休息一下眼睛了',
-                    detail='看看远处，让眼睛放松一下。',
+                    title=tr('该休息一下眼睛了'),
+                    detail=tr('看看远处，让眼睛放松一下。'),
                 )
             return
         self._bubble.clear_rest_prompt()

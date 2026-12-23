@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from opencareyes.i18n import tr
 import json
 import math
 from dataclasses import dataclass, replace
@@ -181,10 +182,10 @@ class WeatherService(QObject):
         '''Start one request; construction and background time never call it.'''
 
         if not consent:
-            self.failed.emit('consent_required', '请先同意联网获取天气。')
+            self.failed.emit('consent_required', tr('请先同意联网获取天气。'))
             return False
         if not _valid_coordinate(latitude, longitude):
-            self.failed.emit('invalid_location', '天气位置无效。')
+            self.failed.emit('invalid_location', tr('天气位置无效。'))
             return False
         location = (float(latitude), float(longitude))
         self._location = location
@@ -258,7 +259,7 @@ class WeatherService(QObject):
             if reply.error() != QNetworkReply.NetworkError.NoError:
                 self._emit_failure(
                     'network_error',
-                    '暂时无法获取天气。',
+                    tr('暂时无法获取天气。'),
                     request_location,
                 )
                 return
@@ -270,7 +271,7 @@ class WeatherService(QObject):
         except (TypeError, ValueError):
             self._emit_failure(
                 'invalid_response',
-                '天气服务返回了无效数据。',
+                tr('天气服务返回了无效数据。'),
                 request_location,
             )
         finally:

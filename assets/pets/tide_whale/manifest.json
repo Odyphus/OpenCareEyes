@@ -1,0 +1,187 @@
+{
+  "schema_version": 3,
+  "pet_id": "tide_whale",
+  "display_name": "小汐 · 蓝鲸",
+  "pack_version": "1.0.0",
+  "min_app_version": "0.10.0b15",
+  "author": "OpenCareEyes Contributors",
+  "license": "Apache-2.0",
+  "canvas_size": [
+    192,
+    192
+  ],
+  "asset_scale": 2,
+  "default_scale": 100,
+  "preview_path": "preview.png",
+  "visual_theme": {
+    "accent": "#4083D8",
+    "warm_accent": "#F6B747",
+    "stage_light": "#E7F5FE",
+    "stage_dark": "#172748"
+  },
+  "personality": {
+    "activity": 60,
+    "curiosity": 83,
+    "playfulness": 73,
+    "sleepiness": 46,
+    "sociability": 77,
+    "walk_speed": 42
+  },
+  "actions": {
+    "idle": {
+      "loop": true,
+      "frames": [
+        {
+          "path": "poses/idle.png",
+          "duration_ms": 3200
+        }
+      ]
+    },
+    "sleep": {
+      "loop": true,
+      "frames": [
+        {
+          "path": "poses/sleep.png",
+          "duration_ms": 3200
+        }
+      ]
+    },
+    "move": {
+      "loop": true,
+      "frames": [
+        {
+          "path": "poses/move.png",
+          "duration_ms": 640
+        }
+      ]
+    },
+    "look_cursor": {
+      "loop": true,
+      "frames": [
+        {
+          "path": "poses/look_cursor.png",
+          "duration_ms": 1200
+        }
+      ]
+    },
+    "click_reaction": {
+      "loop": false,
+      "frames": [
+        {
+          "path": "poses/click_reaction.png",
+          "duration_ms": 990
+        },
+        {
+          "path": "poses/idle.png",
+          "duration_ms": 160
+        }
+      ]
+    },
+    "drag_hold": {
+      "loop": true,
+      "frames": [
+        {
+          "path": "poses/drag_hold.png",
+          "duration_ms": 700
+        }
+      ]
+    },
+    "drag_release": {
+      "loop": false,
+      "frames": [
+        {
+          "path": "poses/drag_release.png",
+          "duration_ms": 520
+        },
+        {
+          "path": "poses/idle.png",
+          "duration_ms": 160
+        }
+      ]
+    },
+    "right_click_reaction": {
+      "loop": false,
+      "frames": [
+        {
+          "path": "poses/right_click_reaction.png",
+          "duration_ms": 740
+        },
+        {
+          "path": "poses/idle.png",
+          "duration_ms": 160
+        }
+      ]
+    },
+    "rest_prompt": {
+      "loop": false,
+      "frames": [
+        {
+          "path": "poses/rest_prompt.png",
+          "duration_ms": 1540
+        },
+        {
+          "path": "poses/idle.png",
+          "duration_ms": 160
+        }
+      ]
+    },
+    "play": {
+      "loop": false,
+      "frames": [
+        {
+          "path": "poses/play.png",
+          "duration_ms": 2100
+        },
+        {
+          "path": "poses/idle.png",
+          "duration_ms": 160
+        }
+      ]
+    },
+    "yawn": {
+      "loop": false,
+      "frames": [
+        {
+          "path": "poses/yawn.png",
+          "duration_ms": 1280
+        },
+        {
+          "path": "poses/idle.png",
+          "duration_ms": 160
+        }
+      ]
+    },
+    "edge_paw": {
+      "loop": false,
+      "frames": [
+        {
+          "path": "poses/edge_paw.png",
+          "duration_ms": 1060
+        },
+        {
+          "path": "poses/idle.png",
+          "duration_ms": 160
+        }
+      ]
+    }
+  },
+  "event_bindings": {
+    "click": "click_reaction",
+    "drag.hold": "drag_hold",
+    "drag.release": "drag_release",
+    "break.due": "rest_prompt",
+    "rest.prompt": "rest_prompt",
+    "rest.sleep": "sleep",
+    "reminder.hourly": "rest_prompt",
+    "item.offered": "play",
+    "cursor.near": "look_cursor",
+    "cursor.still": "sleep",
+    "autonomous.idle": "idle",
+    "autonomous.move": "move",
+    "autonomous.play": "play",
+    "autonomous.sleep": "sleep",
+    "item.play": "play",
+    "item.stretch": "yawn",
+    "item.wave": "rest_prompt"
+  }
+}

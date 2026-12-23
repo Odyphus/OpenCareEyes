@@ -12,6 +12,7 @@ from PySide6.QtCore import (
     QTimer,
 )
 
+from opencareyes.i18n import active_language, configure_language, multilingual_edition, tr
 from opencareyes.app import OpenCareEyesApp
 from opencareyes.application.companion_coordinator import CompanionCoordinator
 from opencareyes.application.companion_runtime import CompanionRuntime
@@ -130,6 +131,15 @@ def main() -> None:
     configure_logging()
 
     settings = PreferencesRepository()
+    if multilingual_edition():
+        configure_language(settings.ui_language)
+        if not settings.language_welcome_seen and not settings.read_only:
+            from opencareyes.ui.language import LanguageWelcome
+
+            LanguageWelcome(settings).exec()
+    else:
+        configure_language("zh-CN")
+    log.info("Interface language: %s", active_language())
     local_data = Path(QStandardPaths.writableLocation(QStandardPaths.AppLocalDataLocation))
     utility_timer = UtilityTimerService()
     note_repository = NoteRepository(local_data / "notes.json")
@@ -253,15 +263,15 @@ def main() -> None:
             0,
             lambda: controller.operation_failed.emit(
                 "session_notifications_unavailable",
-                "锁屏状态检测暂时不可用；应用仍会继续检测全屏和空闲状态。",
+                tr("锁屏状态检测暂时不可用；应用仍会继续检测全屏和空闲状态。"),
             ),
         )
 
     if pet_load_error is not None:
         message = (
-            "已选择的宠物资源包无法加载，已切换到默认白鼬；原选择已保留，资源恢复后会自动重试。"
+            tr("已选择的宠物资源包无法加载，已切换到默认白鼬；原选择已保留，资源恢复后会自动重试。")
             if pet_fallback_used
-            else "默认白鼬资源包无法加载，暂时使用内置静态占位伙伴。"
+            else tr("默认白鼬资源包无法加载，暂时使用内置静态占位伙伴。")
         )
         QTimer.singleShot(
             0,
@@ -315,7 +325,7 @@ def main() -> None:
         if controller.state.general.onboarding_completed:
             return
         panel.show_and_activate()
-        onboarding = OnboardingDialog(controller, panel.widget)
+        onboarding = OnboardingDialog(controller, panel.widget, asset_repository=pet_assets)
         onboarding.apply_theme(app.theme_snapshot)
         app.theme_snapshot_changed.connect(onboarding.apply_theme)
         try:
@@ -324,8 +334,8 @@ def main() -> None:
             app.theme_snapshot_changed.disconnect(onboarding.apply_theme)
         if controller.state.general.onboarding_completed:
             tray.showMessage(
-                "OpenCareEyes 已准备好",
-                "鼬鼬会常驻桌面；左键托盘打开伙伴小屋，右键快速控制。",
+                tr("OpenCareEyes 已准备好"),
+                tr("左键单击托盘图标打开伙伴小屋，右键单击打开快捷菜单。"),
             )
 
     QTimer.singleShot(0, present_first_run)

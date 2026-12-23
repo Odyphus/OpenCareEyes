@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from opencareyes.i18n import tr
 from typing import Any
 
 from PySide6.QtCore import QRect, Qt, QTimer
@@ -50,7 +51,7 @@ class QuickToolsWindow(QWidget):
     ) -> None:
         super().__init__(parent, Qt.Window)
         self.setObjectName('quickToolsWindow')
-        self.setWindowTitle('OpenCareEyes 快捷工具')
+        self.setWindowTitle(tr('OpenCareEyes 快捷工具'))
         self.setAttribute(Qt.WA_DeleteOnClose, False)
         self.setMinimumSize(360, 300)
         self.resize(620, 480)
@@ -67,24 +68,24 @@ class QuickToolsWindow(QWidget):
         root.setContentsMargins(20, 18, 20, 18)
         root.setSpacing(12)
 
-        title = QLabel('快捷工具')
+        title = QLabel(tr('快捷工具'))
         title.setObjectName('quickToolsTitle')
-        title.setAccessibleName('快捷工具标题')
+        title.setAccessibleName(tr('快捷工具标题'))
         root.addWidget(title)
 
         self.notice_label = QLabel('')
         self.notice_label.setObjectName('quickToolsNotice')
         self.notice_label.setWordWrap(True)
-        self.notice_label.setAccessibleName('操作结果')
+        self.notice_label.setAccessibleName(tr('操作结果'))
         self.notice_label.hide()
         root.addWidget(self.notice_label)
 
         self.tabs = QTabWidget()
-        self.tabs.setAccessibleName('快捷工具分类')
-        self.tabs.addTab(self._scrollable_page(self._build_timer_page()), '倒计时')
-        self.tabs.addTab(self._scrollable_page(self._build_notes_page()), '便签')
-        self.tabs.addTab(self._scrollable_page(self._build_system_page()), '系统状态')
-        self.tabs.addTab(self._scrollable_page(self._build_more_page()), '更多')
+        self.tabs.setAccessibleName(tr('快捷工具分类'))
+        self.tabs.addTab(self._scrollable_page(self._build_timer_page()), tr('倒计时'))
+        self.tabs.addTab(self._scrollable_page(self._build_notes_page()), tr('便签'))
+        self.tabs.addTab(self._scrollable_page(self._build_system_page()), tr('系统状态'))
+        self.tabs.addTab(self._scrollable_page(self._build_more_page()), tr('更多'))
         self.tabs.currentChanged.connect(self._on_tab_changed)
         root.addWidget(self.tabs, 1)
 
@@ -135,7 +136,7 @@ class QuickToolsWindow(QWidget):
 
     def _build_timer_page(self) -> QWidget:
         page = QWidget()
-        page.setAccessibleName('用户倒计时')
+        page.setAccessibleName(tr('用户倒计时'))
         layout = QVBoxLayout(page)
         layout.setContentsMargins(8, 16, 8, 8)
         layout.setSpacing(12)
@@ -143,7 +144,7 @@ class QuickToolsWindow(QWidget):
         self.timer_display = QLabel('25:00')
         self.timer_display.setObjectName('timerDisplay')
         self.timer_display.setAlignment(Qt.AlignCenter)
-        self.timer_display.setAccessibleName('剩余时间')
+        self.timer_display.setAccessibleName(tr('剩余时间'))
         layout.addWidget(self.timer_display)
 
         form = QFormLayout()
@@ -151,9 +152,9 @@ class QuickToolsWindow(QWidget):
         form.setFieldGrowthPolicy(QFormLayout.AllNonFixedFieldsGrow)
         self.timer_label_input = QLineEdit()
         self.timer_label_input.setMaxLength(100)
-        self.timer_label_input.setPlaceholderText('例如：背单词（可选）')
-        self.timer_label_input.setAccessibleName('倒计时名称')
-        form.addRow('名称', self.timer_label_input)
+        self.timer_label_input.setPlaceholderText(tr('例如：背单词（可选）'))
+        self.timer_label_input.setAccessibleName(tr('倒计时名称'))
+        form.addRow(tr('名称'), self.timer_label_input)
 
         duration_row = QWidget()
         duration_layout = QHBoxLayout(duration_row)
@@ -161,26 +162,26 @@ class QuickToolsWindow(QWidget):
         self.timer_minutes_input = QSpinBox()
         self.timer_minutes_input.setRange(0, 1_440)
         self.timer_minutes_input.setValue(25)
-        self.timer_minutes_input.setSuffix(' 分钟')
-        self.timer_minutes_input.setAccessibleName('倒计时分钟')
+        self.timer_minutes_input.setSuffix(tr(' 分钟'))
+        self.timer_minutes_input.setAccessibleName(tr('倒计时分钟'))
         self.timer_seconds_input = QSpinBox()
         self.timer_seconds_input.setRange(0, 59)
-        self.timer_seconds_input.setSuffix(' 秒')
-        self.timer_seconds_input.setAccessibleName('倒计时秒数')
+        self.timer_seconds_input.setSuffix(tr(' 秒'))
+        self.timer_seconds_input.setAccessibleName(tr('倒计时秒数'))
         duration_layout.addWidget(self.timer_minutes_input)
         duration_layout.addWidget(self.timer_seconds_input)
-        form.addRow('时长', duration_row)
+        form.addRow(tr('时长'), duration_row)
         layout.addLayout(form)
 
         buttons = QHBoxLayout()
-        self.timer_start_button = QPushButton('开始')
-        self.timer_start_button.setAccessibleName('开始倒计时')
+        self.timer_start_button = QPushButton(tr('开始'))
+        self.timer_start_button.setAccessibleName(tr('开始倒计时'))
         self.timer_start_button.clicked.connect(self._start_timer)
-        self.timer_pause_button = QPushButton('暂停')
-        self.timer_pause_button.setAccessibleName('暂停或继续倒计时')
+        self.timer_pause_button = QPushButton(tr('暂停'))
+        self.timer_pause_button.setAccessibleName(tr('暂停或继续倒计时'))
         self.timer_pause_button.clicked.connect(self._toggle_timer_pause)
-        self.timer_cancel_button = QPushButton('取消')
-        self.timer_cancel_button.setAccessibleName('取消倒计时')
+        self.timer_cancel_button = QPushButton(tr('取消'))
+        self.timer_cancel_button.setAccessibleName(tr('取消倒计时'))
         self.timer_cancel_button.clicked.connect(self._cancel_timer)
         buttons.addWidget(self.timer_start_button)
         buttons.addWidget(self.timer_pause_button)
@@ -191,7 +192,7 @@ class QuickToolsWindow(QWidget):
 
     def _build_notes_page(self) -> QWidget:
         page = QWidget()
-        page.setAccessibleName('本地便签')
+        page.setAccessibleName(tr('本地便签'))
         layout = QHBoxLayout(page)
         self._notes_layout = layout
         layout.setContentsMargins(8, 16, 8, 8)
@@ -200,13 +201,13 @@ class QuickToolsWindow(QWidget):
         left = QVBoxLayout()
         self.notes_list = QListWidget()
         self.notes_list.setObjectName('notesList')
-        self.notes_list.setAccessibleName('便签列表')
+        self.notes_list.setAccessibleName(tr('便签列表'))
         self.notes_list.setMinimumHeight(96)
         self.notes_list.setSelectionMode(QAbstractItemView.SingleSelection)
         self.notes_list.currentItemChanged.connect(self._load_selected_note)
         left.addWidget(self.notes_list, 1)
-        self.note_new_button = QPushButton('新建')
-        self.note_new_button.setAccessibleName('新建便签')
+        self.note_new_button = QPushButton(tr('新建'))
+        self.note_new_button.setAccessibleName(tr('新建便签'))
         self.note_new_button.clicked.connect(self._new_note)
         left.addWidget(self.note_new_button)
         layout.addLayout(left, 1)
@@ -214,20 +215,20 @@ class QuickToolsWindow(QWidget):
         editor = QVBoxLayout()
         self.note_title_input = QLineEdit()
         self.note_title_input.setMaxLength(200)
-        self.note_title_input.setPlaceholderText('标题（可选）')
-        self.note_title_input.setAccessibleName('便签标题')
+        self.note_title_input.setPlaceholderText(tr('标题（可选）'))
+        self.note_title_input.setAccessibleName(tr('便签标题'))
         self.note_text_input = QTextEdit()
-        self.note_text_input.setPlaceholderText('便签仅保存在本机，不进入诊断信息。')
-        self.note_text_input.setAccessibleName('便签正文')
+        self.note_text_input.setPlaceholderText(tr('便签仅保存在本机，不进入诊断信息。'))
+        self.note_text_input.setAccessibleName(tr('便签正文'))
         self.note_text_input.setMinimumHeight(120)
         editor.addWidget(self.note_title_input)
         editor.addWidget(self.note_text_input, 1)
         editor_buttons = QHBoxLayout()
-        self.note_save_button = QPushButton('保存')
-        self.note_save_button.setAccessibleName('保存便签')
+        self.note_save_button = QPushButton(tr('保存'))
+        self.note_save_button.setAccessibleName(tr('保存便签'))
         self.note_save_button.clicked.connect(self._save_note)
-        self.note_delete_button = QPushButton('删除')
-        self.note_delete_button.setAccessibleName('删除当前便签')
+        self.note_delete_button = QPushButton(tr('删除'))
+        self.note_delete_button.setAccessibleName(tr('删除当前便签'))
         self.note_delete_button.clicked.connect(self._delete_note)
         editor_buttons.addWidget(self.note_save_button)
         editor_buttons.addWidget(self.note_delete_button)
@@ -237,20 +238,20 @@ class QuickToolsWindow(QWidget):
 
     def _build_system_page(self) -> QWidget:
         page = QWidget()
-        page.setAccessibleName('系统状态')
+        page.setAccessibleName(tr('系统状态'))
         layout = QVBoxLayout(page)
         layout.setContentsMargins(8, 16, 8, 8)
         layout.setSpacing(12)
 
-        self.system_time_label = QLabel('当前时间：--:--:--')
-        self.system_time_label.setAccessibleName('当前时间')
-        self.cpu_label = QLabel('CPU：正在读取…')
-        self.cpu_label.setAccessibleName('CPU 占用')
-        self.memory_label = QLabel('内存：正在读取…')
-        self.memory_label.setAccessibleName('内存占用')
-        self.metrics_status_label = QLabel('仅在此面板可见时读取系统状态。')
+        self.system_time_label = QLabel(tr('当前时间：--:--:--'))
+        self.system_time_label.setAccessibleName(tr('当前时间'))
+        self.cpu_label = QLabel(tr('CPU：正在读取…'))
+        self.cpu_label.setAccessibleName(tr('CPU 占用'))
+        self.memory_label = QLabel(tr('内存：正在读取…'))
+        self.memory_label.setAccessibleName(tr('内存占用'))
+        self.metrics_status_label = QLabel(tr('仅在此面板可见时读取系统状态。'))
         self.metrics_status_label.setWordWrap(True)
-        self.metrics_status_label.setAccessibleName('系统状态说明')
+        self.metrics_status_label.setAccessibleName(tr('系统状态说明'))
         layout.addWidget(self.system_time_label)
         layout.addWidget(self.cpu_label)
         layout.addWidget(self.memory_label)
@@ -260,7 +261,7 @@ class QuickToolsWindow(QWidget):
 
     def _build_more_page(self) -> QWidget:
         page = QWidget()
-        page.setAccessibleName('更多工具')
+        page.setAccessibleName(tr('更多工具'))
         layout = QVBoxLayout(page)
         layout.setContentsMargins(8, 16, 8, 8)
         layout.setSpacing(12)
@@ -268,16 +269,16 @@ class QuickToolsWindow(QWidget):
         card = QFrame()
         card.setObjectName('toolCard')
         card_layout = QVBoxLayout(card)
-        heading = QLabel('回收站')
+        heading = QLabel(tr('回收站'))
         heading.setObjectName('cardHeading')
-        self.recycle_summary_label = QLabel('尚未读取回收站状态。')
+        self.recycle_summary_label = QLabel(tr('尚未读取回收站状态。'))
         self.recycle_summary_label.setWordWrap(True)
-        self.recycle_summary_label.setAccessibleName('回收站项目数量和大小')
-        explanation = QLabel('点击后仍会显示 Windows 系统确认；本软件不会跳过确认。')
+        self.recycle_summary_label.setAccessibleName(tr('回收站项目数量和大小'))
+        explanation = QLabel(tr('点击后仍会显示 Windows 系统确认；本软件不会跳过确认。'))
         explanation.setWordWrap(True)
-        explanation.setAccessibleName('回收站安全说明')
-        self.recycle_empty_button = QPushButton('查看并清空回收站')
-        self.recycle_empty_button.setAccessibleName('查看项目并请求清空回收站')
+        explanation.setAccessibleName(tr('回收站安全说明'))
+        self.recycle_empty_button = QPushButton(tr('查看并清空回收站'))
+        self.recycle_empty_button.setAccessibleName(tr('查看项目并请求清空回收站'))
         self.recycle_empty_button.clicked.connect(self._empty_recycle_bin)
         card_layout.addWidget(heading)
         card_layout.addWidget(self.recycle_summary_label)
@@ -290,19 +291,19 @@ class QuickToolsWindow(QWidget):
     def _start_timer(self) -> None:
         duration = self.timer_minutes_input.value() * 60 + self.timer_seconds_input.value()
         if duration <= 0:
-            self._show_notice('倒计时时长至少为 1 秒。', error=True)
+            self._show_notice(tr('倒计时时长至少为 1 秒。'), error=True)
             return
         if duration > 24 * 60 * 60:
-            self._show_notice('倒计时时长不能超过 24 小时。', error=True)
+            self._show_notice(tr('倒计时时长不能超过 24 小时。'), error=True)
             return
         try:
             self._timer_service.start(duration, label=self.timer_label_input.text().strip())
         except (TypeError, ValueError):
-            self._show_notice('倒计时参数无效，请重新设置。', error=True)
+            self._show_notice(tr('倒计时参数无效，请重新设置。'), error=True)
         except Exception:
-            self._show_notice('无法开始倒计时，请稍后重试。', error=True)
+            self._show_notice(tr('无法开始倒计时，请稍后重试。'), error=True)
         else:
-            self._show_notice('倒计时已开始。')
+            self._show_notice(tr('倒计时已开始。'))
 
     def _toggle_timer_pause(self) -> None:
         try:
@@ -313,21 +314,21 @@ class QuickToolsWindow(QWidget):
                 else self._timer_service.resume()
             )
         except Exception:
-            self._show_notice('无法更新倒计时状态。', error=True)
+            self._show_notice(tr('无法更新倒计时状态。'), error=True)
             return
         if not changed:
-            self._show_notice('当前没有可暂停或继续的倒计时。', error=True)
+            self._show_notice(tr('当前没有可暂停或继续的倒计时。'), error=True)
 
     def _cancel_timer(self) -> None:
         try:
             changed = self._timer_service.cancel()
         except Exception:
-            self._show_notice('无法取消倒计时。', error=True)
+            self._show_notice(tr('无法取消倒计时。'), error=True)
             return
         if changed:
-            self._show_notice('倒计时已取消。')
+            self._show_notice(tr('倒计时已取消。'))
         else:
-            self._show_notice('当前没有进行中的倒计时。', error=True)
+            self._show_notice(tr('当前没有进行中的倒计时。'), error=True)
 
     def _on_timer_tick(self, remaining: int) -> None:
         self.timer_display.setText(_format_duration(remaining))
@@ -338,22 +339,22 @@ class QuickToolsWindow(QWidget):
         paused = state.status == 'paused'
         self.timer_pause_button.setEnabled(running or paused)
         self.timer_cancel_button.setEnabled(running or paused)
-        self.timer_pause_button.setText('暂停' if running else '继续')
-        self.timer_start_button.setText('重新开始' if running or paused else '开始')
+        self.timer_pause_button.setText(tr('暂停') if running else tr('继续'))
+        self.timer_start_button.setText(tr('重新开始') if running or paused else tr('开始'))
         if state.status == 'finished':
-            self._show_notice('倒计时完成。')
+            self._show_notice(tr('倒计时完成。'))
 
     def _reload_notes(self, *, select_note_id: str | None = None) -> None:
         try:
             notes = self._note_repository.list_notes()
         except Exception:
-            self._show_notice('便签无法读取，请检查本地数据文件。', error=True)
+            self._show_notice(tr('便签无法读取，请检查本地数据文件。'), error=True)
             return
         self.notes_list.blockSignals(True)
         self.notes_list.clear()
         selected_item = None
         for note in notes:
-            item = QListWidgetItem(note.title.strip() or '无标题便签')
+            item = QListWidgetItem(note.title.strip() or tr('无标题便签'))
             item.setData(Qt.UserRole, note.note_id)
             self.notes_list.addItem(item)
             if note.note_id == select_note_id:
@@ -377,11 +378,11 @@ class QuickToolsWindow(QWidget):
                 if note.note_id == note_id
             )
         except StopIteration:
-            self._show_notice('这条便签已不存在。', error=True)
+            self._show_notice(tr('这条便签已不存在。'), error=True)
             self._reload_notes()
             return
         except Exception:
-            self._show_notice('便签无法读取。', error=True)
+            self._show_notice(tr('便签无法读取。'), error=True)
             return
         self._selected_note_id = note.note_id
         self.note_title_input.setText(note.title)
@@ -400,7 +401,7 @@ class QuickToolsWindow(QWidget):
         title = self.note_title_input.text()
         text = self.note_text_input.toPlainText()
         if not title.strip() and not text.strip():
-            self._show_notice('请输入便签标题或正文。', error=True)
+            self._show_notice(tr('请输入便签标题或正文。'), error=True)
             return
         try:
             if self._selected_note_id is None:
@@ -412,28 +413,28 @@ class QuickToolsWindow(QWidget):
         except Exception as exc:
             message = str(exc).strip()
             if not any('\u4e00' <= character <= '\u9fff' for character in message):
-                message = '便签保存失败，请检查正文长度。'
+                message = tr('便签保存失败，请检查正文长度。')
             self._show_notice(message, error=True)
             return
         self._selected_note_id = note.note_id
         self._reload_notes(select_note_id=note.note_id)
-        self._show_notice('便签已保存在本机。')
+        self._show_notice(tr('便签已保存在本机。'))
 
     def _delete_note(self) -> None:
         if self._selected_note_id is None:
-            self._show_notice('请先选择一条便签。', error=True)
+            self._show_notice(tr('请先选择一条便签。'), error=True)
             return
         try:
             deleted = self._note_repository.delete(self._selected_note_id)
         except Exception:
-            self._show_notice('便签删除失败。', error=True)
+            self._show_notice(tr('便签删除失败。'), error=True)
             return
         if not deleted:
-            self._show_notice('这条便签已不存在。', error=True)
+            self._show_notice(tr('这条便签已不存在。'), error=True)
             return
         self._new_note()
         self._reload_notes()
-        self._show_notice('便签已删除。')
+        self._show_notice(tr('便签已删除。'))
 
     def _on_tab_changed(self, index: int) -> None:
         tool_id = ('timer', 'notes', 'system', 'more')[index]
@@ -457,9 +458,9 @@ class QuickToolsWindow(QWidget):
 
     def _on_metrics_updated(self, snapshot: Any) -> None:
         if not snapshot.available:
-            self.cpu_label.setText('CPU：不可用')
-            self.memory_label.setText('内存：不可用')
-            self.metrics_status_label.setText(snapshot.message or '系统指标暂时不可用。')
+            self.cpu_label.setText(tr('CPU：不可用'))
+            self.memory_label.setText(tr('内存：不可用'))
+            self.metrics_status_label.setText(snapshot.message or tr('系统指标暂时不可用。'))
             return
         cpu = '--' if snapshot.cpu_percent is None else f'{snapshot.cpu_percent:.1f}%'
         memory_percent = (
@@ -467,36 +468,35 @@ class QuickToolsWindow(QWidget):
         )
         self.cpu_label.setText(f'CPU：{cpu}')
         self.memory_label.setText(
-            f'内存：{memory_percent} · '
-            f'{snapshot.memory_used_mb or 0} / {snapshot.memory_total_mb or 0} MB'
+            tr('内存：{0} · {1} / {2} MB', memory_percent, snapshot.memory_used_mb or 0, snapshot.memory_total_mb or 0)
         )
-        self.metrics_status_label.setText('系统状态仅在此面板可见时采样。')
+        self.metrics_status_label.setText(tr('系统状态仅在此面板可见时采样。'))
         try:
             value = snapshot.captured_at.astimezone().strftime('%H:%M:%S')
         except (AttributeError, ValueError):
             return
-        self.system_time_label.setText(f'当前时间：{value}')
+        self.system_time_label.setText(tr('当前时间：{0}', value))
 
     def _refresh_clock(self) -> None:
         from PySide6.QtCore import QDateTime
 
         self.system_time_label.setText(
-            f'当前时间：{QDateTime.currentDateTime().toString("HH:mm:ss")}'
+            tr('当前时间：{0}', QDateTime.currentDateTime().toString("HH:mm:ss"))
         )
 
     def _refresh_recycle_bin(self) -> Any:
         try:
             info = self._recycle_bin_service.query()
         except Exception:
-            self.recycle_summary_label.setText('无法读取回收站状态。')
+            self.recycle_summary_label.setText(tr('无法读取回收站状态。'))
             self.recycle_empty_button.setEnabled(False)
             return None
         if not info.available:
-            self.recycle_summary_label.setText(info.message or '回收站不可用。')
+            self.recycle_summary_label.setText(info.message or tr('回收站不可用。'))
             self.recycle_empty_button.setEnabled(False)
             return info
         self.recycle_summary_label.setText(
-            f'{info.item_count} 个项目，共 {_format_bytes(info.size_bytes)}'
+            tr('{0} 个项目，共 {1}', info.item_count, _format_bytes(info.size_bytes))
         )
         self.recycle_empty_button.setEnabled(info.item_count > 0)
         return info
@@ -504,27 +504,26 @@ class QuickToolsWindow(QWidget):
     def _empty_recycle_bin(self) -> None:
         info = self._refresh_recycle_bin()
         if info is None or not info.available:
-            self._show_notice('无法读取回收站状态。', error=True)
+            self._show_notice(tr('无法读取回收站状态。'), error=True)
             return
         if info.item_count <= 0:
-            self._show_notice('回收站已经是空的。')
+            self._show_notice(tr('回收站已经是空的。'))
             return
         self._show_notice(
-            f'即将处理 {info.item_count} 个项目（{_format_bytes(info.size_bytes)}），'
-            '请在 Windows 确认窗口中选择。'
+            tr('即将处理 {0} 个项目（{1}），请在 Windows 确认窗口中选择。', info.item_count, _format_bytes(info.size_bytes))
         )
         try:
             result = self._recycle_bin_service.empty(parent_hwnd=int(self.winId()))
         except Exception:
-            self._show_notice('清空回收站失败。', error=True)
+            self._show_notice(tr('清空回收站失败。'), error=True)
             return
         if result.status == 'completed':
-            self._show_notice('回收站已清空。')
+            self._show_notice(tr('回收站已清空。'))
             self._refresh_recycle_bin()
         elif result.status == 'cancelled':
-            self._show_notice(result.message or '已取消清空回收站。')
+            self._show_notice(result.message or tr('已取消清空回收站。'))
         else:
-            self._show_notice(result.message or '清空回收站失败。', error=True)
+            self._show_notice(result.message or tr('清空回收站失败。'), error=True)
 
     def _show_notice(self, message: str, *, error: bool = False) -> None:
         self.notice_label.setText(message)

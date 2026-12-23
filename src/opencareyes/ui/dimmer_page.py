@@ -7,6 +7,7 @@ screen-comfort page.  This widget remains useful for embedding and tests.
 from PySide6.QtCore import QSignalBlocker, Qt
 from PySide6.QtWidgets import QCheckBox, QHBoxLayout, QLabel, QSlider
 
+from opencareyes.i18n import tr
 from opencareyes.constants import DIM_MAX
 from opencareyes.ui.widgets import Card, PageHeader, ScrollPage, first_state_value, set_accessible
 
@@ -16,12 +17,12 @@ class DimmerPage(ScrollPage):
         super().__init__(parent)
         self._controller = controller
         self.layout.addWidget(PageHeader(
-            "屏幕调暗",
-            "在系统亮度之外叠加柔和调暗效果，适合夜间与低照度环境。",
+            tr("屏幕调暗"),
+            tr("在系统亮度之外叠加柔和调暗效果，适合夜间与低照度环境。"),
         ))
-        card = Card("调暗强度")
+        card = Card(tr("调暗强度"))
         top = QHBoxLayout()
-        self._toggle = QCheckBox("启用屏幕调暗")
+        self._toggle = QCheckBox(tr("启用屏幕调暗"))
         self._value = QLabel("0%")
         self._value.setObjectName("accentValue")
         top.addWidget(self._toggle)
@@ -30,7 +31,7 @@ class DimmerPage(ScrollPage):
         card.body.addLayout(top)
         self._slider = QSlider(Qt.Horizontal)
         self._slider.setRange(0, 100)
-        set_accessible(self._slider, "屏幕调暗百分比")
+        set_accessible(self._slider, tr("屏幕调暗百分比"))
         card.body.addWidget(self._slider)
         self.layout.addWidget(card)
         self.layout.addStretch()

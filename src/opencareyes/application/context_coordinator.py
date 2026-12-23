@@ -6,6 +6,7 @@ import logging
 
 from PySide6.QtCore import QObject, QTimer, Signal
 
+from opencareyes.i18n import tr
 from opencareyes.domain.context import (
     AppRule,
     AutoPausePreferences,
@@ -165,6 +166,7 @@ class ContextCoordinator(QObject):
             ),
             self._app_rules(),
             manual_break_override=self._manual_break_override,
+            is_on_break=bool(getattr(self._effects, "is_on_break", False)),
         )
         if decision == self._applied_decision:
             self._timer.stop()
@@ -213,13 +215,12 @@ class ContextCoordinator(QObject):
     def _apply_pending(self) -> None:
         if self._pending_decision is None or self._pending_snapshot is None:
             return
-        decision = self._pending_decision
-        snapshot = self._pending_snapshot
-        report_failure = self._pending_report_failure
-        self._pending_decision = None
-        self._pending_snapshot = None
-        self._pending_report_failure = False
-        self._apply(snapshot, decision, report_failure=report_failure)
+        # A rest can start or end while an idle decision awaits its debounce.
+        self._evaluate(
+            self._pending_snapshot,
+            immediate=True,
+            report_failure=self._pending_report_failure,
+        )
 
     def _apply(
         self,
@@ -265,7 +266,7 @@ class ContextCoordinator(QObject):
             log.error("Context effect application failed: %s", detail)
             self.operation_failed.emit(
                 "context_effect",
-                "情境切换效果未能应用，请重试。",
+                tr("情境切换效果未能应用，请重试。"),
             )
         self._publish()
 
@@ -310,7 +311,7 @@ class ContextCoordinator(QObject):
             self._availability_error_reported = True
             self.operation_failed.emit(
                 "context_unavailable",
-                "情境检测不可用，已解除非安全自动暂停",
+                tr("情境检测不可用，已解除非安全自动暂停"),
             )
 
     def _to_context_state(self, snapshot: ContextSnapshot) -> ContextState:

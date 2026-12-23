@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from opencareyes.i18n import tr
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Literal
@@ -115,6 +116,7 @@ class GeneralState:
     pet_x: int | None = None
     pet_y: int | None = None
     hotkeys: HotkeyState = field(default_factory=HotkeyState)
+    ui_language: str = "en-US"
 
     @property
     def first_run_complete(self) -> bool:
@@ -229,7 +231,7 @@ class PetCatalogState:
         for entry in self.available_pets:
             if entry.pet_id == self.active_pet_id and entry.display_name.strip():
                 return entry.display_name.strip()
-        return '伙伴'
+        return tr('伙伴')
 
 
 @dataclass(frozen=True, slots=True)

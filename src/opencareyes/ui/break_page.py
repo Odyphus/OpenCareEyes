@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (
     QToolButton,
 )
 
+from opencareyes.i18n import tr
 from opencareyes.ui.widgets import (
     Card,
     PageHeader,
@@ -47,8 +48,8 @@ class BreakPage(ScrollPage):
 
     def _build_ui(self) -> None:
         self.layout.addWidget(PageHeader(
-            "休息角",
-            "按活跃用眼时间安排短休息与长休息；温和提醒不会突然打断当前操作。",
+            tr("休息角"),
+            tr("按活跃用眼时间安排短休息与长休息；温和提醒不会突然打断当前操作。"),
         ))
 
         self._status_card = status_card = Card()
@@ -57,37 +58,37 @@ class BreakPage(ScrollPage):
         self._status_dot = QLabel()
         self._status_dot.setObjectName("statusDot")
         self._status_dot.setFixedSize(10, 10)
-        self._status_label = QLabel("提醒未启用")
+        self._status_label = QLabel(tr("提醒未启用"))
         self._status_label.setObjectName("sectionLead")
         status_text.addWidget(self._status_dot)
         status_text.addWidget(self._status_label)
         status_row.addLayout(status_text)
         status_row.addStretch()
-        self._enable_toggle = QCheckBox("启用休息提醒")
-        set_accessible(self._enable_toggle, "启用休息提醒")
+        self._enable_toggle = QCheckBox(tr("启用休息提醒"))
+        set_accessible(self._enable_toggle, tr("启用休息提醒"))
         status_row.addWidget(self._enable_toggle)
         status_card.body.addLayout(status_row)
-        self._cadence_label = QLabel("短休息与长休息将在这里显示")
+        self._cadence_label = QLabel(tr("短休息与长休息将在这里显示"))
         self._cadence_label.setObjectName("mutedText")
         self._cadence_label.setWordWrap(True)
         status_card.body.addWidget(self._cadence_label)
 
         action_row = QHBoxLayout()
-        self._pause_button = QPushButton("暂停计时")
+        self._pause_button = QPushButton(tr("暂停计时"))
         self._pause_button.setObjectName("secondaryButton")
-        set_accessible(self._pause_button, "暂停休息计时")
+        set_accessible(self._pause_button, tr("暂停休息计时"))
         self._snooze_button = QToolButton()
-        self._snooze_button.setText("稍后提醒")
+        self._snooze_button.setText(tr("稍后提醒"))
         self._snooze_button.setPopupMode(QToolButton.InstantPopup)
         snooze_menu = QMenu(self._snooze_button)
         for minutes in (5, 10, 30):
-            action = snooze_menu.addAction(f"{minutes} 分钟后提醒")
+            action = snooze_menu.addAction(tr('{0} 分钟后提醒', minutes))
             action.triggered.connect(
                 lambda checked=False, delay=minutes: self._controller.snooze_break(delay)
             )
         self._snooze_button.setMenu(snooze_menu)
-        set_accessible(self._snooze_button, "稍后提醒菜单")
-        self._skip_button = QPushButton("结束本次休息")
+        set_accessible(self._snooze_button, tr("稍后提醒菜单"))
+        self._skip_button = QPushButton(tr("结束本次休息"))
         self._skip_button.setObjectName("quietButton")
         self._skip_button.clicked.connect(self._controller.skip_break)
         action_row.addWidget(self._pause_button)
@@ -98,93 +99,93 @@ class BreakPage(ScrollPage):
         self.layout.addWidget(status_card)
 
         self._rhythm_card = rhythm_card = Card(
-            "活动加权节奏",
-            "只累计未暂停、未被情境抑制的活跃时间。",
+            tr("活动加权节奏"),
+            tr("只累计未暂停、未被情境抑制的活跃时间。"),
         )
         form = QFormLayout()
         form.setHorizontalSpacing(24)
         form.setVerticalSpacing(12)
         self._mode_combo = QComboBox()
         for key, label in BREAK_MODES.items():
-            self._mode_combo.addItem(label, key)
-        set_accessible(self._mode_combo, "休息节奏模式")
-        form.addRow("模式", self._mode_combo)
+            self._mode_combo.addItem(tr(label), key)
+        set_accessible(self._mode_combo, tr("休息节奏模式"))
+        form.addRow(tr("模式"), self._mode_combo)
 
         self._work_spin = QSpinBox()
         self._work_spin.setRange(1, 180)
-        self._work_spin.setSuffix(" 分钟")
-        set_accessible(self._work_spin, "短休息间隔")
-        form.addRow("短休息间隔", self._work_spin)
+        self._work_spin.setSuffix(tr(" 分钟"))
+        set_accessible(self._work_spin, tr("短休息间隔"))
+        form.addRow(tr("短休息间隔"), self._work_spin)
 
         self._break_spin = QSpinBox()
         self._break_spin.setRange(5, 3600)
-        self._break_spin.setSuffix(" 秒")
-        set_accessible(self._break_spin, "短休息时长")
-        form.addRow("短休息时长", self._break_spin)
+        self._break_spin.setSuffix(tr(" 秒"))
+        set_accessible(self._break_spin, tr("短休息时长"))
+        form.addRow(tr("短休息时长"), self._break_spin)
 
-        self._long_toggle = QCheckBox("启用长休息")
-        set_accessible(self._long_toggle, "启用周期性长休息")
+        self._long_toggle = QCheckBox(tr("启用长休息"))
+        set_accessible(self._long_toggle, tr("启用周期性长休息"))
         form.addRow(self._long_toggle)
         self._long_interval_spin = QSpinBox()
         self._long_interval_spin.setRange(2, 360)
-        self._long_interval_spin.setSuffix(" 分钟")
-        set_accessible(self._long_interval_spin, "长休息间隔")
-        form.addRow("长休息间隔", self._long_interval_spin)
+        self._long_interval_spin.setSuffix(tr(" 分钟"))
+        set_accessible(self._long_interval_spin, tr("长休息间隔"))
+        form.addRow(tr("长休息间隔"), self._long_interval_spin)
         self._long_duration_spin = QSpinBox()
         self._long_duration_spin.setRange(1, 60)
-        self._long_duration_spin.setSuffix(" 分钟")
-        set_accessible(self._long_duration_spin, "长休息时长")
-        form.addRow("长休息时长", self._long_duration_spin)
+        self._long_duration_spin.setSuffix(tr(" 分钟"))
+        set_accessible(self._long_duration_spin, tr("长休息时长"))
+        form.addRow(tr("长休息时长"), self._long_duration_spin)
         rhythm_card.body.addLayout(form)
         self.layout.addWidget(rhythm_card)
 
         self._reminder_card = reminder_card = Card(
-            "提醒方式",
-            "温和渐进先显示可操作卡片；选择“现在休息”后才开始倒计时。",
+            tr("提醒方式"),
+            tr("温和渐进先显示可操作卡片；选择“现在休息”后才开始倒计时。"),
         )
         reminder_form = QFormLayout()
         self._reminder_style_combo = QComboBox()
-        self._reminder_style_combo.addItem("温和渐进提醒", "progressive")
-        self._reminder_style_combo.addItem("到点立即全屏", "fullscreen")
-        set_accessible(self._reminder_style_combo, "休息提醒显示方式")
-        reminder_form.addRow("到点后", self._reminder_style_combo)
+        self._reminder_style_combo.addItem(tr("温和渐进提醒"), "progressive")
+        self._reminder_style_combo.addItem(tr("到点立即全屏"), "fullscreen")
+        set_accessible(self._reminder_style_combo, tr("休息提醒显示方式"))
+        reminder_form.addRow(tr("到点后"), self._reminder_style_combo)
         self._fullscreen_mode_combo = QComboBox()
-        self._fullscreen_mode_combo.addItem("继续计时并提醒", "continue")
-        self._fullscreen_mode_combo.addItem("暂停计时", "pause")
-        set_accessible(self._fullscreen_mode_combo, "全屏时的休息处理方式")
-        reminder_form.addRow("全屏时", self._fullscreen_mode_combo)
+        self._fullscreen_mode_combo.addItem(tr("继续计时并提醒"), "continue")
+        self._fullscreen_mode_combo.addItem(tr("暂停计时"), "pause")
+        set_accessible(self._fullscreen_mode_combo, tr("全屏时的休息处理方式"))
+        reminder_form.addRow(tr("全屏时"), self._fullscreen_mode_combo)
         self._fullscreen_mode_hint = QLabel()
         self._fullscreen_mode_hint.setWordWrap(True)
         self._fullscreen_mode_hint.setObjectName("cardDescription")
         reminder_form.addRow(self._fullscreen_mode_hint)
         self._rest_scene_combo = QComboBox()
         for label, scene_id in (
-            ('眺望远方', 'gaze'),
-            ('雪球呼吸', 'snow_breathing'),
-            ('伸展陪练', 'stretch'),
-            ('团子安睡', 'sleep'),
+            (tr('眺望远方'), 'gaze'),
+            (tr('雪球呼吸'), 'snow_breathing'),
+            (tr('伸展陪练'), 'stretch'),
+            (tr('团子安睡'), 'sleep'),
         ):
             self._rest_scene_combo.addItem(label, scene_id)
-        set_accessible(self._rest_scene_combo, '宠物休息场景')
-        reminder_form.addRow('休息场景', self._rest_scene_combo)
+        set_accessible(self._rest_scene_combo, tr('宠物休息场景'))
+        reminder_form.addRow(tr('休息场景'), self._rest_scene_combo)
         reminder_card.body.addLayout(reminder_form)
         self.layout.addWidget(reminder_card)
 
         self._pet_card = pet_card = Card(
-            "桌面伙伴与倒计时",
-            "桌面伙伴独立常驻；休息倒计时可以显示在伙伴气泡或仅保留托盘。",
+            tr("桌面伙伴与倒计时"),
+            tr("桌面伙伴独立常驻；休息倒计时可以显示在伙伴气泡或仅保留托盘。"),
         )
         pet_form = QFormLayout()
         self._display_combo = QComboBox()
-        self._display_combo.addItem("显示倒计时桌宠", "floating")
-        self._display_combo.addItem("仅在托盘显示", "tray")
-        self._display_combo.addItem("完全隐藏倒计时", "hidden")
-        set_accessible(self._display_combo, "休息倒计时显示方式")
-        pet_form.addRow("显示方式", self._display_combo)
+        self._display_combo.addItem(tr("显示倒计时桌宠"), "floating")
+        self._display_combo.addItem(tr("仅在托盘显示"), "tray")
+        self._display_combo.addItem(tr("完全隐藏倒计时"), "hidden")
+        set_accessible(self._display_combo, tr("休息倒计时显示方式"))
+        pet_form.addRow(tr("显示方式"), self._display_combo)
         pet_actions = QHBoxLayout()
-        self._pet_preview_button = QPushButton("显示桌面伙伴")
+        self._pet_preview_button = QPushButton(tr("显示桌面伙伴"))
         self._pet_preview_button.setObjectName("secondaryButton")
-        self._pet_reset_button = QPushButton("重置位置")
+        self._pet_reset_button = QPushButton(tr("重置位置"))
         self._pet_reset_button.setObjectName("quietButton")
         pet_actions.addWidget(self._pet_preview_button)
         pet_actions.addWidget(self._pet_reset_button)
@@ -194,14 +195,14 @@ class BreakPage(ScrollPage):
         self.layout.addWidget(pet_card)
 
         self._advanced_card = advanced_card = Card(
-            "高级设置",
-            "严格模式会立即全屏并隐藏“稍后提醒”，但仍保留明确的安全退出。",
+            tr("高级设置"),
+            tr("严格模式会立即全屏并隐藏“稍后提醒”，但仍保留明确的安全退出。"),
         )
-        self._force_toggle = QCheckBox("严格休息模式")
+        self._force_toggle = QCheckBox(tr("严格休息模式"))
         set_accessible(
             self._force_toggle,
-            "严格休息模式",
-            "严格模式不允许延后，但始终保留安全退出途径",
+            tr("严格休息模式"),
+            tr("严格模式不允许延后，但始终保留安全退出途径"),
         )
         advanced_form = QFormLayout()
         advanced_form.addRow(self._force_toggle)
@@ -245,17 +246,17 @@ class BreakPage(ScrollPage):
         paused = bool(first_state_value(state, "breaks.paused", default=False))
         remaining = max(0, int(remaining))
         if not enabled or phase == "stopped":
-            status = "提醒未启用"
+            status = tr("提醒未启用")
         elif paused:
-            status = f"计时已暂停 · 剩余 {format_duration(remaining)}"
+            status = tr('计时已暂停 · 剩余 {0}', format_duration(remaining))
         elif phase == "resting":
-            status = f"休息中 · 剩余 {format_duration(remaining)}"
+            status = tr('休息中 · 剩余 {0}', format_duration(remaining))
         elif phase == "prompting":
-            status = "休息提醒等待处理"
+            status = tr("休息提醒等待处理")
         elif phase == "snoozed":
-            status = f"已延后 · {format_duration(remaining)} 后再次提醒"
+            status = tr('已延后 · {0} 后再次提醒', format_duration(remaining))
         else:
-            status = f"距离下次休息 {format_duration(remaining)}"
+            status = tr('距离下次休息 {0}', format_duration(remaining))
         self._status_label.setText(status)
         self._status_label.setAccessibleName(status)
 
@@ -460,12 +461,12 @@ class BreakPage(ScrollPage):
                 self._controller, 'set_fullscreen_break_mode', None,
             )))
             self._fullscreen_mode_hint.setText(
-                "全屏下照常计时，即使不动鼠标也不暂停；到点按所选方式提醒。"
+                tr("全屏下照常计时，即使不动鼠标也不暂停；到点按所选方式提醒。")
                 if fullscreen_mode == "continue"
-                else "全屏下暂停计时和提醒；退出全屏后，从剩余时间继续。"
+                else tr("全屏下暂停计时和提醒；退出全屏后，从剩余时间继续。")
             )
             self._fullscreen_mode_combo.setToolTip(
-                "此选择独立于专注避让；锁屏、睡眠、手动暂停和应用例外仍会暂停提醒。"
+                tr("此选择独立于专注避让；锁屏、睡眠、手动暂停和应用例外仍会暂停提醒。")
             )
             display_index = self._display_combo.findData(display_mode)
             if display_index >= 0:
@@ -477,27 +478,27 @@ class BreakPage(ScrollPage):
                     self._rest_scene_combo.setCurrentIndex(scene_index)
 
             if not enabled or phase == "stopped":
-                status = "提醒未启用"
+                status = tr("提醒未启用")
             elif paused:
-                status = f"计时已暂停 · 剩余 {format_duration(remaining)}"
+                status = tr('计时已暂停 · 剩余 {0}', format_duration(remaining))
             elif phase == "resting":
-                status = f"休息中 · 剩余 {format_duration(remaining)}"
+                status = tr('休息中 · 剩余 {0}', format_duration(remaining))
             elif phase == "prompting":
-                status = "休息提醒等待处理"
+                status = tr("休息提醒等待处理")
             elif phase == "snoozed":
-                status = f"已延后 · {format_duration(remaining)} 后再次提醒"
+                status = tr('已延后 · {0} 后再次提醒', format_duration(remaining))
             else:
-                status = f"距离下次休息 {format_duration(remaining)}"
+                status = tr('距离下次休息 {0}', format_duration(remaining))
             self._status_label.setText(status)
             self._status_label.setAccessibleName(status)
             refresh_property(self._status_dot, "active", enabled and not paused)
-            cadence_text = f"短休息还剩 {format_duration(short_remaining)}"
+            cadence_text = tr('短休息还剩 {0}', format_duration(short_remaining))
             if long_enabled:
-                cadence_text += f" · 长休息还剩 {format_duration(long_remaining)}"
+                cadence_text += tr(' · 长休息还剩 {0}', format_duration(long_remaining))
             self._cadence_label.setText(cadence_text)
             self._cadence_label.setAccessibleName(cadence_text)
 
-            self._pause_button.setText("继续计时" if paused else "暂停计时")
+            self._pause_button.setText(tr("继续计时") if paused else tr("暂停计时"))
             self._pause_button.setEnabled(enabled)
             due_surface = phase in {"resting", "prompting", "snoozed"}
             self._snooze_button.setEnabled(enabled and due_surface and not force)

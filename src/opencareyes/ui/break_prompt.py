@@ -6,6 +6,7 @@ from PySide6.QtCore import QTimer, Qt, Signal
 from PySide6.QtGui import QColor, QKeyEvent, QPainter
 from PySide6.QtWidgets import (
     QApplication,
+    QBoxLayout,
     QHBoxLayout,
     QLabel,
     QMenu,
@@ -15,8 +16,9 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from opencareyes.i18n import active_language, tr
 from opencareyes.application.status_presenter import StatusPresenter
-from opencareyes.ui.widgets import first_state_value
+from opencareyes.ui.widgets import first_state_value, fit_action_row
 from opencareyes.ui.theme import rest_palette
 from opencareyes.ui.rest_scene import GentleEntrance
 
@@ -33,15 +35,16 @@ class _UndoToast(QWidget):
         )
         self.setAttribute(Qt.WA_ShowWithoutActivating)
         self.setObjectName("undoToast")
-        self.setAccessibleName("休息提醒已延后，可撤销")
+        self.setAccessibleName(tr("休息提醒已延后，可撤销"))
         self.setFixedSize(360, 76)
         layout = QHBoxLayout(self)
         layout.setContentsMargins(18, 12, 14, 12)
-        self._label = QLabel("已延后 5 分钟 · 不计入活跃用眼")
-        self._label.setAccessibleName("延后结果")
-        self._undo = QPushButton("撤销")
+        self._label = QLabel(tr("已延后 5 分钟 · 不计入活跃用眼"))
+        self._label.setWordWrap(active_language() != "zh-CN")
+        self._label.setAccessibleName(tr("延后结果"))
+        self._undo = QPushButton(tr("撤销"))
         self._undo.setObjectName("secondaryButton")
-        self._undo.setAccessibleName("撤销稍后提醒")
+        self._undo.setAccessibleName(tr("撤销稍后提醒"))
         self._undo.setFocusPolicy(Qt.StrongFocus)
         self._undo.clicked.connect(self.undo_clicked)
         layout.addWidget(self._label, 1)
@@ -76,6 +79,8 @@ class _UndoToast(QWidget):
         )
 
     def show_toast(self) -> None:
+        if active_language() != "zh-CN":
+            self.setFixedHeight(max(76, self.layout().totalHeightForWidth(self.width())))
         app = QApplication.instance()
         screen = app.primaryScreen() if app is not None else None
         if screen is not None:
@@ -112,7 +117,7 @@ class BreakPrompt(QWidget):
         )
         self.setAttribute(Qt.WA_TranslucentBackground)
         self.setAttribute(Qt.WA_ShowWithoutActivating)
-        self.setAccessibleName("温和休息提醒")
+        self.setAccessibleName(tr("温和休息提醒"))
         self.setFixedSize(410, 224)
         self._build_ui()
         self._undo_toast = _UndoToast()
@@ -145,15 +150,16 @@ class BreakPrompt(QWidget):
         return self._stage
 
     def _build_ui(self) -> None:
-        self._title = QLabel("该让眼睛休息一下了")
+        self._title = QLabel(tr("该让眼睛休息一下了"))
+        self._title.setWordWrap(active_language() != "zh-CN")
         self._title.setObjectName("promptTitle")
-        self._title.setAccessibleName("休息提醒标题")
+        self._title.setAccessibleName(tr("休息提醒标题"))
         self._title.setStyleSheet(
             "color: white; background: transparent; font-size: 19px; font-weight: 600;"
         )
-        self._message = QLabel("现在停一下，看看远处，让眼睛慢慢放松。")
+        self._message = QLabel(tr("现在停一下，看看远处，让眼睛慢慢放松。"))
         self._message.setWordWrap(True)
-        self._message.setAccessibleName("休息提醒说明")
+        self._message.setAccessibleName(tr("休息提醒说明"))
         self._message.setStyleSheet(
             "color: rgba(255,255,255,205); background: transparent; font-size: 13px;"
         )
@@ -161,8 +167,8 @@ class BreakPrompt(QWidget):
         self._close = QToolButton()
         self._close.setText("×")
         self._close.setFixedSize(28, 28)
-        self._close.setAccessibleName("关闭并在 5 分钟后提醒")
-        self._close.setToolTip("关闭后将在 5 分钟后再次提醒")
+        self._close.setAccessibleName(tr("关闭并在 5 分钟后提醒"))
+        self._close.setToolTip(tr("关闭后将在 5 分钟后再次提醒"))
         self._close.setFocusPolicy(Qt.StrongFocus)
         self._close.setStyleSheet(
             "QToolButton { color: rgba(255,255,255,190); background: transparent; "
@@ -176,33 +182,33 @@ class BreakPrompt(QWidget):
         title_row.addStretch()
         title_row.addWidget(self._close)
 
-        self._start = QPushButton("现在休息")
+        self._start = QPushButton(tr("现在休息"))
         self._start.setObjectName("primaryButton")
-        self._start.setAccessibleName("现在开始休息")
+        self._start.setAccessibleName(tr("现在开始休息"))
         self._start.setFocusPolicy(Qt.StrongFocus)
         self._start.clicked.connect(self._start_break)
 
         self._snooze_button = QToolButton()
-        self._snooze_button.setText("稍后提醒")
+        self._snooze_button.setText(tr("稍后提醒"))
         self._snooze_button.setPopupMode(QToolButton.InstantPopup)
         menu = QMenu(self._snooze_button)
-        menu.setAccessibleName("稍后提醒时间")
+        menu.setAccessibleName(tr("稍后提醒时间"))
         for minutes in (5, 10, 30):
-            action = menu.addAction(f"{minutes} 分钟后提醒")
+            action = menu.addAction(tr('{0} 分钟后提醒', minutes))
             action.triggered.connect(
                 lambda checked=False, value=minutes: self._snooze(value)
             )
         self._snooze_button.setMenu(menu)
-        self._snooze_button.setAccessibleName("选择稍后提醒时间")
+        self._snooze_button.setAccessibleName(tr("选择稍后提醒时间"))
         self._snooze_button.setFocusPolicy(Qt.StrongFocus)
 
-        self._skip = QPushButton("本次跳过")
+        self._skip = QPushButton(tr("本次跳过"))
         self._skip.setObjectName("quietButton")
-        self._skip.setAccessibleName("跳过本次休息并重置当前周期")
+        self._skip.setAccessibleName(tr("跳过本次休息并重置当前周期"))
         self._skip.setFocusPolicy(Qt.StrongFocus)
         self._skip.clicked.connect(self._skip_break)
 
-        actions = QHBoxLayout()
+        actions = self._actions = QBoxLayout(QBoxLayout.LeftToRight)
         actions.addWidget(self._start)
         actions.addWidget(self._snooze_button)
         actions.addWidget(self._skip)
@@ -278,17 +284,23 @@ class BreakPrompt(QWidget):
         self._kind = "long" if kind == "long" else "short"
         self._stage = "prominent" if stage == "prominent" else "gentle"
         if self._kind == "long":
-            self._title.setText("该进行一次长休息了")
-            self._message.setText("你已经专注了一段时间。站起来活动一下，再看看远处。")
+            self._title.setText(tr("该进行一次长休息了"))
+            self._message.setText(tr("你已经专注了一段时间。站起来活动一下，再看看远处。"))
         else:
-            self._title.setText("该让眼睛休息一下了")
-            self._message.setText("现在停一下，看看远处，让眼睛慢慢放松。")
+            self._title.setText(tr("该让眼睛休息一下了"))
+            self._message.setText(tr("现在停一下，看看远处，让眼睛慢慢放松。"))
         if self._stage == "prominent":
-            self.setAccessibleName("需要处理的休息提醒")
-            self.setFixedSize(430, 238)
+            self.setAccessibleName(tr("需要处理的休息提醒"))
+            width, height = 430, 238
         else:
-            self.setAccessibleName("温和休息提醒")
-            self.setFixedSize(410, 224)
+            self.setAccessibleName(tr("温和休息提醒"))
+            width, height = 410, 224
+        if active_language() != "zh-CN":
+            layout = self.layout()
+            margins = layout.contentsMargins()
+            fit_action_row(self._actions, width - margins.left() - margins.right())
+            height = max(height, layout.totalHeightForWidth(width), layout.sizeHint().height())
+        self.setFixedSize(width, height)
         self._position_at_corner()
         if not self.isVisible():
             # WA_ShowWithoutActivating keeps the user's editor in front of the

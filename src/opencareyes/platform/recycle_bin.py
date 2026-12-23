@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from opencareyes.i18n import tr
 import ctypes
 import os
 from dataclasses import dataclass
@@ -67,15 +68,15 @@ class RecycleBinService:
 
     def query(self, root_path: str | None = None) -> RecycleBinInfo:
         if self._shell32 is None:
-            return RecycleBinInfo(available=False, message='此系统不支持回收站操作。')
+            return RecycleBinInfo(available=False, message=tr('此系统不支持回收站操作。'))
         info = _SHQUERYRBINFO()
         info.cbSize = ctypes.sizeof(_SHQUERYRBINFO)
         try:
             result = self._shell32.SHQueryRecycleBinW(root_path, ctypes.byref(info))
         except Exception:
-            return RecycleBinInfo(available=False, message='无法读取回收站状态。')
+            return RecycleBinInfo(available=False, message=tr('无法读取回收站状态。'))
         if _hresult(result) != 0:
-            return RecycleBinInfo(available=False, message='无法读取回收站状态。')
+            return RecycleBinInfo(available=False, message=tr('无法读取回收站状态。'))
         return RecycleBinInfo(
             item_count=max(0, int(info.i64NumItems)),
             size_bytes=max(0, int(info.i64Size)),
@@ -83,20 +84,20 @@ class RecycleBinService:
 
     def empty(self, *, parent_hwnd: int = 0, root_path: str | None = None) -> RecycleBinResult:
         if self._shell32 is None:
-            return RecycleBinResult('unavailable', '此系统不支持回收站操作。')
+            return RecycleBinResult('unavailable', tr('此系统不支持回收站操作。'))
         # Deliberately omit SHERB_NOCONFIRMATION. Windows must retain its own
         # confirmation even when the caller already displayed an item summary.
         flags = _EMPTY_FLAGS & ~SHERB_NOCONFIRMATION
         try:
             result = self._shell32.SHEmptyRecycleBinW(parent_hwnd, root_path, flags)
         except Exception:
-            return RecycleBinResult('failed', '清空回收站失败。')
+            return RecycleBinResult('failed', tr('清空回收站失败。'))
         code = _hresult(result)
         if code == 0:
             return RecycleBinResult('completed')
         if code in {_ERROR_CANCELLED, _E_ABORT}:
-            return RecycleBinResult('cancelled', '已取消清空回收站。')
-        return RecycleBinResult('failed', '清空回收站失败。')
+            return RecycleBinResult('cancelled', tr('已取消清空回收站。'))
+        return RecycleBinResult('failed', tr('清空回收站失败。'))
 
 
 def _hresult(value: object) -> int:

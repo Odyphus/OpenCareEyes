@@ -109,6 +109,15 @@ jobs:
           name: OpenCareEyes-portable
           path: dist/OpenCareEyes.exe
           if-no-files-found: error
+      - name: Build optional multilingual portable archive
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: python scripts/build_multilingual.py
+      - uses: actions/upload-artifact@v4
+        if: startsWith(github.ref, 'refs/tags/v')
+        with:
+          name: OpenCareEyes-multilingual
+          path: dist/OpenCareEyes_Multilingual_*.zip
+          if-no-files-found: error
 
   installer:
     name: Installer install, upgrade, and uninstall smoke
@@ -389,6 +398,10 @@ jobs:
         with:
           name: OpenCareEyes-installer
           path: installer_output
+      - uses: actions/download-artifact@v4
+        with:
+          name: OpenCareEyes-multilingual
+          path: dist
       - name: Write SHA-256 manifest
         shell: pwsh
         run: |
@@ -413,6 +426,7 @@ jobs:
             Get-Item .\dist\OpenCareEyes.exe
             Get-Item .\installer_output\OpenCareEyes_Setup_*.exe
             Get-Item ".\OpenCareEyes_Portable_$version.zip"
+            Get-Item ".\dist\OpenCareEyes_Multilingual_$version.zip"
             Get-Item .\THIRD_PARTY_NOTICES.md
           )
           if ($isPrerelease -eq '0') {
@@ -434,6 +448,7 @@ jobs:
             Get-Item .\dist\OpenCareEyes.exe
             Get-Item .\installer_output\OpenCareEyes_Setup_*.exe
             Get-Item .\OpenCareEyes_Portable_*.zip
+            Get-Item .\dist\OpenCareEyes_Multilingual_*.zip
             Get-Item .\THIRD_PARTY_NOTICES.md
           )
           if ($env:IS_PRERELEASE -eq '0') {
@@ -469,7 +484,9 @@ jobs:
             'release', 'create', $env:GITHUB_REF_NAME, '--verify-tag', '--generate-notes',
             '--title', "OpenCareEyes $env:GITHUB_REF_NAME",
             '.\dist\OpenCareEyes.exe', $installer.FullName,
-            ".\OpenCareEyes_Portable_$version.zip", '.\SHA256SUMS.txt', '.\THIRD_PARTY_NOTICES.md'
+            ".\OpenCareEyes_Portable_$version.zip",
+            ".\dist\OpenCareEyes_Multilingual_$version.zip",
+            '.\SHA256SUMS.txt', '.\THIRD_PARTY_NOTICES.md'
           )
           if ($env:IS_PRERELEASE -eq '1') {
             $releaseArgs += '--prerelease'

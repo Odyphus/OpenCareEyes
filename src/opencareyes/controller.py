@@ -26,6 +26,7 @@ from .application.command_handlers import (
     DisplayCommands,
 )
 
+from opencareyes.i18n import tr
 from opencareyes.application.effect_coordinator import EffectCoordinator
 from opencareyes.application.state_projector import StateProjector
 from opencareyes.application.update_checker import UpdateChecker
@@ -79,11 +80,11 @@ def _user_failure_message(code: str) -> str:
 
     normalized = str(code).strip().casefold()
     if normalized.endswith("_rollback"):
-        return "操作回滚不完整，请重启 OpenCareEyes 后检查设置。"
+        return tr("操作回滚不完整，请重启 OpenCareEyes 后检查设置。")
     message_groups = (
         (
             ("diagnostics",),
-            "诊断信息未能导出，请检查目标文件夹权限后重试。",
+            tr("诊断信息未能导出，请检查目标文件夹权限后重试。"),
         ),
         (
             (
@@ -94,24 +95,24 @@ def _user_failure_message(code: str) -> str:
                 "restore_filter",
                 "restore_dimmer",
             ),
-            "显示效果未能应用，请重试。",
+            tr("显示效果未能应用，请重试。"),
         ),
         (
             ("break", "force_break", "restore_break"),
-            "休息提醒操作未能完成，请重试。",
+            tr("休息提醒操作未能完成，请重试。"),
         ),
         (
             ("focus", "restore_focus"),
-            "专注模式操作未能完成，请重试。",
+            tr("专注模式操作未能完成，请重试。"),
         ),
         (
             ("schedule", "location", "restore_schedule"),
-            "自动化设置未能保存，请检查设置后重试。",
+            tr("自动化设置未能保存，请检查设置后重试。"),
         ),
-        (("global",), "全部效果暂停操作未能完成，请重试。"),
+        (("global",), tr("全部效果暂停操作未能完成，请重试。")),
         (
             ("hotkey",),
-            "快捷键设置未能保存，请检查组合键是否被占用。",
+            tr("快捷键设置未能保存，请检查组合键是否被占用。"),
         ),
         (
             (
@@ -121,11 +122,11 @@ def _user_failure_message(code: str) -> str:
                 "fullscreen_pause",
                 "natural_rest",
             ),
-            "智能免打扰设置未能保存，请重试。",
+            tr("智能免打扰设置未能保存，请重试。"),
         ),
         (
             ("pet_outfit",),
-            "造型资源无法加载，已保留当前造型。",
+            tr("造型资源无法加载，已保留当前造型。"),
         ),
         (
             (
@@ -136,14 +137,14 @@ def _user_failure_message(code: str) -> str:
                 "onboarding",
                 "settings",
             ),
-            "本地设置未能保存，请重试。",
+            tr("本地设置未能保存，请重试。"),
         ),
-        (("restore",), "启动恢复未能完成，请在主界面检查各项效果。"),
+        (("restore",), tr("启动恢复未能完成，请在主界面检查各项效果。")),
     )
     for prefixes, message in message_groups:
         if normalized.startswith(prefixes):
             return message
-    return "当前操作未能完成，请重试。"
+    return tr("当前操作未能完成，请重试。")
 
 
 @dataclass(frozen=True, slots=True)
@@ -303,7 +304,7 @@ class AppController(QObject):
                 )
             self._break_reminder.break_started.connect(
                 lambda: self.notification_requested.emit(
-                    "休息时间", "看看远处，让眼睛放松一下。"
+                    tr("休息时间"), tr("看看远处，让眼睛放松一下。")
                 )
             )
 
@@ -527,7 +528,7 @@ class AppController(QObject):
         if outfit_id:
             self._unavailable_outfits.add((pet_id, str(outfit_id)))
         self._wardrobe_error = str(message) or (
-            '造型画面无法加载，已保留当前造型。'
+            tr('造型画面无法加载，已保留当前造型。')
         )
         self.operation_failed.emit('pet_outfit_surface', self._wardrobe_error)
         self.refresh_state()
@@ -575,7 +576,7 @@ class AppController(QObject):
             return
         self._pending_wardrobe_request = None
         self._unavailable_outfits.add((str(pet_id), str(outfit_id)))
-        self._wardrobe_error = '造型资源无法加载，已保留当前造型。'
+        self._wardrobe_error = tr('造型资源无法加载，已保留当前造型。')
         self.operation_failed.emit('pet_outfit', self._wardrobe_error)
         self.refresh_state()
 
@@ -658,7 +659,7 @@ class AppController(QObject):
         }
         handler = handlers.get(feature.strip().lower())
         if handler is None:
-            self.operation_failed.emit("unknown_feature", "不支持该功能设置。")
+            self.operation_failed.emit("unknown_feature", tr("不支持该功能设置。"))
             return False
         return handler(bool(enabled))
 
@@ -693,7 +694,7 @@ class AppController(QObject):
         if not opened:
             self.operation_failed.emit(
                 "night_light_settings",
-                "无法打开夜间模式，请在 Windows 设置 → 系统 → 屏幕中打开。",
+                tr("无法打开夜间模式，请在 Windows 设置 → 系统 → 屏幕中打开。"),
             )
         return bool(opened)
 
@@ -830,15 +831,24 @@ class AppController(QObject):
     def set_theme(self, theme: str) -> bool:
         if theme not in {"system", "light", "dark"}:
             self.operation_failed.emit(
-                "theme", "请选择跟随系统、亮色或暗色主题。"
+                "theme", tr("请选择跟随系统、亮色或暗色主题。")
             )
             return False
         return self._run("theme", lambda: setattr(self._settings, "theme", theme))
 
+    def set_ui_language(self, locale: str) -> bool:
+        try:
+            self._settings.save_ui_language(locale)
+        except Exception as exc:
+            self._fail("ui_language", exc)
+            return False
+        self.refresh_state()
+        return True
+
     def set_motion_mode(self, mode: str) -> bool:
         if mode not in {"system", "standard", "reduced"}:
             self.operation_failed.emit(
-                "motion_mode", "请选择跟随系统、标准或减少动画。"
+                "motion_mode", tr("请选择跟随系统、标准或减少动画。")
             )
             return False
         return self._run(
@@ -963,7 +973,7 @@ class AppController(QObject):
         """Validate and replace all affected shortcuts as one transaction."""
 
         if not isinstance(mapping, dict) or not mapping:
-            self.operation_failed.emit("hotkey", "快捷键设置不能为空")
+            self.operation_failed.emit("hotkey", tr("快捷键设置不能为空"))
             return False
         properties = {
             "filter": "hotkey_filter",
@@ -982,16 +992,16 @@ class AppController(QObject):
                 action = "break"
             if action not in properties:
                 self.operation_failed.emit(
-                    "hotkey", "不支持该快捷键功能。"
+                    "hotkey", tr("不支持该快捷键功能。")
                 )
                 return False
             sequence = str(raw_sequence).strip().lower()
             if not sequence:
-                self.operation_failed.emit("hotkey", "快捷键不能为空")
+                self.operation_failed.emit("hotkey", tr("快捷键不能为空"))
                 return False
             desired[action] = sequence
         if len(set(desired.values())) != len(desired):
-            self.operation_failed.emit("hotkey_conflict", "快捷键组合不能重复")
+            self.operation_failed.emit("hotkey_conflict", tr("快捷键组合不能重复"))
             return False
 
         callbacks = self._hotkey_callbacks()
@@ -1003,7 +1013,7 @@ class AppController(QObject):
                     for action in properties
                 }
             ):
-                raise RuntimeError("无法注册新的快捷键组合")
+                raise RuntimeError(tr("无法注册新的快捷键组合"))
             for action, property_name in properties.items():
                 setattr(self._settings, property_name, desired[action])
 
@@ -1014,7 +1024,7 @@ class AppController(QObject):
                     for action in properties
                 }
             ):
-                raise RuntimeError("旧快捷键组合恢复失败")
+                raise RuntimeError(tr("旧快捷键组合恢复失败"))
 
         return self._run(
             "hotkey",
@@ -1275,7 +1285,7 @@ class AppController(QObject):
         desired = self._desired_for_display(proposal)
         previous = self._runtime_transaction
         if previous is not None and previous.phase == "compensating":
-            self._fail(code, "显示效果正在安全恢复，请稍候再试。")
+            self._fail(code, tr("显示效果正在安全恢复，请稍候再试。"))
             return False
         if settings_snapshot is None and previous is not None:
             settings_snapshot = previous.settings_snapshot
@@ -1365,7 +1375,7 @@ class AppController(QObject):
     ) -> bool:
         previous = self._runtime_transaction
         if previous is not None and previous.phase == "compensating":
-            self._fail(code, "显示效果正在安全恢复，请稍候再试。")
+            self._fail(code, tr("显示效果正在安全恢复，请稍候再试。"))
             return False
         settings_display = self._settings_display_state()
         settings_pause_mode, settings_pause_until = (
@@ -1719,7 +1729,7 @@ class AppController(QObject):
         if transaction.rollback_errors:
             self._fail(
                 f"{transaction.code}_rollback",
-                "设置或效果回滚不完整："
+                tr("设置或效果回滚不完整：")
                 + "; ".join(transaction.rollback_errors),
             )
         self.refresh_state(force=True)
@@ -1892,7 +1902,7 @@ class AppController(QObject):
         except Exception as exc:
             if code == 'pet_outfit':
                 self._wardrobe_error = (
-                    '造型资源无法加载，已保留当前造型。'
+                    tr('造型资源无法加载，已保留当前造型。')
                 )
             rollback_errors: list[str] = []
             if persist_settings:
@@ -1923,7 +1933,7 @@ class AppController(QObject):
             if rollback_errors:
                 self._fail(
                     f"{code}_rollback",
-                    "设置或效果回滚不完整：" + "; ".join(rollback_errors),
+                    tr("设置或效果回滚不完整：") + "; ".join(rollback_errors),
                 )
             # Republish even when persistence is unchanged so controls that
             # optimistically toggled themselves are restored in this event loop.
@@ -2088,7 +2098,7 @@ class AppController(QObject):
         return "; ".join(
             f"{failure.feature}: {failure.message}"
             for failure in result.failures
-        ) or "运行时效果未能应用"
+        ) or tr("运行时效果未能应用")
 
     def _snapshot_settings(self):
         snapshot = getattr(self._settings, "snapshot", None)
@@ -2144,7 +2154,7 @@ class AppController(QObject):
         current = self._snapshot_settings() or {}
         merged = self._merge_owned_settings(current, snapshot)
         if not self._write_settings_snapshot_unchecked(merged):
-            raise RuntimeError("设置后端不支持自动化暂存")
+            raise RuntimeError(tr("设置后端不支持自动化暂存"))
 
     def _restore_settings_snapshot(self, snapshot) -> None:
         if snapshot is None:
@@ -2273,14 +2283,14 @@ class AppController(QObject):
             )
             if bool(getattr(result, "superseded", False)):
                 transaction.rollback_errors.append(
-                    "显示效果补偿被更新的原生请求替代"
+                    tr("显示效果补偿被更新的原生请求替代")
                 )
             elif (
                 not bool(getattr(result, "success", False))
                 and not hdr_suppressed
             ):
                 transaction.rollback_errors.append(
-                    str(getattr(result, "message", "显示效果补偿失败"))
+                    str(getattr(result, "message", tr("显示效果补偿失败")))
                 )
             transaction.compensation_request_ids.discard(request_id)
             if transaction.compensation_request_ids:
@@ -2315,7 +2325,7 @@ class AppController(QObject):
             if bool(getattr(result, "superseded", False)):
                 self._abort_runtime_transaction(
                     transaction,
-                    "显示提交已被更新的原生请求替代，偏好未保存",
+                    tr("显示提交已被更新的原生请求替代，偏好未保存"),
                 )
                 return
             hdr_suppressed = (
@@ -2328,7 +2338,7 @@ class AppController(QObject):
             ):
                 self._abort_runtime_transaction(
                     transaction,
-                    getattr(result, "message", "显示效果应用失败"),
+                    getattr(result, "message", tr("显示效果应用失败")),
                 )
                 return
             transaction.request_ids.discard(request_id)
@@ -2359,7 +2369,7 @@ class AppController(QObject):
             )
             self._fail(
                 code,
-                getattr(result, "message", "显示效果应用失败"),
+                getattr(result, "message", tr("显示效果应用失败")),
             )
         self.refresh_state()
 
@@ -2525,7 +2535,7 @@ class AppController(QObject):
         if not bool(getattr(self._settings, 'location_configured', False)):
             self._weather_state = WeatherState(
                 status='failed',
-                message='天气位置尚未配置。',
+                message=tr('天气位置尚未配置。'),
             )
             return False
         self._weather_state = WeatherState(status='loading')
@@ -2573,7 +2583,7 @@ class AppController(QObject):
         projected = tuple(
             PetCatalogEntryState(
                 pet_id=str(getattr(item, 'pet_id', '')),
-                display_name=str(getattr(item, 'display_name', '伙伴')),
+                display_name=tr(str(getattr(item, 'display_name', '伙伴'))),
                 pack_version=str(getattr(item, 'pack_version', '1.0.0')),
                 preview_path=str(getattr(item, 'preview_path', '')),
             )
@@ -2596,7 +2606,7 @@ class AppController(QObject):
         self._pet_catalog_loading = False
         self.operation_failed.emit(
             'pet_catalog',
-            '宠物图鉴暂时无法加载，请稍后重试。',
+            tr('宠物图鉴暂时无法加载，请稍后重试。'),
         )
         log.warning('Bundled pet catalog validation failed')
         if hasattr(self, '_state'):
@@ -2611,7 +2621,7 @@ class AppController(QObject):
             return None
         return PetCatalogEntryState(
             pet_id=pet_id,
-            display_name=str(getattr(manifest, 'display_name', '伙伴')),
+            display_name=tr(str(getattr(manifest, 'display_name', '伙伴'))),
             pack_version=str(getattr(manifest, 'pack_version', '1.0.0')),
             preview_path=str(getattr(manifest, 'preview_path', '')),
         )
@@ -2644,10 +2654,10 @@ class AppController(QObject):
         entries = tuple(
             PetOutfitEntryState(
                 outfit_id=str(getattr(outfit, 'outfit_id', outfit_id)),
-                display_name=str(
+                display_name=tr(str(
                     getattr(outfit, 'display_name', outfit_id)
-                ),
-                description=str(getattr(outfit, 'description', '')),
+                )),
+                description=tr(str(getattr(outfit, 'description', ''))),
                 thumbnail_path=str(getattr(outfit, 'thumbnail_path', '')),
                 preview_path=str(getattr(outfit, 'preview_path', '')),
                 available=(

@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from PySide6.QtCore import QObject, QThread, QTimer, Qt, Signal, Slot
 from PySide6.QtWidgets import QApplication
 
+from opencareyes.i18n import tr
 from opencareyes.core.blue_light_filter import BlueLightFilter
 
 log = logging.getLogger(__name__)
@@ -17,17 +18,17 @@ def _display_failure_message(code: str) -> str:
     """Return a fixed user message for native display failures."""
 
     if code == "hdr_active":
-        return "HDR 已开启，色温调节已暂停；可改用 Windows 夜间模式。"
+        return tr("HDR 已开启，色温调节已暂停；可改用 Windows 夜间模式。")
     if code == "gamma_rollback_failed":
-        return "显示效果回滚不完整，请重启 OpenCareEyes 后检查显示。"
+        return tr("显示效果回滚不完整，请重启 OpenCareEyes 后检查显示。")
     if code in {
         "display_identity_unavailable",
         "gamma_baseline_unavailable",
         "gamma_capture_failed",
         "gamma_verification_failed",
     }:
-        return "无法验证当前显示器的原始色彩状态，已停止应用色温效果。"
-    return "色温效果未能安全应用，已保持原始显示。"
+        return tr("无法验证当前显示器的原始色彩状态，已停止应用色温效果。")
+    return tr("色温效果未能安全应用，已保持原始显示。")
 
 
 @dataclass(frozen=True, slots=True)
@@ -118,7 +119,7 @@ class _GammaWorker(QObject):
             payload = self._snapshot()
             payload.update(
                 error_code="gamma_worker_exception",
-                error_message="色温效果未能安全应用，已保持原始显示。",
+                error_message=tr("色温效果未能安全应用，已保持原始显示。"),
             )
         else:
             payload = self._snapshot()
@@ -384,7 +385,7 @@ class QueuedBlueLightFilter(QObject):
             success=False,
             superseded=True,
             code="preview_superseded",
-            message="预览已由更新的显示请求替代。",
+            message=tr("预览已由更新的显示请求替代。"),
         )
         self.request_finished.emit(result)
         self.state_changed.emit()

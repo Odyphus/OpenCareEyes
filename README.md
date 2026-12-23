@@ -1,30 +1,36 @@
-<p align="center">
-  <img src="docs/images/project-home/cover.png" alt="OpenCareEyes：休息一下，再继续。白鼬伙伴与原版蓝色眼睛图标。" width="100%">
-</p>
+![OpenCareEyes · 白鼬抛球，小汐挥手。在 Windows 桌面陪你专注，也提醒你休息。](docs/images/project-home/companions.webp)
 
 # OpenCareEyes
 
-**Windows 桌面陪伴与护眼助手。** 一只可以互动的白鼬伙伴，加上 Windows 夜间模式入口、软件调暗、休息提醒和专注工具，陪你学习、写作和办公。
+**写到忘了时间？让一只小伙伴提醒你抬头。** 选白鼬「鼬鼬」或蓝鲸女孩「小汐」陪你学习、写代码。到了休息时间，可以先收个尾，也可以立刻放下鼠标。只想安静工作时，隐藏伙伴就好，提醒照常运行。
 
-无需账号，核心功能离线运行。免费开源，支持 Windows 10 / 11。
+Windows 10 / 11 · 免费开源 · 无需账号 · 核心功能离线可用
 
-*A Windows desktop companion with Windows Night Light access, independent screen dimming and break reminders.*
+*A Windows desktop companion with break reminders, a focus timer and manual screen dimming. [Multilingual edition](docs/multilingual.md) available in seven languages.*
 
 [![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-527A8B?style=flat-square)](https://github.com/Odyphus/OpenCareEyes/releases)
 [![Windows CI](https://github.com/Odyphus/OpenCareEyes/actions/workflows/windows-ci.yml/badge.svg)](https://github.com/Odyphus/OpenCareEyes/actions/workflows/windows-ci.yml)
 [![License](https://img.shields.io/badge/License-Apache--2.0-527A8B?style=flat-square)](LICENSE)
 
-**[下载安装版](https://github.com/Odyphus/OpenCareEyes/releases/download/v0.10.0b14/OpenCareEyes_Setup_0.10.0b14.exe)** · **[下载便携版](https://github.com/Odyphus/OpenCareEyes/releases/download/v0.10.0b14/OpenCareEyes_Portable_0.10.0b14.zip)** · [使用说明](使用说明.md) · [反馈问题](https://github.com/Odyphus/OpenCareEyes/issues/new/choose)
+## 选一个版本
 
-> 当前体验版：**v0.10.0b14**。新增“继续计时并提醒”和“暂停计时”两种全屏休息行为；手动调暗默认关闭，色温由 Windows 夜间模式管理。保留新版界面、低亮度休息场景和右键菜单；宠物除“摸摸头”“玩一会儿”外，恢复 v0.9 的动作。需要稳定版可下载 **[v0.9.0「百变衣橱」](https://github.com/Odyphus/OpenCareEyes/releases/tag/v0.9.0)**。测试版不替代稳定版。
+| 想怎么用 | 下载 |
+| --- | --- |
+| 日常使用，保持稳定版 | [v0.9.0 稳定版](https://github.com/Odyphus/OpenCareEyes/releases/tag/v0.9.0) · 白鼬与 13 套造型 |
+| 体验双伙伴、连续动作和长休息修复 | **[v0.10.0b16 中文安装版](https://github.com/Odyphus/OpenCareEyes/releases/download/v0.10.0b16/OpenCareEyes_Setup_0.10.0b16.exe)** · [中文便携版](https://github.com/Odyphus/OpenCareEyes/releases/download/v0.10.0b16/OpenCareEyes_Portable_0.10.0b16.zip) |
+| Prefer another language? | [v0.10.0b16 Multilingual ZIP](https://github.com/Odyphus/OpenCareEyes/releases/download/v0.10.0b16/OpenCareEyes_Multilingual_0.10.0b16.zip) · English / 简体中文 / Português (Brasil) / Español / Français / Deutsch / 日本語 |
 
-## 先看效果
+便携版先解压再运行。两个体验版共用设置，切换前从托盘退出程序。[使用说明](使用说明.md) · [版本与校验值](https://github.com/Odyphus/OpenCareEyes/releases/tag/v0.10.0b16) · [反馈问题](https://github.com/Odyphus/OpenCareEyes/issues/new/choose)
 
-伙伴小屋把休息操作、屏幕状态和常用工具放在一起。亮色采用灰蓝与灰绿底面，休息提醒有单独的低亮度场景。
+## 先试这三个动作
+
+1. **打个招呼。** 首次启动选一位伙伴，或打开「伙伴」切换。单击摸头，长按拖动，松手看它站稳。
+2. **陪它玩一会儿。** 右键点「和伙伴互动 → 玩一会儿」。原版鼬鼬会抛球，小汐会捧起饭团。
+3. **给自己留一段休息。** 点「现在休息」，试试低亮度的远眺场景。按 Esc 就能回来。
+
+页首动图用程序内的动作绘制，方便并排看两位伙伴。桌面上一次显示一位。下图用真实 Qt 控件和演示数据生成。
 
 ![当前伙伴小屋亮色界面](docs/images/project-home/home-light.png)
-
-截图由当前版本的真实 Qt 控件离屏渲染，倒计时和显示状态为演示数据。
 
 <details>
 <summary><strong>看看暗色界面和休息场景</strong></summary>
@@ -33,19 +39,13 @@
 
 ![当前低亮度远眺休息场景](docs/images/project-home/rest-gaze.png)
 
-主窗口与休息截图由当前版本的真实 Qt 控件离屏渲染；倒计时和显示状态为演示数据，不表示物理屏幕效果已开启。
-
 </details>
-
-“摸摸头”和“玩一会儿”保留新版动作；其他姿态沿用 v0.9，右键打开功能菜单。
-
-![保留的摸摸头和玩一会儿动作，来自实际随包帧](docs/images/project-home/interactions.gif)
 
 ## 可以做什么
 
 | 场景 | 功能 |
 |---|---|
-| 想让桌面有一点陪伴 | 白鼬“鼬鼬”会回应点击与拖动；右键可互动、重置位置或关闭伙伴，衣橱提供 13 套完整造型。 |
+| 想让桌面有一点陪伴 | 白鼬和小汐会跟随光标转头。可以换装、重置位置或隐藏伙伴。13 套衣橱造型只供白鼬使用。 |
 | 长时间盯着屏幕 | 配置短休息、长休息与活动加权节奏，选择渐进、全屏或严格提醒；可开始、延后或跳过本次休息。 |
 | 夜间阅读或办公 | 从软件打开 Windows 夜间模式，强度与定时在系统设置中调整；软件调暗需要手动开启和调整。 |
 | 需要专心一段时间 | 使用专注计时和背景暗化；全屏、演示、锁屏等情境下按规则暂停或让出。 |
@@ -64,22 +64,19 @@
 发布页附有 `SHA256SUMS.txt`，可核对下载文件：
 
 ```powershell
-Get-FileHash .\OpenCareEyes_Setup_0.10.0b14.exe -Algorithm SHA256
+Get-FileHash .\OpenCareEyes_Setup_0.10.0b16.exe -Algorithm SHA256
 Get-Content .\SHA256SUMS.txt
 ```
 
 首次运行可能出现 Windows SmartScreen 提示。请核对项目发布页和校验值；校验值不能代替代码签名。详细安装、设置与排错步骤见 [使用说明](使用说明.md)。
 
-## 这次更新
+## 体验版里有什么
 
-- **色温交给 Windows**：移除自定义色温滑块，屏幕页、首页、托盘和原色温快捷键打开系统夜间模式。旧色温设置及失败回退不再写入屏幕色彩曲线。
-- **调暗手动控制**：默认关闭，只保留开关和滑块；时间与应用切换不会改变调暗。关闭软件显示效果不修改系统夜间模式。
-- **动作选择回归**：原版与蓝围巾的“摸摸头”“玩一会儿”保持 b10 的画面和节奏；其他动作取回 v0.9 原始素材与时序，撤下新版多方向注视、阅读、挥手与懒腰造型。
-- **右键保留菜单**：互动、重置位置、关闭伙伴及键盘操作继续可用，不恢复旧右键动画。
-- **原版图标恢复**：继续使用 v0.9 蓝色眼睛图标；安装器为桌面和开始菜单使用独立图标文件名，避开此前设计使用的旧路径。
-- **保留界面升级**：四项导航、柔和配色、首页常用操作、按需展开的设置和低亮度休息场景继续保留。
+- **桌面动作。** 两位默认角色会眨眼、转头、伸懒腰。动作衔接时手、头发和尾巴分别运动。白鼬换装后沿用原造型的图集，恢复默认外观即可重新使用连续动作。
+- **长休息。** 倒计时开始后，即使 120 秒没有碰键鼠，也能继续休息。锁屏、睡眠和手动暂停仍有效。
+- **检查更新。** 正式版只检查正式版。体验版会同时检查更新的预发布版和正式版。都需要手动点击，不自动下载安装。
 
-[全屏休息说明](docs/fullscreen-break-b14.md) · [手动调暗说明](docs/manual-dimming-b13.md) · [色温调整说明](docs/windows-night-light-b12.md) · [动作回滚说明](docs/action-rollback-b11.md) · [界面与操作说明](docs/ui-ux-b9.md) · [完整更新记录](CHANGELOG.md)
+[动作和性能](docs/companion-motion.md) · [全屏休息](docs/fullscreen-break-b14.md) · [调暗](docs/manual-dimming-b13.md) · [系统夜间模式](docs/windows-night-light-b12.md) · [完整更新记录](CHANGELOG.md)
 
 ## 常见问题
 
@@ -100,7 +97,7 @@ Get-Content .\SHA256SUMS.txt
 <details>
 <summary><strong>可以导入其他宠物或用 Live2D 吗？</strong></summary>
 
-当前版本使用随软件发布的官方 PNG 图集宠物包，不提供第三方宠物导入或 Live2D 运行时。衣橱可切换内置完整造型；缺少某个动作的造型会禁用对应互动。
+两位默认伙伴的动作由 Qt 实时绘制，使用内置素材，无需另装 Live2D。当前不支持导入第三方角色。打开「设置」选择「减少动画」可以保留静态伙伴。
 
 </details>
 
@@ -140,9 +137,9 @@ build.bat
 | 部分 | 实现 |
 |---|---|
 | 桌面界面 | Python、PySide6 / Qt Widgets |
-| 宠物 | 声明式 JSON、透明 PNG / 2x 图集、有界缓存 |
+| 宠物 | Qt 关节绘制、SVG 分层、声明式 JSON、透明 PNG / 2x 图集 |
 | 显示与情境 | Windows 夜间模式入口、Win32 原生事件、透明遮罩 |
-| 日程与配置 | Astral、本地 QSettings，配置 schema v7 |
+| 日程与配置 | Astral、本地 QSettings，配置 schema v9 |
 | 打包 | PyInstaller、Inno Setup、GitHub Actions |
 
 贡献前请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。深入了解可查看 [产品说明](PRODUCT.md)、[设计规范](DESIGN.md) 和 [发布指南](GITHUB_UPLOAD_GUIDE.md)。`main` 是当前源码分支，`master` 仅保留迁移提示。

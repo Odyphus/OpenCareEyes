@@ -22,4 +22,12 @@ repositories. OpenCareEyes source and build instructions are in
 the project repository. Nothing in the application terms prohibits reverse
 engineering of those libraries for debugging user modifications.
 
+## Companion artwork
+
+Xiaoxi is an original blue-whale character for OpenCareEyes. The SVG source,
+fallback poses and joint animation code are part of this project. The stoat uses
+the project's existing character artwork. No third-party character model, game
+sprite, brand logo or animation runtime is included. See
+[artwork provenance](https://github.com/Odyphus/OpenCareEyes/tree/main/artwork/companion).
+
 This notice is an inventory of redistributed software, not legal advice.

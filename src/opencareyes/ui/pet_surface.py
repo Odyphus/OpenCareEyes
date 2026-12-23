@@ -8,6 +8,7 @@ import math
 
 from PySide6.QtCore import (
     QEasingCurve,
+    QEvent,
     QPoint,
     QPointF,
     QPropertyAnimation,
@@ -19,6 +20,7 @@ from PySide6.QtCore import (
 from PySide6.QtGui import QColor, QImage, QMouseEvent, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import QApplication, QMenu, QWidget
 
+from opencareyes.i18n import tr
 from opencareyes.ui.pet_animator import PetAnimator
 
 
@@ -99,8 +101,8 @@ class PetSurface(QWidget):
         self.setMouseTracking(True)
         self.setCursor(Qt.OpenHandCursor)
         self.setFixedSize(128, 128)
-        self.setAccessibleName('桌面伙伴')
-        self.setToolTip('单击互动，长按拖动；右键可以互动、重置位置或关闭伙伴')
+        self.setAccessibleName(tr('桌面伙伴'))
+        self.setToolTip(tr('单击互动，长按拖动；右键可以互动、重置位置或关闭伙伴'))
         self.setContextMenuPolicy(Qt.PreventContextMenu)
 
         self.animator = PetAnimator(repository, self)
@@ -145,26 +147,26 @@ class PetSurface(QWidget):
         self._presentation_visible = False
         self._menu_interactions_allowed = True
         self._context_menu = QMenu(self)
-        self._context_menu.setAccessibleName('桌面伙伴菜单')
-        interaction_menu = self._context_menu.addMenu('和伙伴互动')
+        self._context_menu.setAccessibleName(tr('桌面伙伴菜单'))
+        interaction_menu = self._context_menu.addMenu(tr('和伙伴互动'))
         self._context_interactions = {}
         for label, kind, action_id in (
-            ('摸摸头', 'click', 'click_reaction'),
-            ('玩一会儿', 'item.play', 'play'),
-            ('伸个懒腰', 'item.stretch', 'yawn'),
-            ('打个招呼', 'item.wave', 'rest_prompt'),
+            (tr('摸摸头'), 'click', 'click_reaction'),
+            (tr('玩一会儿'), 'item.play', 'play'),
+            (tr('伸个懒腰'), 'item.stretch', 'yawn'),
+            (tr('打个招呼'), 'item.wave', 'rest_prompt'),
         ):
             action = interaction_menu.addAction(label)
             self._context_interactions[kind] = (action, action_id)
             action.triggered.connect(
                 lambda _checked=False, event=kind: self.interaction_requested.emit(event)
             )
-        self._context_menu.addAction('重置位置').triggered.connect(
+        self._context_menu.addAction(tr('重置位置')).triggered.connect(
             lambda _checked=False: self.reset_requested.emit()
         )
         self._context_menu.addSeparator()
-        self._hide_action = self._context_menu.addAction('关闭桌面伙伴')
-        self._hide_action.setToolTip('关闭后可在托盘菜单中重新勾选“显示桌面伙伴”')
+        self._hide_action = self._context_menu.addAction(tr('关闭桌面伙伴'))
+        self._hide_action.setToolTip(tr('关闭后可在托盘菜单中重新勾选“显示桌面伙伴”'))
         self._hide_action.triggered.connect(lambda _checked=False: self.hide_requested.emit())
         self._context_menu.aboutToShow.connect(lambda: self._set_context_menu_open(True))
         self._context_menu.aboutToHide.connect(lambda: self._set_context_menu_open(False))
@@ -274,7 +276,7 @@ class PetSurface(QWidget):
             if not isinstance(actions, Mapping) or actions.get('idle') is None:
                 self.outfit_switch_failed.emit(
                     selected,
-                    '造型缺少可用的待机动作。',
+                    tr('造型缺少可用的待机动作。'),
                 )
                 return False
 
@@ -301,7 +303,7 @@ class PetSurface(QWidget):
         self.play_action(previous_action, restart=True)
         self.outfit_switch_failed.emit(
             selected,
-            '造型画面无法启动，已恢复之前的造型。',
+            tr('造型画面无法启动，已恢复之前的造型。'),
         )
         return False
 
@@ -319,7 +321,12 @@ class PetSurface(QWidget):
         return self.play_action(str(action_id), restart=True)
 
     def play_action(self, action_id: str, *, restart: bool = False) -> bool:
-        action = self._action(action_id)
+        # A joint rig uses the base action for timing, while the directional
+        # clip remains available to static and outfit renderers.
+        if action_id == "look_cursor" and self.animator.has_rig and not self._outfit_id:
+            action = self._exact_action(action_id)
+        else:
+            action = self._action(action_id)
         if action is None and action_id != 'idle':
             action_id = 'idle'
             action = self._action(action_id)
@@ -418,13 +425,17 @@ class PetSurface(QWidget):
         }:
             raise ValueError(f'Unsupported gaze direction: {direction!r}')
         changed = normalised != self._gaze_direction
-        if self._exact_action('look_grid') is not None:
+        if self.animator.joint_motion or self._exact_action('look_grid') is not None:
             cell = {
                 'center': (2, 2), 'left': (0, 2), 'right': (4, 2),
                 'up': (2, 0), 'down': (2, 4),
                 'up_left': (0, 0), 'up_right': (4, 0),
                 'down_left': (0, 4), 'down_right': (4, 4),
             }[normalised]
+            if self.animator.joint_motion:
+                self._gaze_direction = normalised
+                self.animator.set_look_target((cell[0] - 2) * 90, (cell[1] - 2) * 90)
+                return changed
             changed = changed or cell != self._gaze_cell
             self._gaze_cell = cell
             self._gaze_point = QPointF(cell[0] / 2 - 1, cell[1] / 2 - 1)
@@ -441,6 +452,9 @@ class PetSurface(QWidget):
         '''Follow screen-wide pointer offsets, easing on the surface only.'''
 
         if not (math.isfinite(horizontal) and math.isfinite(vertical)):
+            return
+        if self.animator.joint_motion:
+            self.animator.set_look_target(horizontal, vertical)
             return
         if self._exact_action('look_grid') is None:
             sector = round(math.atan2(-vertical, horizontal) / (math.pi / 4)) % 8
@@ -641,7 +655,7 @@ class PetSurface(QWidget):
                 self._reload_ambient_layers(force=True)
                 self.outfit_layer_failed.emit(
                     self._outfit_id,
-                    '造型的环境点缀资源无法加载，已隐藏该点缀。',
+                    tr('造型的环境点缀资源无法加载，已隐藏该点缀。'),
                 )
         elif path in self._appearance_paths:
             self.update()
@@ -839,20 +853,20 @@ class PetSurface(QWidget):
     def _pack_size(manifest) -> tuple[int, int]:
         canvas_size = getattr(manifest, 'canvas_size', None)
         if canvas_size is None:
-            raise ValueError('宠物包缺少画布尺寸')
+            raise ValueError(tr('宠物包缺少画布尺寸'))
         width, height = int(canvas_size[0]), int(canvas_size[1])
         if width <= 0 or height <= 0 or width > 1024 or height > 1024:
-            raise ValueError('宠物包画布尺寸无效')
+            raise ValueError(tr('宠物包画布尺寸无效'))
         return max(48, width), max(48, height)
 
     @classmethod
     def _validate_pack(cls, pet_id: str, manifest) -> None:
         if not pet_id:
-            raise ValueError('宠物标识不能为空')
+            raise ValueError(tr('宠物标识不能为空'))
         cls._pack_size(manifest)
         actions = getattr(manifest, 'actions', None)
         if not isinstance(actions, Mapping) or actions.get('idle') is None:
-            raise ValueError('宠物包缺少 idle 动作')
+            raise ValueError(tr('宠物包缺少 idle 动作'))
 
     def _apply_pack(self, pet_id: str, manifest) -> None:
         width, height = self._pack_size(manifest)
@@ -871,7 +885,7 @@ class PetSurface(QWidget):
         )
         self.animator.set_pack(pet_id, manifest)
         if not self.play_action('idle'):
-            raise RuntimeError('无法启动宠物的 idle 动作')
+            raise RuntimeError(tr('无法启动宠物的 idle 动作'))
 
     def _snapshot_pack(self):
         if self._manifest is None:
@@ -1021,8 +1035,15 @@ class PetSurface(QWidget):
         self._frame = candidate
         self.update()
 
+    def event(self, event) -> bool:
+        handled = super().event(event)
+        if event.type() == QEvent.DevicePixelRatioChange and hasattr(self, 'animator'):
+            self.animator.set_render_extent(round(max(self.width(), self.height()) * self.devicePixelRatioF()))
+        return handled
+
     def _set_fixed_size_if_changed(self, width: int, height: int) -> bool:
         width, height = int(width), int(height)
+        self.animator.set_render_extent(round(max(width, height) * self.devicePixelRatioF()))
         if self.width() == width and self.height() == height:
             return False
         self.setFixedSize(width, height)

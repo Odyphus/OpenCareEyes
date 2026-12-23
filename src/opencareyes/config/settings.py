@@ -586,6 +586,23 @@ class Settings:
             "and settings are read-only"
         )
 
+    @property
+    def ui_language(self) -> str:
+        return self._s.value("general/ui_language", "en-US", type=str)
+
+    @property
+    def language_welcome_seen(self) -> bool:
+        return self._s.value("general/language_welcome_seen", False, type=bool)
+
+    def save_ui_language(self, locale: str) -> None:
+        from opencareyes.i18n import LANGUAGES
+
+        if locale not in LANGUAGES:
+            raise ValueError(f"Unsupported UI language: {locale!r}")
+        with self.transaction():
+            self._set_value("general/ui_language", locale)
+            self._set_value("general/language_welcome_seen", True)
+
     # ---- Blue light filter ----
     @property
     def filter_enabled(self) -> bool:
