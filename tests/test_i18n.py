@@ -14,7 +14,7 @@ import pytest
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtCore import QSettings  # noqa: E402
-from PySide6.QtWidgets import QComboBox  # noqa: E402
+from PySide6.QtWidgets import QComboBox, QPushButton  # noqa: E402
 
 from opencareyes import i18n  # noqa: E402
 from opencareyes.config.settings import Settings  # noqa: E402
@@ -139,6 +139,30 @@ def test_tray_routes_to_settings_and_choice_applies_on_next_start(qtbot, profile
     assert prompt._start.text() == "Iniciar pausa"
     assert prompt._snooze_button.text() == "Adiar lembrete"
     tray.deleteLater()
+
+
+@pytest.mark.parametrize("locale", sorted(i18n.LANGUAGES))
+def test_home_actions_open_the_requested_section_in_every_language(qtbot, profile, locale):
+    _, settings = profile
+    i18n.configure_language(locale)
+    controller = AppController(settings, manual_dimming_only=True)
+    panel = MainPanel(controller)
+    qtbot.addWidget(panel)
+    panel.show()
+    home = panel._pages[0]
+    buttons = home.findChildren(QPushButton)
+    for label, section in (("专注", "专注"), ("屏幕调暗", "屏幕"), ("调整休息节奏", "休息")):
+        panel._navigation.setCurrentRow(0)
+        if section == "休息":
+            button, = [b for b in buttons if b.text() == i18n.tr(label)]
+        else:
+            name = i18n.tr("打开{0}设置", i18n.tr(label))
+            button, = [b for b in buttons if b.accessibleName() == name]
+        button.click()
+        assert panel._stack.currentIndex() == 2, (locale, label)
+        tabs = panel._pages[2].tabs
+        assert tabs.tabText(tabs.currentIndex()) == i18n.tr(section)
+        assert tabs.currentWidget().isVisible()
 
 
 def test_primary_edition_always_uses_original_text(qtbot, profile, monkeypatch):

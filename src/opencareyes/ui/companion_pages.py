@@ -568,7 +568,8 @@ class CompanionHomePage(ScrollPage):
         copy.addLayout(actions)
         configure = QPushButton(tr('调整休息节奏'))
         configure.setObjectName('quietButton')
-        configure.clicked.connect(lambda: self.page_requested.emit(tr('休息角')))
+        # Use MainPanel's stable route keys, independent of translated labels.
+        configure.clicked.connect(lambda: self.page_requested.emit('休息角'))
         copy.addWidget(configure, 0, Qt.AlignLeft)
         self._hero_layout.addLayout(copy, 60)
         hero.body.addLayout(self._hero_layout)
@@ -609,9 +610,9 @@ class CompanionHomePage(ScrollPage):
         self._effects_card.body.setSpacing(6)
         self._effect_rows = {}
         for feature_id, label, route in (
-            ('filter', tr('Windows 夜间模式'), tr('屏幕舒适')),
-            ('dimmer', tr('屏幕调暗'), tr('屏幕舒适')),
-            ('focus', tr('专注'), tr('学习桌')),
+            ('filter', tr('Windows 夜间模式'), None),
+            ('dimmer', tr('屏幕调暗'), '屏幕舒适'),
+            ('focus', tr('专注'), '学习桌'),
         ):
             row = QHBoxLayout()
             title = QLabel(label)

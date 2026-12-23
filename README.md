@@ -17,10 +17,10 @@ Windows 10 / 11 · 免费开源 · 无需账号 · 核心功能离线可用
 | 想怎么用 | 下载 |
 | --- | --- |
 | 日常使用，保持稳定版 | [v0.9.0 稳定版](https://github.com/Odyphus/OpenCareEyes/releases/tag/v0.9.0) · 白鼬与 13 套造型 |
-| 体验双伙伴、连续动作和长休息修复 | **[v0.10.0b15 中文安装版](https://github.com/Odyphus/OpenCareEyes/releases/download/v0.10.0b15/OpenCareEyes_Setup_0.10.0b15.exe)** · [中文便携版](https://github.com/Odyphus/OpenCareEyes/releases/download/v0.10.0b15/OpenCareEyes_Portable_0.10.0b15.zip) |
-| Prefer another language? | [v0.10.0b15 Multilingual ZIP](https://github.com/Odyphus/OpenCareEyes/releases/download/v0.10.0b15/OpenCareEyes_Multilingual_0.10.0b15.zip) · English / 简体中文 / Português (Brasil) / Español / Français / Deutsch / 日本語 |
+| 体验双伙伴、连续动作和长休息修复 | **[v0.10.0b16 中文安装版](https://github.com/Odyphus/OpenCareEyes/releases/download/v0.10.0b16/OpenCareEyes_Setup_0.10.0b16.exe)** · [中文便携版](https://github.com/Odyphus/OpenCareEyes/releases/download/v0.10.0b16/OpenCareEyes_Portable_0.10.0b16.zip) |
+| Prefer another language? | [v0.10.0b16 Multilingual ZIP](https://github.com/Odyphus/OpenCareEyes/releases/download/v0.10.0b16/OpenCareEyes_Multilingual_0.10.0b16.zip) · English / 简体中文 / Português (Brasil) / Español / Français / Deutsch / 日本語 |
 
-便携版先解压再运行。两个体验版共用设置，切换前从托盘退出程序。[使用说明](使用说明.md) · [版本与校验值](https://github.com/Odyphus/OpenCareEyes/releases/tag/v0.10.0b15) · [反馈问题](https://github.com/Odyphus/OpenCareEyes/issues/new/choose)
+便携版先解压再运行。两个体验版共用设置，切换前从托盘退出程序。[使用说明](使用说明.md) · [版本与校验值](https://github.com/Odyphus/OpenCareEyes/releases/tag/v0.10.0b16) · [反馈问题](https://github.com/Odyphus/OpenCareEyes/issues/new/choose)
 
 ## 先试这三个动作
 
@@ -64,7 +64,7 @@ Windows 10 / 11 · 免费开源 · 无需账号 · 核心功能离线可用
 发布页附有 `SHA256SUMS.txt`，可核对下载文件：
 
 ```powershell
-Get-FileHash .\OpenCareEyes_Setup_0.10.0b15.exe -Algorithm SHA256
+Get-FileHash .\OpenCareEyes_Setup_0.10.0b16.exe -Algorithm SHA256
 Get-Content .\SHA256SUMS.txt
 ```
 
