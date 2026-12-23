@@ -14,6 +14,7 @@ python -m scripts.build_project_home
 python -m scripts.capture_ui --theme light --pet tide_whale --output docs/images/project-home/home-light.png
 python -m scripts.capture_ui --theme dark --output docs/images/project-home/home-dark.png
 python -m scripts.capture_ui --theme dark --pet tide_whale --rest-scene gaze --output docs/images/project-home/rest-gaze.png
+python -m scripts.capture_ui --theme dark --page 免打扰 --output build/quiet-rules.png
 ```
 
 新素材只使用本项目既有图标与角色。沿用 [Apache-2.0](../../../LICENSE) 及素材来源记录，不使用 Codex 的宠物图像。
