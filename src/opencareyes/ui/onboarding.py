@@ -22,6 +22,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from opencareyes.config.defaults import DEFAULT_PET_ID
 from opencareyes.i18n import tr
 from opencareyes.ui.widgets import Card, set_accessible
 from opencareyes.ui.companion_pages import FerretPreview, companion_hint
@@ -35,7 +36,7 @@ class OnboardingDialog(QDialog):
         self._controller = controller
         self._asset_repository = asset_repository
         catalog = getattr(getattr(controller, "state", None), "pet_catalog", None)
-        self._initial_pet = getattr(catalog, "active_pet_id", "snow_ferret")
+        self._initial_pet = getattr(catalog, "active_pet_id", DEFAULT_PET_ID)
         self.setObjectName("onboardingDialog")
         self.setWindowTitle(tr("欢迎使用 OpenCareEyes"))
         self.setModal(True)
@@ -138,8 +139,8 @@ class OnboardingDialog(QDialog):
         copy = QVBoxLayout()
         self._pet_choice = QComboBox()
         self._pet_choice.setAccessibleName(tr("选择桌面宠物"))
-        self._pet_choice.addItem(tr("鼬鼬 · 白鼬"), "snow_ferret")
         self._pet_choice.addItem(tr("蓝色大肥鱼"), "tide_whale")
+        self._pet_choice.addItem(tr("鼬鼬 · 白鼬"), "snow_ferret")
         self._pet_choice.setCurrentIndex(max(0, self._pet_choice.findData(self._initial_pet)))
         self._pet_detail = QLabel()
         self._pet_detail.setWordWrap(True)

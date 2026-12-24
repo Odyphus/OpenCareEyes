@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import replace
 from datetime import datetime
 
+from opencareyes.config.defaults import DEFAULT_PET_ID
 from opencareyes.i18n import tr
 from opencareyes.state import (
     AppRuleState,
@@ -315,9 +316,13 @@ class StateProjector:
         )
 
     def _default_pet_catalog(self) -> PetCatalogState:
-        pet_id = str(getattr(self._settings, 'active_pet_id', 'snow_ferret'))
+        pet_id = str(getattr(self._settings, 'active_pet_id', DEFAULT_PET_ID))
         return PetCatalogState(
             available_pets=(
+                PetCatalogEntryState(
+                    pet_id='tide_whale',
+                    display_name=tr('蓝色大肥鱼'),
+                ),
                 PetCatalogEntryState(
                     pet_id='snow_ferret',
                     display_name=tr('鼬鼬'),
@@ -328,7 +333,7 @@ class StateProjector:
 
     def _default_pet_wardrobe(self) -> PetWardrobeState:
         settings = self._settings
-        pet_id = str(getattr(settings, 'active_pet_id', 'snow_ferret'))
+        pet_id = str(getattr(settings, 'active_pet_id', DEFAULT_PET_ID))
         mode = str(getattr(settings, 'wardrobe_mode', 'automatic'))
         preferences = getattr(settings, 'outfit_preferences', {})
         selected = (
@@ -347,7 +352,7 @@ class StateProjector:
         context: ContextState | None,
     ) -> PetState:
         settings = self._settings
-        pet_id = str(getattr(settings, 'active_pet_id', 'snow_ferret'))
+        pet_id = str(getattr(settings, 'active_pet_id', DEFAULT_PET_ID))
         appearance = PetAppearanceState()
         active_context = context or ContextState()
         suppressed: list[str] = []

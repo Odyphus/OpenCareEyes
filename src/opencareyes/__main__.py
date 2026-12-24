@@ -12,6 +12,7 @@ from PySide6.QtCore import (
     QTimer,
 )
 
+from opencareyes.config.defaults import DEFAULT_PET_ID
 from opencareyes.i18n import active_language, configure_language, multilingual_edition, tr
 from opencareyes.app import OpenCareEyesApp
 from opencareyes.application.companion_coordinator import CompanionCoordinator
@@ -52,7 +53,7 @@ from opencareyes.ui.tray_icon import TrayIcon
 
 
 log = logging.getLogger(__name__)
-DEFAULT_PET_ID = "snow_ferret"
+FALLBACK_PET_ID = "snow_ferret"
 
 
 def _load_companion(settings, registry):
@@ -61,7 +62,7 @@ def _load_companion(settings, registry):
     active_pet_id = str(getattr(settings, "active_pet_id", DEFAULT_PET_ID))
     recovery_pet_id = str(getattr(settings, "recovery_pet_id", "") or "")
     requested_pet_id = (
-        recovery_pet_id if active_pet_id == DEFAULT_PET_ID and recovery_pet_id else active_pet_id
+        recovery_pet_id if active_pet_id == FALLBACK_PET_ID and recovery_pet_id else active_pet_id
     )
 
     try:
@@ -70,18 +71,18 @@ def _load_companion(settings, registry):
             active_pet_id=requested_pet_id,
         )
     except Exception as requested_error:
-        if requested_pet_id == DEFAULT_PET_ID:
+        if requested_pet_id == FALLBACK_PET_ID:
             return None, requested_error, False
         try:
             companion = CompanionCoordinator(
                 registry,
-                active_pet_id=DEFAULT_PET_ID,
+                active_pet_id=FALLBACK_PET_ID,
             )
         except Exception as default_error:
             return None, default_error, False
         try:
             with settings.transaction():
-                settings.active_pet_id = DEFAULT_PET_ID
+                settings.active_pet_id = FALLBACK_PET_ID
                 settings.recovery_pet_id = requested_pet_id
         except Exception:
             log.exception("The unavailable pet selection could not be persisted")
@@ -269,9 +270,9 @@ def main() -> None:
 
     if pet_load_error is not None:
         message = (
-            tr("已选择的宠物资源包无法加载，已切换到默认白鼬；原选择已保留，资源恢复后会自动重试。")
+            tr("所选伙伴暂时无法加载，已切换到白鼬。资源恢复后会自动重试。")
             if pet_fallback_used
-            else tr("默认白鼬资源包无法加载，暂时使用内置静态占位伙伴。")
+            else tr("伙伴资源暂时无法加载，先显示静态角色。")
         )
         QTimer.singleShot(
             0,

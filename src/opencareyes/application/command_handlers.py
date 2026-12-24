@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from opencareyes.config.defaults import DEFAULT_PET_ID
 from opencareyes.i18n import tr
 import time
 from dataclasses import replace
@@ -1070,7 +1071,7 @@ class CompanionToolCommands:
         controller = self._controller
         controller._cancel_wardrobe_request()
         normalized = str(pet_id).strip().lower()
-        previous = str(getattr(controller._settings, "active_pet_id", "snow_ferret"))
+        previous = str(getattr(controller._settings, "active_pet_id", DEFAULT_PET_ID))
 
         def select(value: str) -> None:
             selector = getattr(controller._companion, "set_active_pet", None)
@@ -1155,7 +1156,7 @@ class CompanionToolCommands:
 
     def set_pet_outfit(self, outfit_id: str | None) -> bool:
         controller = self._controller
-        pet_id = str(getattr(controller._settings, 'active_pet_id', 'snow_ferret'))
+        pet_id = str(getattr(controller._settings, 'active_pet_id', DEFAULT_PET_ID))
         selected = '' if outfit_id in {None, ''} else str(outfit_id).strip().lower()
         controller._cancel_wardrobe_request()
         if not selected:
@@ -1181,7 +1182,7 @@ class CompanionToolCommands:
     def complete_pet_outfit_request(self, pet_id: str, outfit_id: str) -> bool:
         controller = self._controller
         active_pet = str(
-            getattr(controller._settings, 'active_pet_id', 'snow_ferret')
+            getattr(controller._settings, 'active_pet_id', DEFAULT_PET_ID)
         )
         if str(pet_id) != active_pet:
             return False

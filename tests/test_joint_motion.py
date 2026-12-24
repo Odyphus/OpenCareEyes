@@ -119,8 +119,9 @@ def test_switch_outfit_and_character_then_restore_original(qtbot, registry):
     assert surface.animator.joint_motion
     scene = RestScene()
     qtbot.addWidget(scene)
+    assert scene._pet_id == "tide_whale"
     original = scene._pet
-    scene.set_pet("tide_whale")
+    scene.set_pet("snow_ferret")
     assert not scene._pet.isNull() and scene._pet != original
     scene.set_pet("../unknown")
     assert scene._pet == original
@@ -141,7 +142,8 @@ def test_preview_switches_both_real_assets_but_only_commits_on_finish(qtbot, reg
         preview = dialog._companion_preview
         qtbot.waitUntil(lambda: not preview._preview_image.isNull(), timeout=4000)
         original = preview._preview_image
-        dialog._pet_choice.setCurrentIndex(1)
+        assert dialog._pet_choice.currentData() == "snow_ferret"
+        dialog._pet_choice.setCurrentIndex(dialog._pet_choice.findData("tide_whale"))
         qtbot.waitUntil(lambda: not preview._preview_image.isNull(), timeout=4000)
         assert preview._preview_image != original and preview._preview_pet_id == "tide_whale"
         dialog._advance()

@@ -77,6 +77,23 @@ class CompanionRuntime:
         bubble.snooze_requested.connect(controller.snooze_break)
         bubble.skip_requested.connect(controller.skip_break)
         controller.break_tick.connect(bubble.set_break_countdown)
+        controller.break_tick.connect(self._on_break_tick)
+
+    def _on_break_tick(self, remaining: int, _total: int) -> None:
+        if not self._shutdown:
+            self._sync_break_hint(self._controller.state, remaining)
+
+    def _sync_break_hint(self, state, remaining: int | None = None) -> None:
+        set_hint = getattr(self._surface, 'set_break_hint', None)
+        if not callable(set_hint):
+            return
+        if self._bubble.is_rest_prompt_active:
+            set_hint('')
+            return
+        set_hint(StatusPresenter.next_break_text(
+            state, remaining=remaining, compact=True,
+            long_remaining=getattr(self._controller, 'long_break_remaining', None),
+        ))
 
     def attach_window_avoidance(self, service) -> None:
         '''Attach the platform service without leaking its callbacks into main.'''
@@ -156,6 +173,7 @@ class CompanionRuntime:
             self._sync_break_prompt(state, break_visual_suppressed)
 
         status = self._status_projector(state)
+        self._sync_break_hint(state)
         if not self._bubble.is_rest_prompt_active:
             self._bubble.set_status(status.headline, status.detail)
         self._bubble.set_break_countdown(
@@ -279,6 +297,8 @@ class CompanionRuntime:
         if self._shutdown:
             return
         self._shutdown = True
+        if hasattr(self._surface, 'set_break_hint'):
+            self._surface.set_break_hint('')
         self._last_break_semantic = None
         self._stop_window_avoidance(restore=False)
         self._stop_all_timers()
@@ -367,6 +387,7 @@ class CompanionRuntime:
             and state.breaks.phase != 'resting'
             and not self._motion_reduced
             and not self._surface.is_dragging
+            and not self._surface.underMouse()
             and not self._bubble.isVisible()
             and not bool(self._surface.property('contextMenuOpen'))
             and not bool(self._surface.property('autonomousMoving'))
@@ -648,6 +669,7 @@ class CompanionRuntime:
             self._companion is None
             or self._surface.is_dragging
             or not self._surface.isVisible()
+            or self._surface.underMouse()
             or self._bubble.isVisible()
             or bool(self._surface.property('contextMenuOpen'))
             or self._motion_reduced

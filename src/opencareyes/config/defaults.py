@@ -16,6 +16,8 @@ from opencareyes.constants import (
     TEMP_DEFAULT,
 )
 
+DEFAULT_PET_ID = "tide_whale"
+
 
 @dataclass(frozen=True)
 class DefaultPreferences:
@@ -58,7 +60,7 @@ class DefaultPreferences:
     pet_x: int | None = None
     pet_y: int | None = None
     companion_enabled: bool = True
-    active_pet_id: str = "snow_ferret"
+    active_pet_id: str = DEFAULT_PET_ID
     recovery_pet_id: str = ""
     pet_scale_percent: int = 100
     pet_anchor_edge: str = "bottom_right"

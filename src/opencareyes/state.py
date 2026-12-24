@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from opencareyes.config.defaults import DEFAULT_PET_ID
 from opencareyes.i18n import tr
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -223,7 +224,7 @@ class PetCatalogEntryState:
 @dataclass(frozen=True, slots=True)
 class PetCatalogState:
     available_pets: tuple[PetCatalogEntryState, ...] = ()
-    active_pet_id: str = 'snow_ferret'
+    active_pet_id: str = DEFAULT_PET_ID
     loading_pet_id: str = ''
 
     @property
@@ -276,7 +277,7 @@ class PetAnchorState:
 
 @dataclass(frozen=True, slots=True)
 class PetState:
-    pet_id: str = 'snow_ferret'
+    pet_id: str = DEFAULT_PET_ID
     outfit_id: str = ''
     enabled: bool = True
     visible: bool = True
@@ -301,7 +302,7 @@ class CompanionPresentationSnapshot:
     settings beyond what the companion surface needs to paint one stable frame.
     """
 
-    pet_id: str = 'snow_ferret'
+    pet_id: str = DEFAULT_PET_ID
     outfit_id: str = ''
     action_id: str = 'idle'
     visible: bool = True

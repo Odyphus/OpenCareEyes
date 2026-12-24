@@ -6,6 +6,7 @@ from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QCursor, QFont, QKeyEvent, QPainter
 from PySide6.QtWidgets import QApplication, QHBoxLayout, QLabel, QLayout, QPushButton, QSizePolicy, QVBoxLayout, QWidget
 
+from opencareyes.config.defaults import DEFAULT_PET_ID
 from opencareyes.i18n import tr
 from opencareyes.ui.widgets import first_state_value
 from opencareyes.ui.rest_scene import GentleEntrance, RestScene
@@ -269,7 +270,7 @@ class BreakOverlay(QWidget):
 
     def render(self, state) -> None:
         self._scene_widget.set_pet(first_state_value(
-            state, "pet_catalog.active_pet_id", "companion.pet_id", default="snow_ferret"
+            state, "pet_catalog.active_pet_id", "companion.pet_id", default=DEFAULT_PET_ID
         ))
         enabled = bool(first_state_value(state, "breaks.enabled", default=False))
         phase = str(first_state_value(state, "breaks.phase", default="stopped"))

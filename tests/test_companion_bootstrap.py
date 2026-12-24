@@ -9,6 +9,7 @@ from opencareyes.__main__ import (
 )
 from opencareyes.application.pet_pack_registry import PetPackRegistry
 from opencareyes.config.settings import Settings
+from opencareyes.constants import PETS_DIR
 from opencareyes.controller import AppController
 
 
@@ -43,6 +44,38 @@ class MemoryStore:
 
 def registry(root=FIXTURE_ROOT):
     return PetPackRegistry(root, app_version='0.5.0')
+
+
+def test_new_install_defaults_to_fish_and_upgrade_retains_hidden_ferret():
+    store = MemoryStore()
+    settings = Settings(store)
+    pets = PetPackRegistry(PETS_DIR)
+    companion, error, recovered = _load_companion(settings, pets)
+    assert error is None and not recovered
+    assert settings.companion_enabled
+    assert companion.state.pet_id == settings.active_pet_id == 'tide_whale'
+
+    settings.active_pet_id = 'snow_ferret'
+    settings.companion_enabled = False
+    settings.outfit_preferences = {'snow_ferret': 'snow_slope_skier'}
+    restored = Settings(store)
+    companion, error, recovered = _load_companion(restored, pets)
+    assert error is None and not recovered
+    assert not restored.companion_enabled
+    assert restored.outfit_preferences == {'snow_ferret': 'snow_slope_skier'}
+    assert companion.state.pet_id == restored.active_pet_id == 'snow_ferret'
+
+
+def test_fish_unavailable_uses_ferret_then_restores_fish():
+    settings = Settings(MemoryStore())
+    companion, error, recovered = _load_companion(settings, registry())
+    assert error is not None and recovered
+    assert companion.state.pet_id == 'snow_ferret'
+    assert settings.recovery_pet_id == 'tide_whale'
+    companion, error, recovered = _load_companion(settings, PetPackRegistry(PETS_DIR))
+    assert error is None and not recovered
+    assert companion.state.pet_id == 'tide_whale'
+    assert settings.recovery_pet_id == ''
 
 
 def test_missing_selection_falls_back_and_preserves_recovery_id():
@@ -96,7 +129,7 @@ def test_broken_default_pack_keeps_preferences_untouched(tmp_path):
     assert companion is None
     assert error is not None
     assert fallback_used is False
-    assert settings.active_pet_id == 'snow_ferret'
+    assert settings.active_pet_id == 'tide_whale'
     assert settings.recovery_pet_id == ''
 
 
@@ -138,6 +171,7 @@ def test_startup_outfit_is_only_restored_through_public_controller_command():
 
 def test_missing_startup_outfit_keeps_preference_and_reports_controller_error(qapp):
     settings = Settings(MemoryStore())
+    settings.active_pet_id = 'snow_ferret'
     settings.wardrobe_mode = 'outfit'
     settings.outfit_preferences = {'snow_ferret': 'missing_outfit'}
     companion, _, _ = _load_companion(settings, registry())

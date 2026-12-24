@@ -8,6 +8,7 @@ from PySide6.QtCore import QEasingCurve, QObject, QPropertyAnimation, QRectF, Qt
 from PySide6.QtGui import QColor, QImage, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import QWidget
 
+from opencareyes.config.defaults import DEFAULT_PET_ID
 from opencareyes.constants import PETS_DIR
 from opencareyes.domain.pet import PET_ID_PATTERN
 
@@ -58,12 +59,12 @@ class RestScene(QWidget):
         self.scene = "gaze"
         self.high_contrast = False
         self._pet_id = ""
-        self.set_pet("snow_ferret")
+        self.set_pet(DEFAULT_PET_ID)
 
     def set_pet(self, pet_id: str) -> None:
         """Load the quiet pose once per companion switch, never on timer ticks."""
         if not isinstance(pet_id, str) or not PET_ID_PATTERN.fullmatch(pet_id):
-            pet_id = "snow_ferret"
+            pet_id = DEFAULT_PET_ID
         if self._pet_id == pet_id:
             return
         self._pet_id = pet_id

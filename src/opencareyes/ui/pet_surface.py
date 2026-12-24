@@ -28,6 +28,7 @@ from opencareyes.domain.companion_actions import (
 from opencareyes.domain.pet_gestures import HorizontalShake
 from opencareyes.i18n import tr
 from opencareyes.ui.pet_animator import PetAnimator
+from opencareyes.ui.pet_break_hint import PetBreakHint
 from opencareyes.ui.pet_effects import paint_stars
 
 
@@ -122,7 +123,8 @@ class PetSurface(QWidget):
         self.setCursor(Qt.OpenHandCursor)
         self.setFixedSize(128, 128)
         self.setAccessibleName(tr('桌面伙伴'))
-        self.setToolTip(tr('单击互动，长按拖动；右键可以互动、重置位置或关闭伙伴'))
+        self.setAccessibleDescription(tr('单击互动，长按拖动；右键可以互动、重置位置或关闭伙伴'))
+        self._break_hint = PetBreakHint(self)
         self.setContextMenuPolicy(Qt.PreventContextMenu)
 
         self.animator = PetAnimator(repository, self)
@@ -421,6 +423,7 @@ class PetSurface(QWidget):
     def apply_theme(self, snapshot) -> None:
         '''Give the small menu a muted surface, preserving native high contrast.'''
 
+        self._break_hint.apply_theme(snapshot)
         if bool(getattr(snapshot, 'high_contrast', False)):
             self._context_menu.setStyleSheet('')
             return
@@ -477,6 +480,7 @@ class PetSurface(QWidget):
     def _set_context_menu_open(self, opened: bool) -> None:
         self.setProperty('contextMenuOpen', bool(opened))
         if opened:
+            self._break_hint.dismiss()
             self._gaze_timer.stop()
         self.context_menu_changed.emit(bool(opened))
 
@@ -676,6 +680,7 @@ class PetSurface(QWidget):
             return False
         self._suppressed = suppressed
         if suppressed:
+            self._break_hint.dismiss()
             self._stop_flight()
             self._hold_timer.stop()
             self._bubble_timer.stop()
@@ -827,6 +832,7 @@ class PetSurface(QWidget):
         self._sync_animation_activity()
 
     def hideEvent(self, event) -> None:
+        self._break_hint.dismiss()
         self._stop_flight()
         self._gaze_timer.stop()
         self._context_menu.hide()
@@ -871,6 +877,24 @@ class PetSurface(QWidget):
             painter.drawImage(QRectF(self.rect()), appearance)
         painter.restore()
 
+    def set_break_hint(self, text: str) -> None:
+        self._break_hint.set_text(text)
+
+    def _update_hover(self, point: QPointF) -> None:
+        if (self._left_pressed or self._right_pressed or self._suppressed
+                or self._context_menu.isVisible() or not self._contains_visible_pixel(point)):
+            self._break_hint.dismiss()
+        else:
+            self._break_hint.request()
+
+    def enterEvent(self, event) -> None:
+        super().enterEvent(event)
+        self._update_hover(event.position())
+
+    def leaveEvent(self, event) -> None:
+        self._break_hint.dismiss()
+        super().leaveEvent(event)
+
     def mouseDoubleClickEvent(self, event: QMouseEvent) -> None:
         # Keep the second press draggable. Only react if it ends as a click.
         self.mousePressEvent(event)
@@ -879,6 +903,7 @@ class PetSurface(QWidget):
             self._double_pressed = True
 
     def mousePressEvent(self, event: QMouseEvent) -> None:
+        self._break_hint.dismiss()
         if event.button() == Qt.LeftButton:
             if not self._contains_visible_pixel(event.position()):
                 event.ignore()
@@ -906,6 +931,7 @@ class PetSurface(QWidget):
 
     def mouseMoveEvent(self, event: QMouseEvent) -> None:
         if not self._left_pressed:
+            self._update_hover(event.position())
             super().mouseMoveEvent(event)
             return
 
@@ -1241,6 +1267,9 @@ class PetSurface(QWidget):
 
     def event(self, event) -> bool:
         handled = super().event(event)
+        if event.type() in (QEvent.Move, QEvent.Resize) and hasattr(self, '_break_hint'):
+            if self._break_hint.isVisible():
+                self._break_hint.reposition()
         if event.type() == QEvent.DevicePixelRatioChange and hasattr(self, 'animator'):
             self.animator.set_render_extent(round(max(self.width(), self.height()) * self.devicePixelRatioF()))
         return handled

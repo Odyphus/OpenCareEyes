@@ -52,7 +52,7 @@ from opencareyes.ui.break_page import BreakPage
 from opencareyes.ui.companion_gallery import CompanionGallery
 from opencareyes.ui.focus_page import FocusPage
 from opencareyes.ui.widgets import (
-    Card, Disclosure, PageHeader, ScrollPage, first_state_value, format_duration,
+    Card, Disclosure, PageHeader, ScrollPage, first_state_value,
 )
 
 
@@ -697,21 +697,10 @@ class CompanionHomePage(ScrollPage):
             self._controller.pause_all(minutes=30)
 
     def _render_break_tick(self, remaining: int, _total: int = 0) -> None:
-        state = self._controller.state
-        presentation = StatusPresenter.project(state)
-        phase = first_state_value(state, 'breaks.phase', default='stopped')
-        if presentation.breaks.desired_enabled and not presentation.breaks.suppressed_by and not bool(first_state_value(state, 'breaks.paused', default=False)):
-            if phase == 'resting':
-                text = tr('本次休息剩余 {0}', format_duration(remaining))
-            elif phase == 'snoozed':
-                text = tr('已延后 · {0} 后提醒', format_duration(remaining))
-            elif phase == 'working':
-                text = tr('距离下次休息 {0}', format_duration(remaining))
-            else:
-                text = presentation.next_break_text
-        else:
-            text = presentation.next_break_text
-        self._next_break.setText(text)
+        self._next_break.setText(StatusPresenter.next_break_text(
+            self._controller.state, remaining=remaining,
+            long_remaining=getattr(self._controller, 'long_break_remaining', None),
+        ))
 
     def resizeEvent(self, event) -> None:
         super().resizeEvent(event)
