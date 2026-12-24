@@ -11,6 +11,7 @@ from scripts.ci_stability_smoke import (
     READY_LOG_MARKER,
     ResourceSample,
     _file_contains_ready_marker,
+    _matches_executable,
     assert_resource_stable,
     assert_startup_ready,
     normalized_cpu_percent,
@@ -118,6 +119,18 @@ def test_startup_gate_accepts_three_seconds_and_rejects_slower_start():
         assert_startup_ready(3.001)
 
     assert_startup_ready(16.156, max_startup_seconds=30.0)
+
+
+def test_probe_accepts_same_executable_under_another_path_but_not_a_copy(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    exe = tmp_path / "OpenCareEyes.exe"
+    exe.write_bytes(b"sample")
+    copy = tmp_path / "other" / exe.name
+    copy.parent.mkdir()
+    copy.write_bytes(exe.read_bytes())
+    assert _matches_executable(exe, exe.name)
+    assert not _matches_executable(exe, str(copy))
+    assert not _matches_executable(exe, "")
 
 
 def test_ready_marker_requires_exact_nonempty_startup_message(tmp_path):

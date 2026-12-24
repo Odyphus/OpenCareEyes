@@ -205,8 +205,9 @@ class PetPackRegistry:
         actions, total_frames = PetPackRegistry._parse_actions(
             raw['actions'], schema_version=schema_version, context='pet pack'
         )
-        if schema_version >= 2 and total_frames > 256:
-            raise ValueError('A schema-v2+ pet pack cannot exceed 256 base action frames')
+        frame_limit = 512 if schema_version >= 4 else 256
+        if schema_version >= 2 and total_frames > frame_limit:
+            raise ValueError(f'A pet pack cannot exceed {frame_limit} base action frames')
         outfits_raw = raw.get('outfits', {})
         if not isinstance(outfits_raw, dict) or len(outfits_raw) > 100:
             raise TypeError('outfits must be an object with no more than 100 entries')
@@ -337,10 +338,13 @@ class PetPackRegistry:
             if schema_version >= 2 and len(frames) > 60:
                 raise ValueError('A schema-v2+ action cannot exceed 60 frames')
             extra = set(action_raw).difference({'frames', 'loop'})
+            if schema_version >= 4:
+                extra.discard('static_frame')
             if extra:
                 raise ValueError(f'Action {action_id!r} contains unsupported fields')
             actions[str(action_id)] = PetAction(
-                str(action_id), tuple(frames), bool(action_raw.get('loop', False))
+                str(action_id), tuple(frames), bool(action_raw.get('loop', False)),
+                action_raw.get('static_frame', 0),
             )
         return actions, total_frames
 
@@ -373,6 +377,7 @@ class PetPackRegistry:
     def _validate_files(self, pack_dir: Path, manifest: PetPackManifest) -> None:
         total_size = 0
         file_count = 0
+        dimensions: dict[Path, tuple[int, int]] = {}
         for entry in pack_dir.rglob('*'):
             if entry.is_symlink():
                 raise PetPackValidationError('Pet packs cannot contain symbolic links')
@@ -393,7 +398,7 @@ class PetPackRegistry:
             if total_size > MAX_PACK_BYTES:
                 raise PetPackValidationError('Pet pack exceeds the size limit')
             if suffix == '.png':
-                self._validate_png(entry)
+                dimensions[entry.relative_to(pack_dir)] = self._validate_png(entry)
 
         references = [manifest.preview_path]
         references.extend(frame.path for action in manifest.actions.values() for frame in action.frames)
@@ -416,7 +421,9 @@ class PetPackRegistry:
                 if PurePosixPath(path).suffix.casefold() != '.png':
                     raise PetPackValidationError('Pet appearance resources must be PNG files')
                 references.append(path)
-        for resource_path in references:
+        # Validate every distinct path and PNG once, then every rectangle
+        # against its own sheet, even if hundreds of frames share that sheet.
+        for resource_path in dict.fromkeys(references):
             self._resource_file(pack_dir, resource_path)
         all_actions = list(manifest.actions.values())
         all_actions.extend(
@@ -428,16 +435,9 @@ class PetPackRegistry:
             for frame in action.frames:
                 if frame.source_rect is None:
                     continue
-                resource = self._resource_file(pack_dir, frame.path)
-                reader = QImageReader(str(resource))
-                reader.setDecideFormatFromContent(True)
-                size = reader.size()
+                sheet_width, sheet_height = dimensions.get(Path(frame.path), (0, 0))
                 x, y, width, height = frame.source_rect
-                if (
-                    not size.isValid()
-                    or x + width > size.width()
-                    or y + height > size.height()
-                ):
+                if x + width > sheet_width or y + height > sheet_height:
                     raise PetPackValidationError(
                         f'Frame source_rect leaves its atlas: {frame.path}'
                     )
@@ -461,7 +461,7 @@ class PetPackRegistry:
         return candidate
 
     @staticmethod
-    def _validate_png(path: Path) -> None:
+    def _validate_png(path: Path) -> tuple[int, int]:
         reader = QImageReader(str(path))
         reader.setDecideFormatFromContent(True)
         size = reader.size()
@@ -478,3 +478,4 @@ class PetPackRegistry:
             raise PetPackValidationError(
                 f'Pet PNG dimensions are too large: {path.name}'
             )
+        return width, height

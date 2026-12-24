@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass
 import math
+import time
 
 from PySide6.QtCore import (
     QEasingCurve,
@@ -14,14 +15,20 @@ from PySide6.QtCore import (
     QPropertyAnimation,
     QRectF,
     QTimer,
+    QVariantAnimation,
     Signal,
     Qt,
 )
-from PySide6.QtGui import QColor, QImage, QMouseEvent, QPainter, QPainterPath, QPen
+from PySide6.QtGui import QAction, QColor, QImage, QMouseEvent, QPainter, QPainterPath, QPen, QTransform
 from PySide6.QtWidgets import QApplication, QMenu, QWidget
 
+from opencareyes.domain.companion_actions import (
+    FISH_GROUPS, STROLL_KEYS, STROLL_RETURN, TRICK_BY_COMMAND,
+)
+from opencareyes.domain.pet_gestures import HorizontalShake
 from opencareyes.i18n import tr
 from opencareyes.ui.pet_animator import PetAnimator
+from opencareyes.ui.pet_effects import paint_stars
 
 
 @dataclass(frozen=True, slots=True)
@@ -45,6 +52,7 @@ class PetSurface(QWidget):
     right_clicked = Signal()
     hide_requested = Signal()
     interaction_requested = Signal(str)
+    pose_changed = Signal()
     context_menu_changed = Signal(bool)
     drag_started = Signal(QPoint)
     drag_moved = Signal(QPoint)
@@ -74,6 +82,8 @@ class PetSurface(QWidget):
         self._gaze_point = QPointF()
         self._gaze_target = QPointF()
         self._gaze_cell = (2, 2)
+        self._turn_step = 0
+        self._turn_goal = 0
         self._scale_percent = 100
         self._reduced_motion = False
         self._suppressed = False
@@ -86,6 +96,16 @@ class PetSurface(QWidget):
         self._press_global = QPoint()
         self._drag_offset = QPoint()
         self._drag_threshold = 6
+        self._shake: HorizontalShake | None = None
+        self._can_start_shake = False
+        self._double_pressed = False
+        self._flight = QVariantAnimation(self)
+        self._flight.setDuration(425)
+        self._flight.setStartValue(0.)
+        self._flight.setEndValue(1.)
+        self._flight.valueChanged.connect(self._jump_progress)
+        self._lift = 0.
+        self._airborne = False
         self._hold_duration_ms = 250
 
         self.setObjectName('petSurface')
@@ -161,6 +181,9 @@ class PetSurface(QWidget):
             action.triggered.connect(
                 lambda _checked=False, event=kind: self.interaction_requested.emit(event)
             )
+        self._trick_menu = self._context_menu.addMenu(tr('全部动作'))
+        self._trick_groups: list[QAction] = []
+        self._trick_menu.menuAction().setVisible(False)
         self._context_menu.addAction(tr('重置位置')).triggered.connect(
             lambda _checked=False: self.reset_requested.emit()
         )
@@ -195,6 +218,49 @@ class PetSurface(QWidget):
     @property
     def has_asset_frame(self) -> bool:
         return self._frame is not None and not self._frame.isNull()
+
+    def _jump_progress(self, value) -> None:
+        self._lift = 4. * value * (1. - value)
+        self.update()
+        self.pose_changed.emit()
+
+    def _pose_transform(self, target: QRectF) -> QTransform:
+        transform = QTransform()
+        if self._reduced_motion:
+            return transform
+        if self.action_id == 'jump':
+            # Keep the headband and landing inside the same transparent window.
+            transform.translate(0, -target.height() * 0.106 * self._lift)
+        elif self.action_id == 'dizzy':
+            count = len(self._exact_action('dizzy').frames)
+            t = self.animator.frame_index / max(1, count - 1)
+            pivot = QPointF(target.center().x(), target.bottom() - 0.08 * target.height())
+            transform.translate(pivot.x(), pivot.y())
+            transform.rotate(5.5 * math.sin(t * 6 * math.pi) * (1. - t))
+            transform.translate(-pivot.x(), -pivot.y())
+        return transform
+
+    def draw_current_frame(self, painter: QPainter, target: QRectF) -> None:
+        """Share the decoded frame with the panel, including gesture feedback."""
+        if not self.has_asset_frame:
+            return
+        painter.save()
+        if self._lift > 0:
+            painter.setPen(Qt.NoPen)
+            painter.setBrush(QColor(38, 58, 100, round(48 * self._lift)))
+            painter.drawEllipse(QPointF(target.center().x(), target.bottom() - target.height() * .076),
+                                target.width() * (.14 - .05 * self._lift), target.height() * .018)
+        painter.setTransform(self._pose_transform(target), True)
+        if self._should_mirror():
+            painter.translate(target.center().x() * 2, 0)
+            painter.scale(-1, 1)
+        painter.drawImage(target, self._frame)
+        painter.restore()
+        if self.action_id == 'dizzy':
+            count = len(self._exact_action('dizzy').frames)
+            paint_stars(painter, target, self.animator.frame_index / max(1, count - 1))
+        elif self._shake and self._shake.triggered:
+            paint_stars(painter, target, 0.)
 
     def set_pack(self, pet_id: str, manifest) -> bool:
         '''Load the first pack or switch packs without replacing this QWidget.'''
@@ -336,12 +402,18 @@ class PetSurface(QWidget):
             return False
         if action_id != 'move':
             self.set_facing_direction(0)
+        if action_id != 'jump' or restart:
+            self._stop_flight()
         result = self.animator.play(action_id, action, restart=restart)
-        if action_id == 'look_cursor' and not self._reduced_motion and self._exact_action('look_grid'):
-            if self._gaze_point != self._gaze_target:
-                self._gaze_timer.start()
+        if action_id == 'look_cursor' and not self._reduced_motion:
+            if self._turn_step != self._turn_goal or (
+                self._exact_action('look_grid') and self._gaze_point != self._gaze_target
+            ):
+                if not self._gaze_timer.isActive():
+                    self._gaze_timer.start()
         else:
             self._gaze_timer.stop()
+            self._turn_step = self._turn_goal = 0
             self._gaze_point = QPointF()
             self._gaze_cell = (2, 2)
         return result
@@ -369,6 +441,29 @@ class PetSurface(QWidget):
 
     def set_context_interactions_enabled(self, enabled: bool) -> None:
         self._menu_interactions_allowed = bool(enabled)
+        if not enabled:
+            self._can_start_shake = False
+            self._shake = None
+            self.update()
+
+    def _populate_tricks(self) -> None:
+        available = self._pet_id == 'tide_whale' and self.has_action('dizzy')
+        self._trick_menu.menuAction().setVisible(available)
+        self._trick_menu.setEnabled(self._menu_interactions_allowed)
+        if not available or self._trick_groups:
+            return
+        for title, commands in FISH_GROUPS:
+            submenu = QMenu(tr(title), self._trick_menu)
+            # Keep each menu action alive when PySide returns a temporary
+            # wrapper list during keyboard navigation and accessibility queries.
+            self._trick_groups.append(self._trick_menu.addMenu(submenu))
+            for command in commands:
+                trick = TRICK_BY_COMMAND[command]
+                option = submenu.addAction(tr(trick.title))
+                option.setData(trick.event)
+                option.triggered.connect(
+                    lambda _checked=False, kind=trick.event: self.interaction_requested.emit(kind)
+                )
 
     def _show_context_menu(self, global_position: QPoint) -> None:
         self._bubble_timer.stop()
@@ -376,6 +471,7 @@ class PetSurface(QWidget):
         self._reset_pointer_state()
         for action, action_id in self._context_interactions.values():
             action.setEnabled(self._menu_interactions_allowed and self.has_action(action_id))
+        self._populate_tricks()
         self._context_menu.popup(global_position)
 
     def _set_context_menu_open(self, opened: bool) -> None:
@@ -398,9 +494,12 @@ class PetSurface(QWidget):
         if reduced == self._reduced_motion:
             return
         self._reduced_motion = reduced
+        self._stop_flight()
         self.animator.set_reduced_motion(self._reduced_motion)
         if self._reduced_motion:
             self._gaze_timer.stop()
+            self._can_start_shake = False
+            self._shake = None
         if self._reduced_motion and self._switch_phase != 'idle':
             self._complete_switch_immediately()
 
@@ -425,6 +524,11 @@ class PetSurface(QWidget):
         }:
             raise ValueError(f'Unsupported gaze direction: {direction!r}')
         changed = normalised != self._gaze_direction
+        if self._turn_strip():
+            self._gaze_direction = normalised
+            x = -180 if normalised.endswith('left') else 180 if normalised.endswith('right') else 0
+            self.set_gaze_target(x, 0)
+            return changed
         if self.animator.joint_motion or self._exact_action('look_grid') is not None:
             cell = {
                 'center': (2, 2), 'left': (0, 2), 'right': (4, 2),
@@ -448,6 +552,12 @@ class PetSurface(QWidget):
             self.play_action('look_cursor', restart=True)
         return True
 
+    def _turn_strip(self):
+        """Optional left-to-right strip with an odd number of original poses."""
+
+        frames = getattr(self._exact_action('look_turn'), 'frames', ())
+        return frames if len(frames) >= 3 and len(frames) % 2 else ()
+
     def set_gaze_target(self, horizontal: float, vertical: float) -> None:
         '''Follow screen-wide pointer offsets, easing on the surface only.'''
 
@@ -455,6 +565,19 @@ class PetSurface(QWidget):
             return
         if self.animator.joint_motion:
             self.animator.set_look_target(horizontal, vertical)
+            return
+        strip = self._turn_strip()
+        if strip:
+            # Keep each authored intermediate on screen for one tick, even
+            # when the pointer crosses the screen in a single input event.
+            radius = len(strip) // 2
+            target = radius * horizontal / max(180.0, abs(horizontal), abs(vertical))
+            if abs(target - self._turn_goal) > .6:
+                self._turn_goal = round(target)
+            if (self._turn_step != self._turn_goal and self.isVisible()
+                    and self.animator.action_id == 'look_cursor' and not self._reduced_motion
+                    and not self._gaze_timer.isActive() and not self.property('contextMenuOpen')):
+                self._gaze_timer.start()
             return
         if self._exact_action('look_grid') is None:
             sector = round(math.atan2(-vertical, horizontal) / (math.pi / 4)) % 8
@@ -468,7 +591,7 @@ class PetSurface(QWidget):
             self._gaze_timer.stop()
             return
         if self.animator.action_id == 'look_cursor' and self._exact_action('look_grid'):
-            if self._gaze_point != self._gaze_target:
+            if self._gaze_point != self._gaze_target and not self._gaze_timer.isActive():
                 self._gaze_timer.start()
 
     def _advance_gaze(self) -> None:
@@ -476,6 +599,13 @@ class PetSurface(QWidget):
                 or self.animator.action_id != 'look_cursor'
                 or bool(self.property('contextMenuOpen'))):
             self._gaze_timer.stop()
+            return
+        if self._turn_strip():
+            if self._turn_step != self._turn_goal:
+                self._turn_step += 1 if self._turn_step < self._turn_goal else -1
+                self.animator.play('look_cursor', self._action('look_cursor'), restart=True)
+            if self._turn_step == self._turn_goal:
+                self._gaze_timer.stop()
             return
         delta = self._gaze_target - self._gaze_point
         if math.hypot(delta.x(), delta.y()) < .012:
@@ -546,6 +676,7 @@ class PetSurface(QWidget):
             return False
         self._suppressed = suppressed
         if suppressed:
+            self._stop_flight()
             self._hold_timer.stop()
             self._bubble_timer.stop()
             self._preview_timer.stop()
@@ -696,6 +827,7 @@ class PetSurface(QWidget):
         self._sync_animation_activity()
 
     def hideEvent(self, event) -> None:
+        self._stop_flight()
         self._gaze_timer.stop()
         self._context_menu.hide()
         if self._switch_phase != 'idle':
@@ -712,23 +844,39 @@ class PetSurface(QWidget):
         self.hide()
         event.accept()
 
+    def _should_mirror(self) -> bool:
+        # The original whale walk faces right. Ferret atlases face left.
+        # Use the same transform for the hit mask and the painted pixels.
+        if self._pet_id == "tide_whale" and self.animator.action_id == "move":
+            returning = (len(self._exact_action('move').frames) == STROLL_KEYS[-1]
+                         and self.animator.frame_index >= STROLL_RETURN)
+            return (self._facing_direction < 0) != returning
+        return self._facing_direction > 0
+
     def paintEvent(self, event) -> None:
         painter = QPainter(self)
         painter.setRenderHint(QPainter.Antialiasing)
         painter.setRenderHint(QPainter.SmoothPixmapTransform)
-        painter.save()
-        if self._facing_direction > 0:
-            painter.translate(self.width(), 0)
-            painter.scale(-1, 1)
         if self.has_asset_frame:
-            painter.drawImage(self._frame_target_rect(), self._frame)
+            self.draw_current_frame(painter, self._frame_target_rect())
         else:
             self._paint_fallback(painter)
+        painter.save()
+        if self._should_mirror():
+            painter.translate(self.width(), 0)
+            painter.scale(-1, 1)
         for ambient in self._ambient_images:
             painter.drawImage(QRectF(self.rect()), ambient)
         for appearance in self._appearance_images:
             painter.drawImage(QRectF(self.rect()), appearance)
         painter.restore()
+
+    def mouseDoubleClickEvent(self, event: QMouseEvent) -> None:
+        # Keep the second press draggable. Only react if it ends as a click.
+        self.mousePressEvent(event)
+        if (event.button() == Qt.LeftButton and self._left_pressed
+                and self._pet_id == 'tide_whale' and self.has_action('jump')):
+            self._double_pressed = True
 
     def mousePressEvent(self, event: QMouseEvent) -> None:
         if event.button() == Qt.LeftButton:
@@ -738,6 +886,10 @@ class PetSurface(QWidget):
             self._bubble_timer.stop()
             self._left_pressed = True
             self._press_global = event.globalPosition().toPoint()
+            self._can_start_shake = (
+                self._menu_interactions_allowed and not self._reduced_motion
+                and self._pet_id == 'tide_whale' and self.has_action('dizzy')
+            )
             self._drag_offset = self._press_global - self.pos()
             self._hold_timer.start()
             event.accept()
@@ -762,6 +914,16 @@ class PetSurface(QWidget):
         if not self._dragging and distance >= self._drag_threshold:
             self._begin_drag()
         if self._dragging:
+            # A long press can enter drag mode while the cursor is still.
+            # Start the shake clock on movement and keep the full first sweep.
+            now = time.monotonic()
+            if self._can_start_shake and distance >= self._drag_threshold:
+                self._can_start_shake = False
+                self._shake = HorizontalShake(
+                    self.width(), self._press_global.x(), self._press_global.y(), now
+                )
+            if self._shake and self._shake.move(current.x(), current.y(), now):
+                self.update()
             destination = current - self._drag_offset
             if destination != self.pos():
                 self.move(destination)
@@ -777,11 +939,26 @@ class PetSurface(QWidget):
                 final_position = QPoint(self.pos())
                 self.drag_finished.emit(final_position)
                 self.position_changed.emit(final_position.x(), final_position.y())
-                self.pet_event.emit('drag_release', final_position)
+                dizzy = self._shake and self._shake.triggered and self._menu_interactions_allowed
+                self._reset_pointer_state()
+                self.pet_event.emit('item.dizzy' if dizzy else 'drag_release', final_position)
             else:
-                self.short_clicked.emit()
-                self.pet_event.emit('click', None)
-            self._reset_pointer_state()
+                trick = ''
+                if self._pet_id == 'tide_whale' and self.has_action('jump'):
+                    point = event.position()
+                    if self._double_pressed:
+                        trick = 'item.jump'
+                    elif self.action_id in {'nap', 'sleep'}:
+                        trick = 'item.wake'
+                    elif (point.x() > self.width() * 0.68
+                          and 0.62 < point.y() / self.height() < 0.88):
+                        trick = 'item.tail-sway'
+                self._reset_pointer_state()
+                if trick:
+                    self.interaction_requested.emit(trick)
+                else:
+                    self.short_clicked.emit()
+                    self.pet_event.emit('click', None)
             event.accept()
             return
 
@@ -804,6 +981,9 @@ class PetSurface(QWidget):
         self.pet_event.emit('drag_hold', start)
 
     def _reset_pointer_state(self) -> None:
+        self._can_start_shake = False
+        self._shake = None
+        self._double_pressed = False
         self._left_pressed = False
         self._right_pressed = False
         self._dragging = False
@@ -825,6 +1005,10 @@ class PetSurface(QWidget):
     def _action(self, action_id: str):
         action = self._exact_action(action_id)
         if action is not None and action_id == 'look_cursor':
+            strip = self._turn_strip()
+            if strip:
+                index = len(strip) // 2 + self._turn_step
+                return _StableGazeAction(action_id='look_cursor', frames=(strip[index],))
             grid = self._exact_action('look_grid')
             if grid is not None and len(grid.frames) == 25:
                 column, row = self._gaze_cell
@@ -869,6 +1053,8 @@ class PetSurface(QWidget):
             raise ValueError(tr('宠物包缺少 idle 动作'))
 
     def _apply_pack(self, pet_id: str, manifest) -> None:
+        self._hold_timer.stop()
+        self._reset_pointer_state()
         width, height = self._pack_size(manifest)
         scale = self._scale_percent / 100
         self._pet_id = pet_id
@@ -1019,6 +1205,14 @@ class PetSurface(QWidget):
         return self._exact_action(action_id) is not None
 
     def _set_frame(self, image) -> None:
+        if (self.action_id == 'jump' and self._pet_id == 'tide_whale'
+                and not self._reduced_motion and self.isVisible()):
+            index = self.animator.frame_index
+            if 4 <= index < 11 and not self._airborne:
+                self._airborne = True
+                self._flight.start()
+            elif index >= 11:
+                self._stop_flight()
         candidate = (
             QImage(image)
             if isinstance(image, QImage) and not image.isNull()
@@ -1030,10 +1224,20 @@ class PetSurface(QWidget):
             candidate is not None
             and self._frame is not None
             and candidate.cacheKey() == self._frame.cacheKey()
+            and self.action_id != 'dizzy'
         ):
             return
         self._frame = candidate
         self.update()
+        self.pose_changed.emit()
+
+    def _stop_flight(self) -> None:
+        if self._airborne:
+            self._flight.stop()
+            self._airborne = False
+            self._lift = 0.
+            self.update()
+            self.pose_changed.emit()
 
     def event(self, event) -> bool:
         handled = super().event(event)
@@ -1066,9 +1270,10 @@ class PetSurface(QWidget):
     def _contains_visible_pixel(self, point: QPointF) -> bool:
         if not self.has_asset_frame:
             return self.rect().contains(point.toPoint())
-        if self._facing_direction > 0:
+        if self._should_mirror():
             point = QPointF(self.width() - 1 - point.x(), point.y())
         target = self._frame_target_rect()
+        point = self._pose_transform(target).inverted()[0].map(point)
         if not target.contains(point):
             return False
         x = int((point.x() - target.left()) * self._frame.width() / target.width())

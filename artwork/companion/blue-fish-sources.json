@@ -1,0 +1,33 @@
+{
+  "repository": "https://github.com/YunYueSama/codex-deepseek-pet",
+  "commit": "15aa825e16c832a049800797789506e639ddba09",
+  "sha256": {
+    "LICENSE": "a8191ae2c7517f8cb2326d37cd62f84cfd9c2e18cefe113077897c642dc7912b",
+    "ASSET_LICENSE.md": "cabe45dfaff4fdc9d3f26379f3aed4c43c0d46c3ca89ba95bb7287f194b940d0",
+    "assets/whale/v4/manifest.v4.json": "3a6a06a5ee48d7a76e2e3515d7ef71b53aa5545caa1d99bf680d1ea353fb6cdd",
+    "assets/whale/portrait.png": "e2e65ee58f496503f14f7f7430d0bb12b8a9c15b527665ddd52cc6873af1964a",
+    "assets/whale/idle-front.png": "eef8714a6bd497e32a8e2444f09ffd5332a2a896894c83c4d6509877c2781215",
+    "assets/whale/motion-turn-left.png": "cb60991f30b4e04a4e331df15f4ebf0934a80917176d74ab8b9e10a7694886b0",
+    "assets/whale/motion-turn.png": "9f500bdb42274de57e692fbde3f3fdd18fd78819c94276b11abef3af262b9ab5",
+    "assets/whale/inbetween-walk.png": "ea1f6db7d1b5c2c0fb5da174a9c716d6e2273a5c996eedbd728716d544c2bf7a",
+    "assets/whale/inbetween-jump.png": "192ce11bda353ee203b608f672507cd1197f94d95e6b6886b85cbcf58a991823",
+    "assets/whale/reactions.png": "1d9e1858b476e3b1ec733a935e1d0f6f7f49002139bd6a87227089a216b2060c",
+    "assets/whale/dense-wave.png": "18ec4921933b885835d8a80e8c36322bcc591e4d4710f125ed128afb4317bdd8",
+    "assets/whale/story-meal.png": "f52939632716dad51b6ee5b5cb9f8a9243dc27b01a1d8ba7a8d821a617d563ae",
+    "assets/whale/relax.png": "283d29b7c2b48208fa4c170a0f71668b6b91d5084aff7c9bbe85d8f5e517dba8",
+    "assets/whale/story-tail.png": "071dc245180406e23009d5e3b4591973c56908630d59d958311bce26aa2059cb",
+    "assets/whale/inbetween-sleep.png": "c3ee7f42b9984f19b4f95bf49a6bcbc0ac89916f5cbd493f7a64dcf5fc0e42fc",
+    "assets/whale/v4/gallery.webp": "165cd7ee0b4159e7b06ff65241c386d54e9ddaefcaedb31b221aecb89522c95c",
+    "packages/core/gallery.js": "46a45faec09d707ae5ff173c0e659040c378c174ed552f4c095293f3263e3eb4",
+    "assets/whale/actions.png": "2cfb5e0e26e2d4e48564f45a1150adc5474d74d037740b632cf45a65904d50c0",
+    "assets/whale/dense-dance.png": "54748496b4dc247bd54a118764d40797be10d88f34496c8f54ea7c4b82fb8961",
+    "assets/whale/dense-eat.png": "a8dbf4af435e30543fead0963ae25bc148b2579d69f0ab5ea2f186f96fc07b96",
+    "assets/whale/dense-sneak.png": "c755a46a8e3fcfb3bad987f4f9a72600b38e9a5bf8bddc01eafbeff6e4c904df",
+    "assets/whale/expressions.png": "0af3402a82765e9ba2575caef66a718b0a15d4038d825c442a5f2da1985fe251",
+    "assets/whale/story-hum.png": "ada55f96e42fca6b6dea59dea2c4cfac5429457def39b51a5d697ec5e6bcf262",
+    "assets/whale/story-token.png": "6269793daee78f1480540dafff544df0f594bb54406eb6fd13831388d480811b",
+    "assets/whale/work-feedback.png": "fee3ea35029290267dd404d8e1396c0a27c2beb40c69cd642e14b417f0bb465f",
+    "assets/whale/work-think.png": "5031cb97edb1e7226190dc5c33441835f7e3133489c32400945c540b14931216",
+    "assets/whale/dense-idle.png": "35deae84ce6143d8064568c0bea9964164807244a23e0b67549d6ae1c24309ca"
+  }
+}

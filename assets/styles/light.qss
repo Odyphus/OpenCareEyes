@@ -153,6 +153,11 @@ QToolButton#disclosureButton:focus { border: 2px solid #527A8B; padding: 6px 12p
 QToolButton#disclosureButton:checked { background: #EAF0F1; }
 QPushButton#toolShortcut, QToolButton#toolShortcut { background: transparent; border: 1px solid #BDCDD2; color: #2D4F5D; min-height: 28px; }
 QPushButton#toolShortcut:hover, QToolButton#toolShortcut:hover { background: #EAF0F1; }
+QToolButton#petTrick { background: #F9FBFF; color: #2E4969; border: 1px solid #CDDCEB; border-radius: 12px; padding: 1px; font-size: 14px; }
+QToolButton#petTrick:hover { background: #EDF5FF; border-color: #83A9DA; }
+QToolButton#petTrick:focus { border: 2px solid #4569A7; padding: 0; }
+QToolButton#petTrick:checked, QToolButton#petTrick:pressed { background: #DEEBFD; border: 2px solid #507AC1; padding: 0; }
+QToolButton#petTrick:disabled { background: transparent; color: #667780; border-color: #D0DADC; }
 QFrame#sectionDivider { background: #BDCDD2; border: none; max-height: 1px; margin-top: 6px; margin-bottom: 6px; }
 QLabel#messageBanner { background: #D4E3E9; border: 1px solid #BDCDD2; border-radius: 10px; padding: 12px; }
 QLabel#messageBanner[kind="error"] { border-color: #C09395; }

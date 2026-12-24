@@ -27,16 +27,27 @@ def test_interactive_motion_uses_one_clock_and_no_hidden_time(qtbot, registry, p
     animator = surface.animator
     animator._clock = lambda: now[0]
     assert surface.set_pack(pet, registry.load(pet))
-    assert animator.joint_motion and not animator.is_running
+    assert animator.joint_motion == (pet == 'snow_ferret')
+    assert not animator.is_running
     surface.show()
     assert surface.play_action("look_cursor")
     surface.set_gaze_target(800, -200)
     frames = set()
     for _ in range(16):
         now[0] += 1 / 30
-        animator._advance()
+        if pet == 'snow_ferret':
+            animator._advance()
+        else:
+            surface._advance_gaze()
         frames.add(surface._frame.cacheKey())
-    assert len(frames) == 16 and animator._rig.gaze[0] > 0.95
+    if pet == 'snow_ferret':
+        assert len(frames) == 16 and animator._rig.gaze[0] > 0.95
+    else:
+        assert len(frames) == 4 and surface._turn_step == 4
+        surface.set_gaze_target(0, 0)
+        for _ in range(4):
+            surface._advance_gaze()
+        assert surface._turn_step == 0
     assert not surface._gaze_timer.isActive()
     assert not surface._contains_visible_pixel(QPointF(0, 0))
     assert surface._contains_visible_pixel(QPointF(96, 86))
@@ -65,8 +76,8 @@ def test_interactive_motion_uses_one_clock_and_no_hidden_time(qtbot, registry, p
     surface.hide()
 
 
-@pytest.mark.parametrize("pet", ["snow_ferret", "tide_whale"])
-def test_all_joint_actions_have_finite_visible_frames_inside_the_stage(qapp, registry, pet):
+def test_all_joint_actions_have_finite_visible_frames_inside_the_stage(qapp, registry):
+    pet = 'snow_ferret'
     pack = registry.load(pet)
     rig = CompanionRig(pet)
     assert rig.resident_bytes < 3 * 1024 * 1024
@@ -102,6 +113,9 @@ def test_switch_outfit_and_character_then_restore_original(qtbot, registry):
     assert surface.set_pack("tide_whale", registry.load("tide_whale"))
     assert surface.pet_id == "tide_whale" and surface.has_asset_frame
     surface.set_reduced_motion(False)
+    assert not surface.animator.joint_motion and surface.play_action('curtsy')
+    assert surface.action_id == 'curtsy' and surface.has_asset_frame
+    assert surface.set_pack("snow_ferret", ferret)
     assert surface.animator.joint_motion
     scene = RestScene()
     qtbot.addWidget(scene)

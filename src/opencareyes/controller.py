@@ -199,6 +199,7 @@ class AppController(QObject):
     notification_requested = Signal(str, str)
     quick_tool_requested = Signal(str)
     pet_event_requested = Signal(str, object)
+    companion_interaction_requested = Signal(str)
 
     def __init__(
         self,
@@ -514,6 +515,11 @@ class AppController(QObject):
         '''Register the production paint boundary for atomic outfit commits.'''
 
         self._companion_surface = surface
+
+    @property
+    def companion_surface(self):
+        """The desktop view, shared with the visible home preview."""
+        return self._companion_surface
 
     def report_wardrobe_surface_failure(
         self,

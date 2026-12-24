@@ -139,7 +139,7 @@ class OnboardingDialog(QDialog):
         self._pet_choice = QComboBox()
         self._pet_choice.setAccessibleName(tr("选择桌面宠物"))
         self._pet_choice.addItem(tr("鼬鼬 · 白鼬"), "snow_ferret")
-        self._pet_choice.addItem(tr("小汐 · 蓝鲸"), "tide_whale")
+        self._pet_choice.addItem(tr("蓝色大肥鱼"), "tide_whale")
         self._pet_choice.setCurrentIndex(max(0, self._pet_choice.findData(self._initial_pet)))
         self._pet_detail = QLabel()
         self._pet_detail.setWordWrap(True)

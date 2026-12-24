@@ -40,6 +40,7 @@ _PAGES = (
 )
 
 _PAGE_ROUTES = {
+    'pet_actions': ('伙伴', 'actions'),
     'settings': ('设置', '常规'), 'quiet_rules': ('设置', '免打扰'),
     '陪伴屋': ('首页', ''), '宠物图鉴': ('伙伴', ''),
     '学习桌': ('屏幕与休息', '专注'), '屏幕舒适': ('屏幕与休息', '屏幕'),
@@ -88,6 +89,7 @@ class MainPanel(QWidget):
         self._brand.setAccessibleName(tr("OpenCareEyes 主导航"))
         self._subtitle = QLabel(tr('陪你专注，也陪你休息'))
         self._subtitle.setObjectName("brandSubtitle")
+        self._subtitle.setWordWrap(True)
         sidebar_layout.addWidget(self._brand)
         sidebar_layout.addWidget(self._subtitle)
 
@@ -223,6 +225,9 @@ class MainPanel(QWidget):
     def _update_responsive_layout(self) -> None:
         narrow = self.width() < 760
         compact = self.width() < 880
+        metrics = self._navigation.fontMetrics()
+        # Leave room for item padding and the focus outline in both themes.
+        slots = [metrics.horizontalAdvance(text) + 32 for text in self._nav_labels]
         if narrow:
             self._root_layout.setDirection(QBoxLayout.TopToBottom)
             self._sidebar.setMinimumWidth(0)
@@ -233,12 +238,17 @@ class MainPanel(QWidget):
             self._navigation.setWrapping(False)
             self._navigation.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
             self._navigation.setHorizontalScrollBarPolicy(Qt.ScrollBarAsNeeded)
+            spare = max(0, self.width() - 16 - sum(slots))
+            share, remainder = divmod(spare, len(slots))
+            slots = [size + share + int(i < remainder) for i, size in enumerate(slots)]
         else:
             self._root_layout.setDirection(QBoxLayout.LeftToRight)
             self._sidebar.setMinimumHeight(0)
             self._sidebar.setMaximumHeight(16777215)
-            self._sidebar.setFixedWidth(188)
-            self._sidebar_layout.setContentsMargins(10 if compact else 18, 22, 10 if compact else 18, 18)
+            margin = 10 if compact else 18
+            icon_space = self._navigation.iconSize().width() + 8
+            self._sidebar.setFixedWidth(max(188, max(slots) + icon_space + 2 * margin))
+            self._sidebar_layout.setContentsMargins(margin, 22, margin, 18)
             self._navigation.setFlow(QListView.TopToBottom)
             self._navigation.setWrapping(False)
             self._navigation.setVerticalScrollBarPolicy(Qt.ScrollBarAsNeeded)
@@ -251,11 +261,7 @@ class MainPanel(QWidget):
             item.setText(label)
             if narrow:
                 item.setIcon(QIcon())
-                available = max(0, self.width() - 16)
-                unit = (available - 48) // 4
-                slot_width = unit + (48 if _PAGES[index][0] == '屏幕与休息' else 0)
-                text_width = self._navigation.fontMetrics().horizontalAdvance(label)
-                item.setSizeHint(QSize(max(slot_width, text_width + 20), 44))
+                item.setSizeHint(QSize(slots[index], 44))
             else:
                 item.setIcon(QIcon(os.path.join(ICONS_DIR, _PAGES[index][2])))
                 item.setSizeHint(QSize(0, 44))

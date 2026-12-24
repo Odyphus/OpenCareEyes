@@ -46,6 +46,7 @@ class PetAnimator(QObject):
         self._frame_index = 0
         self._action_finished = False
         self._waiting_for_resource: str | None = None
+        self._last_page = ''
         self._surface_visible = False
         self._reduced_motion = False
         self._clock = clock or time.monotonic
@@ -101,10 +102,7 @@ class PetAnimator(QObject):
             # and packs with other layouts keep their declared frame player.
             frames = self._frames(self._resolve_action("idle"))
             source = getattr(frames[0], "path", "") if frames else ""
-            if (self._pet_id, source) in {
-                ("snow_ferret", "sprites/ferret_atlas_2x.png"),
-                ("tide_whale", "poses/idle.png"),
-            }:
+            if (self._pet_id, source) == ("snow_ferret", "sprites/ferret_atlas_2x.png"):
                 try:
                     self._rig = CompanionRig(self._pet_id)
                     self._rig.extent = self._render_extent
@@ -180,6 +178,7 @@ class PetAnimator(QObject):
 
         self._timer.stop()
         self._action = resolved
+        self._last_page = ''
         self._action_id = resolved_id
         self._action_finished = False
         self._waiting_for_resource = None
@@ -390,6 +389,16 @@ class PetAnimator(QObject):
             return
         self._waiting_for_resource = None
         self.frame_changed.emit(image)
+        path = getattr(frames[index], 'path', '')
+        if (self._surface_visible and not self._reduced_motion and path
+                and path != self._last_page and hasattr(self._repository, 'resource_ready')):
+            self._last_page = path
+            # Only warm the following sheet, and only after showing this one.
+            for upcoming in frames[index + 1:]:
+                other = getattr(upcoming, 'path', '')
+                if other and other != path:
+                    self._load_from_repository(other)
+                    break
 
     def _load_image(self, frame) -> QImage | None:
         direct_image = getattr(frame, 'image', None)
@@ -538,8 +547,7 @@ class PetAnimator(QObject):
     def _on_resource_ready(self, pet_id: str, resource_path: str) -> None:
         if self.joint_motion or pet_id != self._pet_id or self._action is None:
             return
-        frames = self._frames(self._action)
-        if not any(str(getattr(frame, 'path', '')) == resource_path for frame in frames):
+        if resource_path != self._waiting_for_resource:
             return
         self._emit_current_frame()
         self._schedule_current_frame()

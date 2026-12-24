@@ -83,7 +83,8 @@ class PetAssetRepository(QObject):
         self._catalog_task: _CatalogTask | None = None
         self._catalog_entries: tuple | None = None
         self._pool = QThreadPool(self)
-        self._pool.setMaxThreadCount(1)
+        # A catalog scan must not block the current desktop animation.
+        self._pool.setMaxThreadCount(2)
 
     @property
     def pending_count(self) -> int:

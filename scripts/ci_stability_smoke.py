@@ -273,6 +273,11 @@ def _file_contains_ready_marker(path: Path) -> bool:
     return READY_LOG_MARKER in content
 
 
+def _matches_executable(executable: Path, reported_path: str) -> bool:
+    """Compare file identity when Windows reports a different path spelling."""
+    return bool(reported_path) and executable.samefile(reported_path)
+
+
 def _wait_for_startup_ready(
     root,
     child: subprocess.Popen,
@@ -286,7 +291,7 @@ def _wait_for_startup_ready(
 
     import psutil
 
-    expected_executable = os.path.normcase(str(executable.resolve()))
+    expected_executable = executable.resolve()
     deadline = started_at + timeout_seconds
     consecutive_ready = 0
     last_process_count = 0
@@ -297,7 +302,7 @@ def _wait_for_startup_ready(
         last_process_count = len(processes)
         try:
             paths_match = all(
-                os.path.normcase(process.exe()) == expected_executable for process in processes
+                _matches_executable(expected_executable, process.exe()) for process in processes
             )
         except (OSError, psutil.Error):
             paths_match = False

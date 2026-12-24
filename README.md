@@ -1,8 +1,8 @@
-![OpenCareEyes · 白鼬抛球，小汐挥手。在 Windows 桌面陪你专注，也提醒你休息。](docs/images/project-home/companions.webp)
+![OpenCareEyes · 在 Windows 桌面陪你专注，也提醒你休息。](docs/images/project-home/cover.png)
 
 # OpenCareEyes
 
-**写到忘了时间？让一只小伙伴提醒你抬头。** 选白鼬「鼬鼬」或蓝鲸女孩「小汐」陪你学习、写代码。到了休息时间，可以先收个尾，也可以立刻放下鼠标。只想安静工作时，隐藏伙伴就好，提醒照常运行。
+**写到忘了时间？让一只小伙伴提醒你抬头。** 选白鼬「鼬鼬」或「蓝色大肥鱼」陪你学习、写代码。到了休息时间，可以先收个尾，也可以立刻放下鼠标。只想安静工作时，隐藏伙伴就好，提醒照常运行。
 
 Windows 10 / 11 · 免费开源 · 无需账号 · 核心功能离线可用
 
@@ -14,6 +14,8 @@ Windows 10 / 11 · 免费开源 · 无需账号 · 核心功能离线可用
 
 ## 选一个版本
 
+下方是已发布的下载包。当前源码为 **v0.10.0b17 预览**，蓝色大肥鱼的 30 个动作和摇晃互动从这个版本开始提供。
+
 | 想怎么用 | 下载 |
 | --- | --- |
 | 日常使用，保持稳定版 | [v0.9.0 稳定版](https://github.com/Odyphus/OpenCareEyes/releases/tag/v0.9.0) · 白鼬与 13 套造型 |
@@ -22,7 +24,7 @@ Windows 10 / 11 · 免费开源 · 无需账号 · 核心功能离线可用
 
 便携版先解压再运行。两个体验版共用设置，切换前从托盘退出程序。[使用说明](使用说明.md) · [版本与校验值](https://github.com/Odyphus/OpenCareEyes/releases/tag/v0.10.0b16) · [反馈问题](https://github.com/Odyphus/OpenCareEyes/issues/new/choose)
 
-## 40 秒看鼬鼬和小汐陪你工作
+## 40 秒看看桌面伙伴和休息提醒
 
 https://github.com/user-attachments/assets/817dff9d-407b-4352-8632-30a5cbd4e185
 
@@ -31,10 +33,12 @@ https://github.com/user-attachments/assets/817dff9d-407b-4352-8632-30a5cbd4e185
 ## 先试这三个动作
 
 1. **打个招呼。** 首次启动选一位伙伴，或打开「伙伴」切换。单击摸头，长按拖动，松手看它站稳。
-2. **陪它玩一会儿。** 右键点「和伙伴互动 → 玩一会儿」。原版鼬鼬会抛球，小汐会捧起饭团。
+2. **陪它玩一会儿。** 双击蓝色大肥鱼看她跳起来，点点尾巴看她摆尾。按住她快速左右摇两趟，松开后看看她头上的星星。白鼬可以右键选「和伙伴互动 → 玩一会儿」抛球。
 3. **给自己留一段休息。** 点「现在休息」，试试低亮度的远眺场景。按 Esc 就能回来。
 
-页首动图用程序内的动作绘制，方便并排看两位伙伴。桌面上一次显示一位。下图用真实 Qt 控件和演示数据生成。
+在首页点「全部动作」或右键桌宠，从小动作、一起玩、小情绪、陪你学习、吃饭和休息里选。进入专注时，她会拿起书。下图使用真实 Qt 控件和演示数据。
+
+![蓝色大肥鱼的 30 个动作](docs/images/project-home/fish-actions.png)
 
 ![当前伙伴小屋亮色界面](docs/images/project-home/home-light.png)
 
@@ -51,7 +55,7 @@ https://github.com/user-attachments/assets/817dff9d-407b-4352-8632-30a5cbd4e185
 
 | 场景 | 功能 |
 |---|---|
-| 想让桌面有一点陪伴 | 白鼬和小汐会跟随光标转头。可以换装、重置位置或隐藏伙伴。13 套衣橱造型只供白鼬使用。 |
+| 想让桌面有一点陪伴 | 蓝色大肥鱼有 30 个可点播动作，白鼬有 13 套衣橱造型。两位伙伴都可以重置位置或隐藏。 |
 | 长时间盯着屏幕 | 配置短休息、长休息与活动加权节奏，选择渐进、全屏或严格提醒；可开始、延后或跳过本次休息。 |
 | 夜间阅读或办公 | 从软件打开 Windows 夜间模式，强度与定时在系统设置中调整；软件调暗需要手动开启和调整。 |
 | 需要专心一段时间 | 使用专注计时和背景暗化；全屏、演示、锁屏等情境下按规则暂停或让出。 |
@@ -78,7 +82,7 @@ Get-Content .\SHA256SUMS.txt
 
 ## 体验版里有什么
 
-- **桌面动作。** 两位默认角色会眨眼、转头、伸懒腰。动作衔接时手、头发和尾巴分别运动。白鼬换装后沿用原造型的图集，恢复默认外观即可重新使用连续动作。
+- **桌面动作。** 两位伙伴会眨眼、转头、伸懒腰。蓝色大肥鱼会在待机时走动、打盹，白鼬换装后沿用原造型的动作。
 - **长休息。** 倒计时开始后，即使 120 秒没有碰键鼠，也能继续休息。锁屏、睡眠和手动暂停仍有效。
 - **检查更新。** 正式版只检查正式版。体验版会同时检查更新的预发布版和正式版。都需要手动点击，不自动下载安装。
 
@@ -143,7 +147,7 @@ build.bat
 | 部分 | 实现 |
 |---|---|
 | 桌面界面 | Python、PySide6 / Qt Widgets |
-| 宠物 | Qt 关节绘制、SVG 分层、声明式 JSON、透明 PNG / 2x 图集 |
+| 宠物 | Qt 关节绘制、透明 PNG 逐帧图集、声明式 JSON |
 | 显示与情境 | Windows 夜间模式入口、Win32 原生事件、透明遮罩 |
 | 日程与配置 | Astral、本地 QSettings，配置 schema v9 |
 | 打包 | PyInstaller、Inno Setup、GitHub Actions |
@@ -152,4 +156,4 @@ build.bat
 
 ## 许可证
 
-项目采用 [Apache License 2.0](LICENSE)。Windows 二进制包含的第三方组件、素材来源与随附许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+项目代码采用 [Apache License 2.0](LICENSE)。蓝色大肥鱼的角色图集与原动画来自 **YunYueSama** 的 [https://github.com/YunYueSama/codex-deepseek-pet](https://github.com/YunYueSama/codex-deepseek-pet)。OpenCareEyes 重新编排了图集与动画时序，加入桌面手势、特效和专注联动。角色素材适用[大肥鱼项目署名许可 1.0](licenses/blue-fish-LICENSE.txt)，详见[第三方声明](THIRD_PARTY_NOTICES.md)。

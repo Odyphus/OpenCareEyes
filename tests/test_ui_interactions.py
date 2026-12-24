@@ -8,6 +8,7 @@ os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 import pytest  # noqa: E402
 from PySide6.QtCore import Qt  # noqa: E402
 from PySide6.QtTest import QTest  # noqa: E402
+from opencareyes import i18n  # noqa: E402
 from opencareyes.config.settings import Settings  # noqa: E402
 from opencareyes.constants import DIM_MAX  # noqa: E402
 from opencareyes.controller import AppController  # noqa: E402
@@ -188,14 +189,36 @@ def test_automation_settings_fit_the_narrow_window_without_horizontal_clipping(q
     assert page._rules_table.columnCount() == 4
 
 
+@pytest.fixture(scope="module")
+def navigation_fonts(qapp):
+    """The offscreen Windows plugin may otherwise measure Latin text as square glyphs."""
+    from pathlib import Path
+    from PySide6.QtGui import QFontDatabase
+
+    registered = []
+    if os.name == 'nt' and qapp.platformName() == 'offscreen':
+        directory = Path(os.environ["WINDIR"]) / "Fonts"
+        for family, file in (('Segoe UI', 'segoeui.ttf'), ('Microsoft YaHei UI', 'msyh.ttc')):
+            if family not in QFontDatabase.families() and (directory / file).is_file():
+                font_id = QFontDatabase.addApplicationFont(str(directory / file))
+                assert font_id >= 0
+                registered.append(font_id)
+    yield
+    for font_id in registered:
+        QFontDatabase.removeApplicationFont(font_id)
+
+
+@pytest.mark.usefixtures('navigation_fonts')
 @pytest.mark.parametrize('theme', ('light', 'dark'))
-@pytest.mark.parametrize('width', (480, 560, 760, 980))
-def test_compact_navigation_keeps_every_destination_visible(qtbot, controller, theme, width):
+@pytest.mark.parametrize('locale', sorted(i18n.LANGUAGES))
+def test_compact_navigation_keeps_every_destination_visible(qtbot, controller, theme, locale):
     from pathlib import Path
     from PySide6.QtWidgets import QApplication, QStyle, QStyleOptionViewItem
 
     app = QApplication.instance()
     previous = app.styleSheet()
+    previous_language = i18n.active_language()
+    i18n.configure_language(locale)
     instance, _store = controller
     panel = MainPanel(instance)
     qtbot.addWidget(panel)
@@ -203,20 +226,24 @@ def test_compact_navigation_keeps_every_destination_visible(qtbot, controller, t
     try:
         style_path = Path(__file__).resolve().parents[1] / f'assets/styles/{theme}.qss'
         app.setStyleSheet(style_path.read_text(encoding='utf-8'))
-        panel.resize(width, 520)
         panel.show()
-        qtbot.wait(30)
-        navigation = panel._navigation
-        assert navigation.horizontalScrollBar().maximum() == 0
-        for index in range(navigation.count()):
-            rect = navigation.visualItemRect(navigation.item(index))
-            assert rect.left() >= 0
-            assert rect.right() < navigation.viewport().width()
-            option = QStyleOptionViewItem()
-            navigation.initViewItemOption(option)
-            navigation.itemDelegate().initStyleOption(option, navigation.model().index(index, 0))
-            option.rect = rect
-            text_rect = navigation.style().subElementRect(QStyle.SE_ItemViewItemText, option, navigation)
-            assert option.fontMetrics.horizontalAdvance(option.text) <= text_rect.width()
+        for width in (480, 560, 760, 980):
+            panel.resize(width, 520)
+            qtbot.wait(30)
+            navigation = panel._navigation
+            assert navigation.horizontalScrollBar().maximum() == 0
+            if panel._subtitle.isVisible():
+                assert panel._subtitle.sizeHint().width() <= panel._subtitle.width()
+            for index in range(navigation.count()):
+                rect = navigation.visualItemRect(navigation.item(index))
+                assert rect.left() >= 0
+                assert rect.right() < navigation.viewport().width()
+                option = QStyleOptionViewItem()
+                navigation.initViewItemOption(option)
+                navigation.itemDelegate().initStyleOption(option, navigation.model().index(index, 0))
+                option.rect = rect
+                text_rect = navigation.style().subElementRect(QStyle.SE_ItemViewItemText, option, navigation)
+                assert option.fontMetrics.horizontalAdvance(option.text) <= text_rect.width()
     finally:
         app.setStyleSheet(previous)
+        i18n.configure_language(previous_language)

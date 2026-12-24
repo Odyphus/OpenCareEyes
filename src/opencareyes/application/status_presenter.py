@@ -251,7 +251,9 @@ class StatusPresenter:
         if feature_id == "filter" and desired and hdr_active:
             reasons = _unique_reasons((*reasons, "hdr_active"))
             effective = False
-        if reasons and not resume:
+        if not desired or not reasons:
+            resume = ""
+        elif not resume:
             resume = _inferred_resume_condition(reasons)
 
         preference_text = tr("开启") if desired else tr("关闭")

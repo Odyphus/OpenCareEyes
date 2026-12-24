@@ -210,7 +210,16 @@ class CompanionCoordinator:
         if 'move' in actions:
             weighted.append(('move', float(personality.activity)))
         if 'play' in actions:
-            weighted.append(('play', float(personality.playfulness)))
+            # Share the old play weight between the pack's spontaneous clips.
+            # More drawings must not make the companion demand more attention.
+            play = ['play']
+            play.extend(
+                action for action in actions
+                if action not in {'idle', 'move', 'play', 'sleep'}
+                and self._manifest.event_bindings.get(f'autonomous.{action}') == action
+                and not actions[action].loop
+            )
+            weighted.extend((name, personality.playfulness / len(play)) for name in play)
         if 'sleep' in actions:
             weighted.append(('sleep', float(personality.sleepiness)))
         weighted = [(name, weight) for name, weight in weighted if weight > 0]
