@@ -5,9 +5,9 @@
   <img src="docs/images/project-home/desk.png" width="100%" alt="OpenCareEyes · 陪你专注，也提醒你抬头。Windows 10 / 11，免费开源，无需账号。">
 </picture>
 
-[**下载 Windows 安装版 · 1.0.2**](https://github.com/Odyphus/OpenCareEyes/releases/download/v1.0.2/OpenCareEyes_Setup_1.0.2.exe)　·　[中文便携版](https://github.com/Odyphus/OpenCareEyes/releases/download/v1.0.2/OpenCareEyes_Portable_1.0.2.zip)　·　[Multilingual ZIP](https://github.com/Odyphus/OpenCareEyes/releases/download/v1.0.2/OpenCareEyes_Multilingual_1.0.2.zip)
+[**下载 Windows 安装版 · 1.1.0**](https://github.com/Odyphus/OpenCareEyes/releases/download/v1.1.0/OpenCareEyes_Setup_1.1.0.exe)　·　[中文便携版](https://github.com/Odyphus/OpenCareEyes/releases/download/v1.1.0/OpenCareEyes_Portable_1.1.0.zip)　·　[Multilingual ZIP](https://github.com/Odyphus/OpenCareEyes/releases/download/v1.1.0/OpenCareEyes_Multilingual_1.1.0.zip)
 
-[使用说明](使用说明.md)　·　[下载与校验](https://github.com/Odyphus/OpenCareEyes/releases/tag/v1.0.2)　·　[问题反馈](https://github.com/Odyphus/OpenCareEyes/issues/new/choose)
+[使用说明](使用说明.md)　·　[下载与校验](https://github.com/Odyphus/OpenCareEyes/releases/tag/v1.1.0)　·　[问题反馈](https://github.com/Odyphus/OpenCareEyes/issues/new/choose)
 
 </div>
 
@@ -15,11 +15,11 @@ OpenCareEyes 是 Windows 桌宠和休息提醒工具。写东西时，让蓝色�
 
 *An offline Windows desktop pet with break reminders, focus sessions and screen dimming. [Setup in seven languages](docs/multilingual.md).*
 
-[![宣传片片段 · 轻轻摇晃、悬停看倒计时和动作点播。点击下载 40 秒完整横版。](docs/images/project-home/teaser.webp)](https://github.com/Odyphus/OpenCareEyes/releases/download/v1.0.2/OpenCareEyes-Film.mp4)
+[![宣传片片段 · 悬停看倒计时，和桌宠一起休息。点击下载 40 秒完整横版。](docs/images/project-home/teaser.webp)](https://github.com/Odyphus/OpenCareEyes/releases/download/v1.1.0/OpenCareEyes-Film.mp4)
 
 <div align="center">
 
-**40 秒完整宣传片**　[下载横版](https://github.com/Odyphus/OpenCareEyes/releases/download/v1.0.2/OpenCareEyes-Film.mp4)　·　[下载竖版](https://github.com/Odyphus/OpenCareEyes/releases/download/v1.0.2/OpenCareEyes-Vertical.mp4)　·　[中文字幕](https://github.com/Odyphus/OpenCareEyes/releases/download/v1.0.2/OpenCareEyes.zh-CN.srt)
+**40 秒完整宣传片**　[下载横版](https://github.com/Odyphus/OpenCareEyes/releases/download/v1.1.0/OpenCareEyes-Film.mp4)　·　[下载竖版](https://github.com/Odyphus/OpenCareEyes/releases/download/v1.1.0/OpenCareEyes-Vertical.mp4)　·　[中文字幕](https://github.com/Odyphus/OpenCareEyes/releases/download/v1.1.0/OpenCareEyes.zh-CN.srt)
 
 </div>
 
@@ -29,7 +29,7 @@ OpenCareEyes 是 Windows 桌宠和休息提醒工具。写东西时，让蓝色�
 
 ![蓝色大肥鱼的动作页，包含小动作、情绪、学习和休息等分类](docs/images/project-home/fish-actions.png)
 
-**想换个伙伴？** 在「伙伴」里选择白鼬「鼬鼬」。原版白鼬会抛球，还有 13 套造型可换。桌面上一次显示一位伙伴。切换伙伴或暂时隐藏桌宠，休息计时都会继续。
+**想换个伙伴？** 在「伙伴」里选择白鼬「鼬鼬」。默认造型的白鼬会跟着光标看、抬爪揉脸、抛接球，困了还会蜷起来睡觉。打开「百变衣橱」可选 13 套造型。桌面上一次显示一位伙伴。切换伙伴或暂时隐藏桌宠，休息计时都会继续。隐藏桌宠后，仍能在首页点「预览动作」里的缩略图。
 
 ## 写完这段，就抬头看看远处
 
@@ -41,19 +41,19 @@ OpenCareEyes 是 Windows 桌宠和休息提醒工具。写东西时，让蓝色�
 | 你在做什么 | 可以这样用 |
 | --- | --- |
 | 写作业、改代码 | 选 20 分钟工作、20 秒休息，也可以自己安排长短休息。提醒到了能马上休息，也能稍后再提醒。 |
-| 想静下心 | 点击首页的「专注」选一个时长。开始专注后，蓝色大肥鱼会拿起书。只需要提醒时，在托盘隐藏伙伴即可。 |
+| 想静下心 | 点击首页的「专注」选一个时长，圆环会显示进度。开始专注后，蓝色大肥鱼会拿起书。只需要提醒时，在托盘隐藏伙伴即可。 |
 | 演示或玩游戏 | 选择全屏时暂停计时，退出后从剩余时间继续。也可以选择全屏时照常提醒。 |
-| 夜里看屏幕 | 手动调暗屏幕。想调暖色温，从「屏幕与休息」打开 Windows 夜间模式。 |
+| 夜里看屏幕 | 先看调暗预览，满意后再开启。想调暖色温，从「屏幕与休息」打开 Windows 夜间模式。 |
 
 <details>
 <summary><strong>如何安装、升级和校验下载包？</strong></summary>
 
 推荐安装版。升级前先从托盘退出旧版，装到原目录即可。便携版需要先完整解压，再运行 `OpenCareEyes.exe`。多语言版运行 `OpenCareEyes_Multilingual.exe`，支持简体中文、英语、葡萄牙语（巴西）、西班牙语、法语、德语和日语。各版本共用本机设置。
 
-在下载目录运行以下命令，将结果与 [SHA256SUMS.txt](https://github.com/Odyphus/OpenCareEyes/releases/download/v1.0.2/SHA256SUMS.txt) 比对。
+在下载目录运行以下命令，将结果与 [SHA256SUMS.txt](https://github.com/Odyphus/OpenCareEyes/releases/download/v1.1.0/SHA256SUMS.txt) 比对。
 
 ```powershell
-Get-FileHash .\OpenCareEyes_Setup_1.0.2.exe -Algorithm SHA256
+Get-FileHash .\OpenCareEyes_Setup_1.1.0.exe -Algorithm SHA256
 ```
 
 [历史版本](https://github.com/Odyphus/OpenCareEyes/releases) · [更新记录](CHANGELOG.md)

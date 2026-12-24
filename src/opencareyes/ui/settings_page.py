@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from PySide6.QtCore import QSignalBlocker, QStandardPaths, QUrl
+from PySide6.QtCore import QSize, QSignalBlocker, QStandardPaths, QUrl
 from PySide6.QtGui import QDesktopServices, QKeySequence
 from PySide6.QtWidgets import (
     QCheckBox,
@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (
     QPushButton,
 )
 
+from opencareyes.ui.choices import ChoiceStrip, theme_icon
 from opencareyes.i18n import active_language, multilingual_edition, tr
 from opencareyes.constants import APP_NAME, APP_VERSION
 from opencareyes.ui.language import language_combo
@@ -66,13 +67,17 @@ class SettingsPage(ScrollPage):
         self._theme_combo.addItem(tr("亮色"), "light")
         self._theme_combo.addItem(tr("暗色"), "dark")
         set_accessible(self._theme_combo, tr("应用主题"))
-        general_form.addRow(tr("主题"), self._theme_combo)
+        for i in range(self._theme_combo.count()):
+            self._theme_combo.setItemIcon(i, theme_icon(self._theme_combo.itemData(i)))
+        self._themes = ChoiceStrip(self._theme_combo, icon_size=QSize(56, 38))
+        general_form.addRow(tr("主题"), self._themes)
         self._motion_combo = QComboBox()
         self._motion_combo.addItem(tr("跟随系统"), "system")
         self._motion_combo.addItem(tr("标准动画"), "standard")
         self._motion_combo.addItem(tr("减少动画"), "reduced")
         set_accessible(self._motion_combo, tr("动画效果"))
-        general_form.addRow(tr("动画效果"), self._motion_combo)
+        self._motions = ChoiceStrip(self._motion_combo)
+        general_form.addRow(tr("动画效果"), self._motions)
         self._autostart_toggle = QCheckBox(tr("登录 Windows 后自动启动"))
         set_accessible(self._autostart_toggle, tr("开机自动启动"))
         general_form.addRow(tr("开机启动"), self._autostart_toggle)
@@ -286,6 +291,8 @@ class SettingsPage(ScrollPage):
             if motion_index >= 0:
                 with QSignalBlocker(self._motion_combo):
                     self._motion_combo.setCurrentIndex(motion_index)
+            self._themes.sync()
+            self._motions.sync()
             with QSignalBlocker(self._autostart_toggle):
                 self._autostart_toggle.setChecked(autostart)
             for action, edit in self._hotkey_edits.items():

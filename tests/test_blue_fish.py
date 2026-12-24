@@ -365,3 +365,60 @@ def test_autonomous_nap_wakes_and_gaze_returns_to_blink(fish):
     now[0] = 2.1
     runtime._probe_cursor()
     assert surface.action_id == 'idle' and surface.animator.is_running
+
+
+def test_hidden_desktop_pet_can_be_previewed_without_enabling_it(qtbot, registry):
+    from opencareyes.application.pet_asset_repository import PetAssetRepository
+
+    assets = PetAssetRepository(registry)
+    settings = Settings(MemoryStore())
+    settings.active_pet_id = 'tide_whale'
+    settings.companion_enabled = False
+    settings.motion_mode = 'standard'
+    companion = CompanionCoordinator(registry, 'tide_whale')
+    controller = AppController(settings, companion=companion, pet_asset_repository=assets)
+    surface = PetSurface(assets)
+    qtbot.addWidget(surface)
+    runtime = CompanionRuntime(controller, companion, surface, FakeBubble(),
+                               application=RuntimeApplication(), asset_repository=assets)
+    runtime.start()
+    panel = MainPanel(controller, asset_repository=assets)
+    qtbot.addWidget(panel)
+    try:
+        panel.show()
+        home = panel._pages[0]
+        assert home._tricks.previewing and not surface.isVisible()
+        home._tricks._buttons[1].click()
+        qtbot.waitUntil(lambda: not home._preview._sample_image.isNull())
+        assert home._preview._sample.action_id == "curtsy"
+        assert not controller.state.companion.enabled and not surface.animator.is_running
+        panel.show_page("伙伴")
+        assert not home._preview._sample.is_running and home._preview._sample_image.isNull()
+        catalog = panel._pages[1]
+        qtbot.waitUntil(lambda: catalog._pet_combo.count() == 2)
+        ferret = catalog._pet_combo.findData("snow_ferret")
+        catalog._portraits._buttons[ferret].click()
+        qtbot.waitUntil(lambda: surface.pet_id == "snow_ferret")
+        panel.show_page("首页")
+        assert home._ferret_actions.previewing
+        home._ferret_actions._buttons[1].click()
+        qtbot.waitUntil(lambda: not home._preview._sample_image.isNull())
+        assert home._preview._sample.action_id == "play"
+        assert not controller.state.companion.enabled
+        home._ferret_actions._show.click()
+        assert not home._preview._sample.is_running and surface.isVisible()
+        for button in home._ferret_actions._buttons:
+            button.click()
+            assert surface.action_id == button.trick.action
+        assert controller.set_pet_outfit("navy_scarf")
+        qtbot.waitUntil(lambda: surface.outfit_id == "navy_scarf")
+        assert not home._ferret_actions._buttons[2].isEnabled()
+        assert home._ferret_actions._buttons[2].isHidden()
+        assert home._ferret_actions._columns == 3
+        assert controller.set_pet_outfit(None)
+        qtbot.waitUntil(home._ferret_actions._buttons[2].isEnabled)
+    finally:
+        panel.hide()
+        runtime.shutdown()
+        surface.hide()
+        assets.shutdown()

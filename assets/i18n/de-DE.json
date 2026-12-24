@@ -242,7 +242,7 @@
   "只使用本机系统状态，不读取窗口标题或屏幕内容。": "Es wird nur der native Systemzustand verwendet, es werden keine Fenstertitel oder Bildschirminhalte gelesen.",
   "只暂停休息提醒和专注遮罩，不改变手动调暗。仅保存程序文件名。": "Nur die Ruheerinnerung und die Fokusmaske werden pausiert, das manuelle Dimmen wird nicht geändert. Es wird nur der Name der Programmdatei gespeichert.",
   "只累计未暂停、未被情境抑制的活跃时间。": "Es wird nur die aktive Zeit akkumuliert, die nicht durch die Situation pausiert oder unterdrückt wird.",
-  "可以随时从托盘或伙伴小屋重新开启。": "Jederzeit von der Paletten- oder Begleithütte aus wieder zu öffnen.",
+  "在首页点「显示桌面伙伴」即可开启。": "Auf der Startseite kannst du den Desktop-Begleiter einblenden.",
   "可拖动、可隐藏；锁屏、全屏和睡眠时会安静退场。": "Es kann gezogen und ausgeblendet werden; Es wird leise beendet, wenn der Bildschirm gesperrt, im Vollbildmodus oder im Ruhezustand ist.",
   "可随时从托盘显示或隐藏": "Kann jederzeit in der Ablage ein- oder ausgeblendet werden",
   "右键选「玩一会儿」，看原版鼬鼬抛球。": "Rechtsklick und Spielen wählen. Youyou spielt im Standardoutfit mit einem Ball.",
@@ -328,7 +328,7 @@
   "屏幕调暗百分比": "Prozentsatz der Bildschirmdimmung",
   "屏幕调暗默认关闭，需要时手动开启；色温在 Windows 夜间模式中设置。": "Die Bildschirmdimmung ist standardmäßig deaktiviert und kann bei Bedarf manuell aktiviert werden. Die Farbtemperatur wird im Windows-Nachtmodus eingestellt.",
   "展开": "Erweitern Sie",
-  "左键单击托盘图标打开伙伴小屋，右键单击打开快捷菜单。": "Klicke auf das Symbol im Infobereich, um die Übersicht zu öffnen. Ein Rechtsklick öffnet das Menü.",
+  "单击托盘图标打开首页，右键打开快捷菜单。": "Klicke auf das Symbol im Infobereich für die Startseite. Ein Rechtsklick öffnet das Menü.",
   "已取消清空回收站。": "„Papierkorb leeren“ wurde abgebrochen.",
   "已延后 5 分钟": "Um 5 Minuten verschoben",
   "已延后 5 分钟 · 不计入活跃用眼": "Verzögert um 5 Minuten · Zählt nicht die aktive Augennutzung",
@@ -853,7 +853,6 @@
   "鼬鼬": "Youyou",
   "鼬鼬 · 白鼬": "Youyou · Hermelin",
   "鼬鼬会在桌面陪伴、提示休息，并帮你打开常用工具。": "Youyou leistet dir Gesellschaft, erinnert dich an Pausen und öffnet nützliche Werkzeuge.",
-  "鼬鼬会常驻桌面；左键托盘打开伙伴小屋，右键快速控制。": "Ein Klick auf das Infobereichssymbol öffnet die Startseite. Rechtsklick zeigt die Schnellaktionen.",
   "；旧快捷键恢复不完整：{0}": ";Unvollständige Wiederherstellung alter Tastenkombinationen: {0}",
   "伸懒腰": "Strecken",
   "整理裙摆": "Knicks",
@@ -899,5 +898,7 @@
   "倒计时可以在悬停时查看，也可以只放在托盘。到点后只显示一张提醒卡。": "Die Restzeit wird beim Überfahren oder nur im Infobereich angezeigt. Zur Pause erscheint eine einzige Karte.",
   "悬停和托盘": "Bei Hover und im Infobereich",
   "隐藏倒计时": "Countdown ausblenden",
-  "选择「自定义」可以修改时间和开启长休息。": "Mit „Benutzerdefiniert“ lassen sich Zeiten und lange Pausen einstellen."
+  "选择「自定义」可以修改时间和开启长休息。": "Mit „Benutzerdefiniert“ lassen sich Zeiten und lange Pausen einstellen.",
+  "智能免打扰已关闭": "Intelligenter Ruhemodus ist aus",
+  "预览动作": "Vorschau"
 }

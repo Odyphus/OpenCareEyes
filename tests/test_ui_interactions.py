@@ -304,3 +304,96 @@ def test_compact_navigation_keeps_every_destination_visible(qtbot, controller, t
     finally:
         app.setStyleSheet(previous)
         i18n.configure_language(previous_language)
+
+
+def test_choices_follow_state_across_layouts_and_keyboard(qtbot, controller):
+    instance, store = controller
+    page = SettingsPage(instance)
+    qtbot.addWidget(page)
+    page.resize(880, 680)
+    page.show()
+    choices = page._themes
+    dark = choices._buttons[page._theme_combo.findData("dark")]
+    qtbot.waitUntil(dark.isVisible)
+    qtbot.mouseClick(dark, Qt.LeftButton)
+    assert dark.isChecked() and Settings(store).theme == "dark"
+    instance.set_theme("light")
+    assert choices._buttons[page._theme_combo.findData("light")].isChecked()
+    choices.setFixedWidth(130)
+    qtbot.waitUntil(page._theme_combo.isVisible)
+    assert page._theme_combo.currentData() == "light"
+    page._theme_combo.setCurrentIndex(0)
+    choices.setFixedWidth(590)
+    qtbot.waitUntil(choices._buttons[0].isVisible)
+    assert choices._buttons[0].isChecked()
+    assert Settings(store).theme == "system"
+
+
+def test_focus_dial_tracks_one_session_only_when_visible(qtbot, controller):
+    instance, _ = controller
+    page = FocusPage(instance)
+    qtbot.addWidget(page)
+    page.resize(880, 680)
+    page.show()
+    qtbot.mouseClick(page._durations._buttons[3], Qt.LeftButton)
+    assert page._dial.text() == "∞"
+    page._start_button.click()
+    assert not page._ticker.isActive() and instance.state.focus.session_ends_at is None
+    page._start_button.click()
+    page._durations._buttons[1].click()
+    assert page._dial.text() == "45:00"
+    page._start_button.click()
+    assert page._ticker.isActive() and instance.state.focus.session_seconds == 2700
+    deadline = instance.state.focus.session_ends_at
+    page.hide()
+    assert not page._ticker.isActive()
+    page.show()
+    assert page._ticker.isActive() and instance.state.focus.session_ends_at == deadline
+    page._start_button.click()
+    assert not page._ticker.isActive() and instance.state.focus.session_seconds == 0
+
+
+def test_dim_presets_preview_without_enabling_the_screen_effect(qtbot, controller):
+    instance, store = controller
+    instance.set_feature_enabled("dimmer", False)
+    page = BlueLightPage(instance)
+    qtbot.addWidget(page)
+    page.resize(850, 680)
+    page.show()
+    for level, button in page._levels.items():
+        qtbot.mouseClick(button, Qt.LeftButton)
+        assert page._dim_slider.value() == level and button.isChecked()
+        assert page._sample._opacity == round(level * DIM_MAX / 100)
+        assert not instance.state.display.dimmer_enabled
+        assert Settings(store).dim_level == page._sample._opacity
+    slider = page._dim_slider
+    pt = slider.rect().center()
+    pt.setX(round(slider.width() * .75))
+    qtbot.mouseClick(slider, Qt.LeftButton, pos=pt)
+    assert 72 <= slider.value() <= 78
+    assert not any(b.isChecked() for b in page._levels.values())
+
+
+def test_sidebar_clock_and_break_settings_share_the_home_tick(qtbot, controller):
+    instance, _ = controller
+    instance.set_feature_enabled("breaks", True)
+    instance._break_reminder.start()
+    panel = MainPanel(instance)
+    qtbot.addWidget(panel)
+    panel._fit_available_geometry = lambda: None
+    panel.resize(980, 720)
+    panel.show_page("设置")
+    instance.set_companion_enabled(False)
+    instance.break_tick.emit(113, 1200)
+    assert '短休息' in panel._pages[0]._detail.text()
+    assert panel._clock_link.isVisible() and "1:53" in panel._clock_link.text()
+    panel._clock_link.click()
+    page = panel._stack.currentWidget().tabs.currentWidget()
+    assert not panel._clock_link.isVisible()
+    instance.break_tick.emit(112, 1200)
+    assert page._progress.value() == 1088
+    page._modes._buttons[-1].click()
+    assert page._work_spin.isVisible() and page._break_spin.isEnabled()
+    page._modes._buttons[0].click()
+    assert not page._work_spin.isVisible() and page._preset_text.isVisible()
+    assert "20" in page._preset_text.text()

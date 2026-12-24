@@ -71,6 +71,7 @@ class StateProjector:
         self,
         *,
         focus_session_ends_at: datetime | None = None,
+        focus_session_seconds: int = 0,
         context: ContextState | None = None,
         effective_policy: EffectivePolicyState | None = None,
         update: UpdateState | None = None,
@@ -169,6 +170,7 @@ class StateProjector:
                 enabled=settings.focus_enabled,
                 dim_level=settings.focus_dim_level,
                 session_ends_at=focus_session_ends_at,
+                session_seconds=focus_session_seconds if focus_session_ends_at else 0,
             ),
             automation=AutomationState(
                 enabled=(

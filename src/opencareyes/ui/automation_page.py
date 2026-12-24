@@ -15,7 +15,7 @@ from opencareyes.application.status_presenter import StatusPresenter
 
 from opencareyes.ui.widgets import (
     Card, PageHeader, ScrollPage, feature_description, first_state_value,
-    set_accessible, suppression_reason_description,
+    refresh_property, set_accessible, suppression_reason_description,
 )
 
 
@@ -42,7 +42,9 @@ class AutomationPage(ScrollPage):
         self.layout.addWidget(PageHeader(
             tr("免打扰"), tr("按使用情境暂停休息和专注效果，手动调暗保持不变。"),
         ))
-        context_card = Card(tr("当前情境"), tr("只使用本机系统状态，不读取窗口标题或屏幕内容。"))
+        context_card = Card()
+        self._context_card = context_card
+        context_card.setObjectName("quietContext")
         context_row = self._context_row = QBoxLayout(QBoxLayout.LeftToRight)
         self._context_status = QLabel(tr("正在检测当前情境…"))
         self._context_status.setWordWrap(True)
@@ -51,9 +53,17 @@ class AutomationPage(ScrollPage):
         self._resume_context_button.setObjectName("secondaryButton")
         set_accessible(self._context_status, tr("当前智能免打扰状态"))
         set_accessible(self._resume_context_button, tr("在本次场景继续休息提醒"))
+        self._state_dot = QLabel()
+        self._state_dot.setObjectName("statusDot")
+        self._state_dot.setFixedSize(10, 10)
+        context_row.addWidget(self._state_dot)
         context_row.addWidget(self._context_status, 1)
         context_row.addWidget(self._resume_context_button)
         context_card.body.addLayout(context_row)
+        privacy = QLabel(tr("只使用本机系统状态，不读取窗口标题或屏幕内容。"))
+        privacy.setObjectName("statusDetail")
+        privacy.setWordWrap(True)
+        context_card.body.addWidget(privacy)
         self.layout.addWidget(context_card)
 
         smart_card = Card(
@@ -117,7 +127,10 @@ class AutomationPage(ScrollPage):
             self._rules_table.horizontalHeader().setSectionResizeMode(
                 column, QHeaderView.ResizeToContents
             )
-        self._rules_table.setMinimumHeight(150)
+        self._rules_table.verticalHeader().setDefaultSectionSize(44)
+        self._rules_table.setAlternatingRowColors(True)
+        self._rules_table.setShowGrid(False)
+        self._rules_table.setMinimumHeight(130)
         self._rules_table.setAccessibleName(tr("智能免打扰应用规则"))
         apps_card.body.addWidget(self._rules_table)
         self.layout.addWidget(apps_card)
@@ -228,6 +241,7 @@ class AutomationPage(ScrollPage):
             return
         self._rules_signature = signature
         self._rules_by_app = {rule["app_id"]: rule for rule in normalized}
+        self._rules_table.setVisible(bool(normalized))
         self._rules_table.setRowCount(len(normalized))
         for row, rule in enumerate(normalized):
             self._rules_table.setItem(row, 0, QTableWidgetItem(rule["app_id"]))
@@ -281,6 +295,7 @@ class AutomationPage(ScrollPage):
         ) or first_state_value(
             state, "context.recent_app_id", default=""
         ))
+        self._add_current_app_button.setEnabled(bool(app_id))
         self._current_app_label.setText(
             tr('当前应用：{0}', app_id) if app_id else tr("当前应用：尚未识别")
         )
@@ -289,6 +304,8 @@ class AutomationPage(ScrollPage):
             "effective_policy.breaks.suppressed_by",
             default=(),
         ))
+        refresh_property(self._state_dot, "active", smart_enabled and not reasons)
+        refresh_property(self._context_card, "paused", bool(reasons))
         if reasons:
             reason_text = "、".join(
                 suppression_reason_description(reason) for reason in reasons
@@ -306,7 +323,9 @@ class AutomationPage(ScrollPage):
             fullscreen = bool(first_state_value(
                 state, "context.fullscreen", default=False
             ))
-            if session != "active":
+            if not smart_enabled:
+                self._context_status.setText(tr("智能免打扰已关闭"))
+            elif session != "active":
                 self._context_status.setText(tr("当前会话不可交互，提醒已安全让出。"))
             elif fullscreen or StatusPresenter.is_fullscreen_context(state):
                 mode = str(first_state_value(state, 'breaks.fullscreen_mode', default='pause'))

@@ -10,8 +10,10 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QPointF, Qt
+from PySide6.QtGui import QColor, QPainter, QPen
 from PySide6.QtWidgets import (
+    QApplication,
     QBoxLayout,
     QFrame,
     QFormLayout,
@@ -19,6 +21,9 @@ from PySide6.QtWidgets import (
     QLabel,
     QScrollArea,
     QSizePolicy,
+    QSlider,
+    QStyle,
+    QStyleOptionSlider,
     QToolButton,
     QVBoxLayout,
     QWidget,
@@ -149,6 +154,62 @@ def fit_action_row(row: QBoxLayout, width: int) -> None:
     row.setDirection(QBoxLayout.LeftToRight)
     if row.sizeHint().width() > width:
         row.setDirection(QBoxLayout.TopToBottom)
+
+
+class LevelSlider(QSlider):
+    """Native range, keyboard and dragging with a transparent, clickable track."""
+
+    def __init__(self):
+        super().__init__(Qt.Horizontal)
+        self.setMinimumHeight(30)
+        self.setCursor(Qt.PointingHandCursor)
+
+    def _track(self):
+        option = QStyleOptionSlider()
+        self.initStyleOption(option)
+        handle = self.style().subControlRect(
+            QStyle.CC_Slider, option, QStyle.SC_SliderHandle, self
+        )
+        margin = max(11, handle.width() // 2)
+        return margin, max(1, self.width() - 2 * margin - 1), option.upsideDown, handle
+
+    def mousePressEvent(self, event):
+        margin, width, inverted, handle = self._track()
+        if event.button() == Qt.LeftButton and not handle.contains(event.position().toPoint()):
+            value = QStyle.sliderValueFromPosition(
+                self.minimum(), self.maximum(), round(event.position().x()) - margin,
+                width, inverted,
+            )
+            self.setValue(value)
+        super().mousePressEvent(event)
+
+    def paintEvent(self, event):
+        theme = getattr(QApplication.instance(), "theme_snapshot", None)
+        if getattr(theme, "high_contrast", False):
+            return super().paintEvent(event)
+        dark = getattr(theme, "resolved", "light") == "dark"
+        margin, length, inverted, handle = self._track()
+        y = self.height() / 2
+        start, end = QPointF(margin, y), QPointF(margin + length, y)
+        thumb = QPointF(handle.center().x(), y)
+        color = QColor("#98baff" if dark else "#3964c9")
+        if not self.isEnabled():
+            color = QColor("#8493aa")
+        with QPainter(self) as p:
+            p.setRenderHint(QPainter.Antialiasing)
+            p.setPen(QPen(QColor("#384c68" if dark else "#dbe5f6"), 6, Qt.SolidLine, Qt.RoundCap))
+            p.drawLine(start, end)
+            p.setPen(QPen(color, 6, Qt.SolidLine, Qt.RoundCap))
+            p.drawLine(end if inverted else start, thumb)
+            if self.hasFocus() or self.underMouse():
+                halo = QColor(color)
+                halo.setAlpha(58)
+                p.setBrush(halo)
+                p.setPen(Qt.NoPen)
+                p.drawEllipse(thumb, 14, 14)
+            p.setBrush(QColor("#f8fbff"))
+            p.setPen(QPen(color, 3))
+            p.drawEllipse(thumb, 8, 8)
 
 
 class PageHeader(QWidget):

@@ -235,3 +235,35 @@ def test_quick_tools_fit_small_available_geometry_and_reflow_notes(
     )
     assert window._notes_layout.direction() == QBoxLayout.TopToBottom
     assert window.tabs.currentWidget().horizontalScrollBar().maximum() == 0
+
+
+def test_notes_keep_unsaved_text_when_switching_tabs_and_notes(qtbot, tmp_path):
+    window, _, notes, _, _ = _window(qtbot, tmp_path, [500.0])
+    notes.add('已保存', title='第一条')
+    window.show_tool('notes')
+    window.note_text_input.setPlainText('编辑中')
+    window.show_tool('timer')
+    window.show_tool('notes')
+    assert window.note_text_input.toPlainText() == '编辑中'
+    window.note_new_button.click()
+    window.note_text_input.setPlainText('新草稿')
+    window.notes_list.setCurrentRow(0)
+    assert window.note_text_input.toPlainText() == '编辑中'
+    assert notes.list_notes()[0].text == '已保存'
+    window.note_save_button.click()
+    window.note_new_button.click()
+    assert window.note_text_input.toPlainText() == '新草稿'
+    assert notes.list_notes()[0].text == '编辑中'
+
+
+def test_timer_presets_adjust_the_draft_and_never_restart_an_active_timer(qtbot, tmp_path):
+    window, timer, *_ = _window(qtbot, tmp_path, [500.0])
+    window.show_tool('timer')
+    window.timer_presets[5].click()
+    assert window.timer_display.text() == '5:00' and not timer.active
+    window.timer_start_button.click()
+    assert window.timer_progress.value() == 300
+    window.timer_presets[45].click()
+    assert window.timer_display.text() == '5:00'
+    assert timer.state.duration_seconds == 300
+    timer.cancel()

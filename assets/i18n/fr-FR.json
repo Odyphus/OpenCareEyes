@@ -242,7 +242,7 @@
   "只使用本机系统状态，不读取窗口标题或屏幕内容。": "Seul l'état natif du système est utilisé, aucun titre de fenêtre ni contenu d'écran n'est lu.",
   "只暂停休息提醒和专注遮罩，不改变手动调暗。仅保存程序文件名。": "Seuls le rappel de repos et le masque de mise au point sont mis en pause, la gradation manuelle n'est pas modifiée. Seul le nom du fichier programme est enregistré.",
   "只累计未暂停、未被情境抑制的活跃时间。": "Seul le temps actif qui n'est pas mis en pause ou supprimé par la situation est accumulé.",
-  "可以随时从托盘或伙伴小屋重新开启。": "Réouverture à tout moment depuis la palette ou la cabane d'accompagnement.",
+  "在首页点「显示桌面伙伴」即可开启。": "Activez le compagnon de bureau depuis l’accueil.",
   "可拖动、可隐藏；锁屏、全屏和睡眠时会安静退场。": "Il peut être déplacé et masqué ; il sortira silencieusement lors du verrouillage de l'écran, du plein écran et de la mise en veille.",
   "可随时从托盘显示或隐藏": "Afficher ou masquer",
   "右键选「玩一会儿」，看原版鼬鼬抛球。": "Un clic droit puis jouer et Youyou lance une balle dans sa tenue d’origine.",
@@ -328,7 +328,7 @@
   "屏幕调暗百分比": "Pourcentage de gradation de l'écran",
   "屏幕调暗默认关闭，需要时手动开启；色温在 Windows 夜间模式中设置。": "La gradation de l'écran est désactivée par défaut et peut être activée manuellement si nécessaire ; la température de couleur est définie en mode nuit de Windows.",
   "展开": "Développer",
-  "左键单击托盘图标打开伙伴小屋，右键单击打开快捷菜单。": "Cliquez sur l’icône de notification pour ouvrir le panneau. Un clic droit affiche les raccourcis.",
+  "单击托盘图标打开首页，右键打开快捷菜单。": "Cliquez sur l’icône de notification pour ouvrir l’accueil. Un clic droit ouvre le menu.",
   "已取消清空回收站。": "Vider la corbeille a été annulé.",
   "已延后 5 分钟": "Reporté de 5 minutes",
   "已延后 5 分钟 · 不计入活跃用眼": "Retardé de 5 minutes · Ne compte pas l'utilisation active des yeux",
@@ -853,7 +853,6 @@
   "鼬鼬": "Youyou",
   "鼬鼬 · 白鼬": "Youyou · Hermine",
   "鼬鼬会在桌面陪伴、提示休息，并帮你打开常用工具。": "Youyou vous tient compagnie, vous rappelle de faire une pause et ouvre vos outils.",
-  "鼬鼬会常驻桌面；左键托盘打开伙伴小屋，右键快速控制。": "Cliquez sur l’icône de notification pour ouvrir l’accueil. Faites un clic droit pour les raccourcis.",
   "；旧快捷键恢复不完整：{0}": ";Récupération incomplète des anciennes touches de raccourci : {0}",
   "伸懒腰": "S’étirer",
   "整理裙摆": "Révérence",
@@ -899,5 +898,7 @@
   "倒计时可以在悬停时查看，也可以只放在托盘。到点后只显示一张提醒卡。": "Consultez le temps restant au survol ou dans la zone de notification. Une seule carte apparaît à la pause.",
   "悬停和托盘": "Au survol et dans la zone de notification",
   "隐藏倒计时": "Masquer le décompte",
-  "选择「自定义」可以修改时间和开启长休息。": "En mode personnalisé, vous pouvez régler les durées et activer les pauses longues."
+  "选择「自定义」可以修改时间和开启长休息。": "En mode personnalisé, vous pouvez régler les durées et activer les pauses longues.",
+  "智能免打扰已关闭": "Le mode Ne pas déranger intelligent est désactivé",
+  "预览动作": "Aperçu"
 }

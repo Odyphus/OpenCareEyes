@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QListWidget,
     QListWidgetItem,
+    QProgressBar,
     QPushButton,
     QScrollArea,
     QSizePolicy,
@@ -62,6 +63,9 @@ class QuickToolsWindow(QWidget):
         self._recycle_bin_service = recycle_bin_service
         self._selected_note_id: str | None = None
         self._page_scrolls: list[QScrollArea] = []
+        self._notes_loaded = False
+        self._drafts = {}
+        self._saved_text = ('', '')
 
         root = QVBoxLayout(self)
         self._root_layout = root
@@ -81,6 +85,9 @@ class QuickToolsWindow(QWidget):
         root.addWidget(self.notice_label)
 
         self.tabs = QTabWidget()
+        self.tabs.tabBar().setObjectName('sectionBar')
+        self.tabs.tabBar().setCursor(Qt.PointingHandCursor)
+        self.tabs.tabBar().setDrawBase(False)
         self.tabs.setAccessibleName(tr('快捷工具分类'))
         self.tabs.addTab(self._scrollable_page(self._build_timer_page()), tr('倒计时'))
         self.tabs.addTab(self._scrollable_page(self._build_notes_page()), tr('便签'))
@@ -97,6 +104,7 @@ class QuickToolsWindow(QWidget):
         self._timer_service.state_changed.connect(self._on_timer_state)
         self._metrics_service.updated.connect(self._on_metrics_updated)
         self._on_timer_state(self._timer_service.state)
+        self._preview_timer()
         self._set_style()
         self._fit_to_available_geometry()
         self._update_responsive_layout()
@@ -111,10 +119,11 @@ class QuickToolsWindow(QWidget):
         if normalized is None:
             raise ValueError(f'unknown quick tool: {tool_id}')
         index = ('timer', 'notes', 'system', 'more').index(normalized)
+        changed = index != self.tabs.currentIndex()
         self.tabs.setCurrentIndex(index)
-        if normalized == 'notes':
+        if not changed and normalized == 'notes' and not self._notes_loaded:
             self._reload_notes()
-        elif normalized == 'more':
+        elif not changed and normalized == 'more':
             self._refresh_recycle_bin()
         self.show()
         self.raise_()
@@ -146,6 +155,22 @@ class QuickToolsWindow(QWidget):
         self.timer_display.setAlignment(Qt.AlignCenter)
         self.timer_display.setAccessibleName(tr('剩余时间'))
         layout.addWidget(self.timer_display)
+        self.timer_progress = QProgressBar()
+        self.timer_progress.setObjectName('workProgress')
+        self.timer_progress.setFixedHeight(6)
+        self.timer_progress.setTextVisible(False)
+        self.timer_progress.setAccessibleName(tr('剩余时间'))
+        layout.addWidget(self.timer_progress)
+        presets = QHBoxLayout()
+        self.timer_presets = {}
+        for minutes in (5, 15, 25, 45):
+            button = QPushButton(str(minutes) + tr(" 分钟"))
+            button.setObjectName('textChoice')
+            button.setCheckable(True)
+            button.clicked.connect(lambda checked=False, value=minutes: self._set_minutes(value))
+            presets.addWidget(button, 1)
+            self.timer_presets[minutes] = button
+        layout.addLayout(presets)
 
         form = QFormLayout()
         form.setRowWrapPolicy(QFormLayout.WrapLongRows)
@@ -168,6 +193,8 @@ class QuickToolsWindow(QWidget):
         self.timer_seconds_input.setRange(0, 59)
         self.timer_seconds_input.setSuffix(tr(' 秒'))
         self.timer_seconds_input.setAccessibleName(tr('倒计时秒数'))
+        self.timer_minutes_input.valueChanged.connect(self._preview_timer)
+        self.timer_seconds_input.valueChanged.connect(self._preview_timer)
         duration_layout.addWidget(self.timer_minutes_input)
         duration_layout.addWidget(self.timer_seconds_input)
         form.addRow(tr('时长'), duration_row)
@@ -175,12 +202,14 @@ class QuickToolsWindow(QWidget):
 
         buttons = QHBoxLayout()
         self.timer_start_button = QPushButton(tr('开始'))
+        self.timer_start_button.setObjectName('primaryButton')
         self.timer_start_button.setAccessibleName(tr('开始倒计时'))
         self.timer_start_button.clicked.connect(self._start_timer)
         self.timer_pause_button = QPushButton(tr('暂停'))
         self.timer_pause_button.setAccessibleName(tr('暂停或继续倒计时'))
         self.timer_pause_button.clicked.connect(self._toggle_timer_pause)
         self.timer_cancel_button = QPushButton(tr('取消'))
+        self.timer_cancel_button.setObjectName('quietButton')
         self.timer_cancel_button.setAccessibleName(tr('取消倒计时'))
         self.timer_cancel_button.clicked.connect(self._cancel_timer)
         buttons.addWidget(self.timer_start_button)
@@ -225,9 +254,13 @@ class QuickToolsWindow(QWidget):
         editor.addWidget(self.note_text_input, 1)
         editor_buttons = QHBoxLayout()
         self.note_save_button = QPushButton(tr('保存'))
+        self.note_save_button.setObjectName('primaryButton')
+        self.note_save_button.setShortcut("Ctrl+S")
+        self.note_save_button.setToolTip("Ctrl+S")
         self.note_save_button.setAccessibleName(tr('保存便签'))
         self.note_save_button.clicked.connect(self._save_note)
         self.note_delete_button = QPushButton(tr('删除'))
+        self.note_delete_button.setObjectName('dangerButton')
         self.note_delete_button.setAccessibleName(tr('删除当前便签'))
         self.note_delete_button.clicked.connect(self._delete_note)
         editor_buttons.addWidget(self.note_save_button)
@@ -252,9 +285,23 @@ class QuickToolsWindow(QWidget):
         self.metrics_status_label = QLabel(tr('仅在此面板可见时读取系统状态。'))
         self.metrics_status_label.setWordWrap(True)
         self.metrics_status_label.setAccessibleName(tr('系统状态说明'))
+        self.system_time_label.setObjectName('statusValue')
         layout.addWidget(self.system_time_label)
-        layout.addWidget(self.cpu_label)
-        layout.addWidget(self.memory_label)
+        self._gauges = []
+        for label in (self.cpu_label, self.memory_label):
+            label.setObjectName('cardTitle')
+            label.setWordWrap(True)
+            layout.addWidget(label)
+            bar = QProgressBar()
+            bar.setObjectName('workProgress')
+            bar.setRange(0, 1000)
+            bar.setFixedHeight(6)
+            bar.setTextVisible(False)
+            bar.setAccessibleName(label.accessibleName())
+            bar.hide()
+            self._gauges.append(bar)
+            layout.addWidget(bar)
+        self.metrics_status_label.setObjectName('statusDetail')
         layout.addWidget(self.metrics_status_label)
         layout.addStretch(1)
         return page
@@ -278,6 +325,7 @@ class QuickToolsWindow(QWidget):
         explanation.setWordWrap(True)
         explanation.setAccessibleName(tr('回收站安全说明'))
         self.recycle_empty_button = QPushButton(tr('查看并清空回收站'))
+        self.recycle_empty_button.setObjectName('dangerButton')
         self.recycle_empty_button.setAccessibleName(tr('查看项目并请求清空回收站'))
         self.recycle_empty_button.clicked.connect(self._empty_recycle_bin)
         card_layout.addWidget(heading)
@@ -287,6 +335,18 @@ class QuickToolsWindow(QWidget):
         layout.addWidget(card)
         layout.addStretch(1)
         return page
+
+    def _set_minutes(self, minutes):
+        self.timer_seconds_input.setValue(0)
+        self.timer_minutes_input.setValue(minutes)
+        self._preview_timer()
+
+    def _preview_timer(self):
+        seconds = self.timer_minutes_input.value() * 60 + self.timer_seconds_input.value()
+        for minutes, button in self.timer_presets.items():
+            button.setChecked(seconds == minutes * 60)
+        if self._timer_service.state.status not in ('running', 'paused'):
+            self.timer_display.setText(_format_duration(seconds))
 
     def _start_timer(self) -> None:
         duration = self.timer_minutes_input.value() * 60 + self.timer_seconds_input.value()
@@ -332,14 +392,17 @@ class QuickToolsWindow(QWidget):
 
     def _on_timer_tick(self, remaining: int) -> None:
         self.timer_display.setText(_format_duration(remaining))
+        self.timer_progress.setValue(remaining)
 
     def _on_timer_state(self, state: Any) -> None:
-        self.timer_display.setText(_format_duration(state.remaining_seconds))
+        self.timer_progress.setRange(0, max(1, state.duration_seconds))
+        self._on_timer_tick(state.remaining_seconds)
         running = state.status == 'running'
         paused = state.status == 'paused'
+        self.timer_progress.setVisible(running or paused)
         self.timer_pause_button.setEnabled(running or paused)
         self.timer_cancel_button.setEnabled(running or paused)
-        self.timer_pause_button.setText(tr('暂停') if running else tr('继续'))
+        self.timer_pause_button.setText(tr('继续') if paused else tr('暂停'))
         self.timer_start_button.setText(tr('重新开始') if running or paused else tr('开始'))
         if state.status == 'finished':
             self._show_notice(tr('倒计时完成。'))
@@ -350,6 +413,7 @@ class QuickToolsWindow(QWidget):
         except Exception:
             self._show_notice(tr('便签无法读取，请检查本地数据文件。'), error=True)
             return
+        self._notes_loaded = True
         self.notes_list.blockSignals(True)
         self.notes_list.clear()
         selected_item = None
@@ -384,16 +448,30 @@ class QuickToolsWindow(QWidget):
         except Exception:
             self._show_notice(tr('便签无法读取。'), error=True)
             return
+        self._keep_draft()
         self._selected_note_id = note.note_id
-        self.note_title_input.setText(note.title)
-        self.note_text_input.setPlainText(note.text)
+        self._saved_text = (note.title, note.text)
+        title, text = self._drafts.get(note.note_id, self._saved_text)
+        self.note_title_input.setText(title)
+        self.note_text_input.setPlainText(text)
         self.note_delete_button.setEnabled(True)
 
+    def _keep_draft(self):
+        # Drafts survive navigation inside this window, but never touch disk.
+        current = self.note_title_input.text(), self.note_text_input.toPlainText()
+        if current != self._saved_text:
+            self._drafts[self._selected_note_id] = current
+        else:
+            self._drafts.pop(self._selected_note_id, None)
+
     def _new_note(self) -> None:
-        self.notes_list.clearSelection()
+        self._keep_draft()
+        self.notes_list.setCurrentRow(-1)
         self._selected_note_id = None
-        self.note_title_input.clear()
-        self.note_text_input.clear()
+        self._saved_text = ('', '')
+        title, text = self._drafts.get(None, self._saved_text)
+        self.note_title_input.setText(title)
+        self.note_text_input.setPlainText(text)
         self.note_delete_button.setEnabled(False)
         self.note_title_input.setFocus(Qt.OtherFocusReason)
 
@@ -416,7 +494,9 @@ class QuickToolsWindow(QWidget):
                 message = tr('便签保存失败，请检查正文长度。')
             self._show_notice(message, error=True)
             return
+        self._drafts.pop(self._selected_note_id, None)
         self._selected_note_id = note.note_id
+        self._saved_text = (title, text)
         self._reload_notes(select_note_id=note.note_id)
         self._show_notice(tr('便签已保存在本机。'))
 
@@ -432,13 +512,16 @@ class QuickToolsWindow(QWidget):
         if not deleted:
             self._show_notice(tr('这条便签已不存在。'), error=True)
             return
+        self._drafts.pop(self._selected_note_id, None)
+        self._saved_text = self.note_title_input.text(), self.note_text_input.toPlainText()
         self._new_note()
         self._reload_notes()
         self._show_notice(tr('便签已删除。'))
 
     def _on_tab_changed(self, index: int) -> None:
         tool_id = ('timer', 'notes', 'system', 'more')[index]
-        if tool_id == 'notes':
+        self.notice_label.hide()
+        if tool_id == 'notes' and not self._notes_loaded:
             self._reload_notes()
         elif tool_id == 'more':
             self._refresh_recycle_bin()
@@ -457,6 +540,10 @@ class QuickToolsWindow(QWidget):
             self._time_timer.stop()
 
     def _on_metrics_updated(self, snapshot: Any) -> None:
+        for bar, reading in zip(self._gauges, (snapshot.cpu_percent, snapshot.memory_percent)):
+            bar.setVisible(snapshot.available and reading is not None)
+            if reading is not None:
+                bar.setValue(round(reading * 10))
         if not snapshot.available:
             self.cpu_label.setText(tr('CPU：不可用'))
             self.memory_label.setText(tr('内存：不可用'))
@@ -608,14 +695,14 @@ class QuickToolsWindow(QWidget):
             return
         if resolved == 'dark':
             colors = {
-                'window': '#151B26', 'text': '#EEF3FB', 'accent': '#8FB2FF',
+                'window': '#101826', 'text': '#EEF3FB', 'accent': '#8FB2FF',
                 'info': '#202B3E', 'info_border': '#40516C',
                 'error': '#3B2325', 'error_border': '#8E4A50',
                 'error_text': '#FFC3C7', 'card': '#1D2533', 'border': '#35415A',
             }
         else:
             colors = {
-                'window': '#F5F7FB', 'text': '#172033', 'accent': '#365FBD',
+                'window': '#F3F6FC', 'text': '#172033', 'accent': '#365FBD',
                 'info': '#E9F0FF', 'info_border': '#B8CCFA',
                 'error': '#FFF0EF', 'error_border': '#E6AAA5',
                 'error_text': '#8D2720', 'card': '#FFFFFF', 'border': '#D9DFEB',
@@ -631,10 +718,10 @@ class QuickToolsWindow(QWidget):
                 font-weight: 700;
             }}
             QLabel#timerDisplay {{
-                font-size: 36px;
+                font-size: 44px;
                 font-weight: 700;
                 color: {colors['accent']};
-                padding: 18px;
+                padding: 6px;
             }}
             QLabel#quickToolsNotice {{
                 background: {colors['info']};
@@ -655,6 +742,21 @@ class QuickToolsWindow(QWidget):
             QLabel#cardHeading {{
                 font-size: 16px;
                 font-weight: 600;
+            }}
+            QListWidget#notesList {{
+                background: {colors['card']};
+                color: {colors['text']};
+                border: 1px solid {colors['border']};
+                border-radius: 10px;
+                padding: 4px;
+            }}
+            QListWidget#notesList::item {{
+                padding: 9px 7px;
+                border-radius: 6px;
+            }}
+            QListWidget#notesList::item:selected {{
+                background: {colors['info']};
+                color: {colors['accent']};
             }}
             QPushButton {{
                 min-height: 30px;

@@ -12,14 +12,14 @@ from types import SimpleNamespace
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from PySide6.QtCore import QObject, Signal
+from PySide6.QtCore import QDir, QObject, Signal
 from PySide6.QtGui import QColor, QFont, QFontDatabase, QPixmap
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
 from opencareyes.application.pet_asset_repository import PetAssetRepository
 from opencareyes.application.pet_pack_registry import PetPackRegistry
-from opencareyes.constants import PETS_DIR, STYLES_DIR
+from opencareyes.constants import ICONS_DIR, PETS_DIR, STYLES_DIR
 from opencareyes.state import (
     AppState,
     AutomationState,
@@ -154,6 +154,7 @@ def main() -> int:
     args = parser.parse_args()
 
     app = QApplication.instance() or QApplication(sys.argv)
+    QDir.addSearchPath("careIcons", ICONS_DIR)
     app.theme_snapshot = SimpleNamespace(
         resolved=args.theme, high_contrast=False, motion_profile='reduced'
     )
