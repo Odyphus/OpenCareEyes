@@ -58,7 +58,7 @@ from opencareyes.ui.break_page import BreakPage
 from opencareyes.ui.companion_gallery import CompanionGallery
 from opencareyes.ui.focus_page import FocusPage
 from opencareyes.ui.widgets import (
-    Card, Disclosure, PageHeader, ScrollPage, first_state_value,
+    Card, Disclosure, PageHeader, ScrollPage, first_state_value, format_duration,
 )
 
 
@@ -735,7 +735,8 @@ class CompanionHomePage(ScrollPage):
         else:
             self._controller.pause_all(minutes=30)
 
-    def _show_clock(self, clock, total):
+    def _show_clock(self, clock):
+        total = clock.total
         counting = clock.seconds is not None
         if self._next_break.property('counting') != counting:
             self._clock_caption.setVisible(counting)
@@ -751,11 +752,11 @@ class CompanionHomePage(ScrollPage):
             self._progress.setRange(0, total)
             self._progress.setValue(max(0, total - clock.seconds))
 
-    def _render_break_tick(self, remaining: int, _total: int = 0) -> None:
+    def _render_break_tick(self, remaining: int, total: int | None = None) -> None:
         self._show_clock(StatusPresenter.break_clock(
-            self._controller.state, remaining=remaining,
+            self._controller.state, remaining=remaining, total=total,
             long_remaining=getattr(self._controller, 'long_break_remaining', None),
-        ), _total)
+        ))
 
     def resizeEvent(self, event) -> None:
         super().resizeEvent(event)
@@ -842,8 +843,15 @@ class CompanionHomePage(ScrollPage):
         if self._status.text() != status_text:
             self._status.setText(status_text)
 
-        self._show_clock(presentation.clock, first_state_value(state, 'breaks.total', default=0))
-        detail_text = presentation.detail if presentation.detail != presentation.next_break_text else tr('短休息 {0} 秒 · 按活跃用眼时间计时', int(first_state_value(state, "breaks.break_duration", default=20)))
+        self._show_clock(presentation.clock)
+        detail_text = presentation.detail
+        if detail_text == presentation.next_break_text:
+            if presentation.clock.is_long:
+                duration = first_state_value(state, 'break_cadence.long_duration', default=300)
+                detail_text = f"{tr('长休息时长')} {format_duration(duration)}"
+            else:
+                duration = first_state_value(state, 'breaks.break_duration', default=20)
+                detail_text = tr('短休息 {0} 秒 · 按活跃用眼时间计时', int(duration))
         if self._detail.text() != detail_text:
             self._detail.setText(detail_text)
 

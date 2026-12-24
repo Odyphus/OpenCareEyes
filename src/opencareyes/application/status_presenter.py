@@ -36,6 +36,8 @@ class BreakClock:
 
     text: str
     seconds: int | None = None
+    total: int = 0
+    is_long: bool = False
 
     @property
     def display(self) -> str:
@@ -345,6 +347,7 @@ class StatusPresenter:
         *,
         remaining: int | None = None,
         long_remaining: int | None = None,
+        total: int | None = None,
         compact: bool = False,
     ) -> BreakClock:
         """Use the current tick when available. Cadence freezes during a rest or snooze."""
@@ -372,14 +375,22 @@ class StatusPresenter:
             return BreakClock(tr('本次休息剩余 {0}', _format_duration(remaining)))
         if phase == "snoozed":
             return BreakClock(tr('已延后 · {0} 后提醒', _format_duration(remaining)))
+        if total is None:
+            total = int(_read(state, "breaks.total", 0) or 0)
+        is_long = False
         if phase == "working" and _read(state, "break_cadence.long_enabled", False):
             if long_remaining is None:
                 long_remaining = _read(state, "break_cadence.long_remaining", None)
-            if long_remaining is not None:
-                remaining = min(int(remaining or 0), int(long_remaining))
+            # BreakReminder gives the long break priority on a tie.
+            if long_remaining is not None and int(long_remaining) <= int(remaining or 0):
+                remaining = int(long_remaining)
+                total = int(_read(state, "break_cadence.long_interval", 0) or 0)
+                is_long = True
         if int(remaining or 0) <= 0:
             return BreakClock(tr("正在准备下一次休息"))
-        return BreakClock(tr('距离下次休息 {0}', _format_duration(remaining)), int(remaining))
+        return BreakClock(
+            tr('距离下次休息 {0}', _format_duration(remaining)), int(remaining), total, is_long,
+        )
 
     @staticmethod
     def _companion_copy(

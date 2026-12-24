@@ -420,12 +420,8 @@ class SettingsMigrator:
 
     def _migrate_v4_to_v5(self, existing_profile: bool) -> None:
         if existing_profile:
-            countdown_display = str(
-                self._store.value(
-                    'break/countdown_display',
-                    DEFAULT_PREFERENCES.break_countdown_display,
-                )
-            )
+            # Up to v4 an omitted setting meant tray-only. New installs default to hover.
+            countdown_display = str(self._store.value('break/countdown_display', 'tray'))
             legacy_x = self._store.value('ui/pet_x', None)
             legacy_y = self._store.value('ui/pet_y', None)
             has_legacy_position = False
@@ -436,6 +432,7 @@ class SettingsMigrator:
             except (TypeError, ValueError):
                 pass
             legacy_values = {
+                'break/countdown_display': countdown_display,
                 'companion/enabled': countdown_display == 'floating',
                 'companion/active_pet_id': DEFAULT_PREFERENCES.active_pet_id,
                 'companion/recovery_pet_id': DEFAULT_PREFERENCES.recovery_pet_id,
