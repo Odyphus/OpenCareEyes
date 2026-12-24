@@ -34,7 +34,7 @@ from opencareyes.ui.widgets import first_state_value
 
 _PAGES = (
     ('首页', CompanionHomePage, 'nav-overview.svg'),
-    ('伙伴', PetCatalogPage, 'nav-focus.svg'),
+    ('伙伴', PetCatalogPage, 'nav-companion.svg'),
     ('屏幕与休息', ScreenRestPage, 'nav-display.svg'),
     ('设置', PreferencesPage, 'nav-settings.svg'),
 )
@@ -84,6 +84,10 @@ class MainPanel(QWidget):
         sidebar_layout.setContentsMargins(18, 22, 18, 18)
         sidebar_layout.setSpacing(14)
 
+        self._logo = QLabel()
+        self._logo.setPixmap(QIcon(os.path.join(ICONS_DIR, 'app-icon.png')).pixmap(QSize(38, 38)))
+        self._logo.setAccessibleName("OpenCareEyes")
+        sidebar_layout.addWidget(self._logo)
         self._brand = QLabel("OpenCareEyes")
         self._brand.setObjectName("brandTitle")
         self._brand.setAccessibleName(tr("OpenCareEyes 主导航"))
@@ -253,6 +257,7 @@ class MainPanel(QWidget):
             self._navigation.setWrapping(False)
             self._navigation.setVerticalScrollBarPolicy(Qt.ScrollBarAsNeeded)
             self._navigation.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self._logo.setVisible(not compact)
         self._brand.setVisible(not compact)
         self._subtitle.setVisible(not compact)
         self._privacy.setVisible(not compact)

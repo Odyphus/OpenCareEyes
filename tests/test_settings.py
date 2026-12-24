@@ -138,7 +138,7 @@ class TestSettingsDefaults:
         assert settings.force_break is False
 
     def test_break_countdown_display_default(self, settings):
-        assert settings.break_countdown_display == "tray"
+        assert settings.break_countdown_display == "floating"
 
     def test_focus_enabled_default(self, settings):
         assert settings.focus_enabled is False
@@ -435,6 +435,19 @@ def test_v4_to_v5_migration_preserves_previous_pet_visibility(
     assert settings.pet_anchor_offset == 0
     assert settings.weather_enabled is False
     assert settings.companion_sound_enabled is False
+
+
+@pytest.mark.parametrize('version', [1, 4])
+def test_migration_without_explicit_countdown_keeps_legacy_tray_only(version):
+    from opencareyes.config.settings import Settings
+
+    store = MemoryStore({'meta/schema_version': version})
+    for _ in range(2):
+        profile = Settings(store)
+        assert not profile.companion_enabled
+        assert profile.break_countdown_display == 'tray'
+    fresh = Settings(MemoryStore())
+    assert fresh.companion_enabled and fresh.break_countdown_display == 'floating'
 
 
 def test_v5_companion_accessors_validate_and_round_trip():

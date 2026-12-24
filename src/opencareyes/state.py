@@ -29,7 +29,7 @@ class BreakState:
     total: int = 0
     paused: bool = False
     force_break: bool = False
-    countdown_display: str = "tray"
+    countdown_display: str = "floating"
     reminder_style: str = "progressive"
     rest_scene: str = 'gaze'
     fullscreen_mode: str = 'pause'

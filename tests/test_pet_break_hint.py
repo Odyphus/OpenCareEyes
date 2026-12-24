@@ -86,6 +86,23 @@ def test_hover_tracks_ticks_without_stealing_clicks_or_resetting_breaks(desktop,
     assert reminder.remaining == 1195
 
 
+def test_countdown_preferences_clear_the_hint_without_stopping_the_clock(desktop, qtbot):
+    pet, hint, reminder, now, controller, runtime = desktop
+    _hover(pet)
+    qtbot.waitUntil(hint.isVisible)
+    for mode in ('tray', 'hidden'):
+        assert controller.set_break_countdown_display(mode)
+        assert not hint.isVisible()
+        now[0] += 1
+        reminder._on_tick()
+        assert not hint.isVisible()
+    assert controller.set_break_countdown_display('floating')
+    _leave(pet)
+    _hover(pet)
+    qtbot.waitUntil(hint.isVisible)
+    assert hint.accessibleName() == '距离下次休息 19:58'
+
+
 def test_hover_obeys_pause_rest_snooze_and_disable(desktop, qtbot):
     pet, hint, reminder, now, controller, runtime = desktop
     pet.set_reduced_motion(True)

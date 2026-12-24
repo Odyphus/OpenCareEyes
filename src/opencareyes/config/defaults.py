@@ -43,7 +43,7 @@ class DefaultPreferences:
     micro_break_interval: int = MICRO_BREAK_INTERVAL_DEFAULT
     micro_break_duration: int = MICRO_BREAK_DURATION_DEFAULT
     force_break: bool = False
-    break_countdown_display: str = "tray"
+    break_countdown_display: str = "floating"
     focus_enabled: bool = False
     focus_dim_level: int = FOCUS_DIM_DEFAULT
     autostart: bool = False

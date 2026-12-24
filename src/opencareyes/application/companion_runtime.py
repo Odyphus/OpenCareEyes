@@ -73,10 +73,6 @@ class CompanionRuntime:
         if callable(attach_surface):
             attach_surface(surface)
 
-        bubble.start_due_requested.connect(controller.start_due_break)
-        bubble.snooze_requested.connect(controller.snooze_break)
-        bubble.skip_requested.connect(controller.skip_break)
-        controller.break_tick.connect(bubble.set_break_countdown)
         controller.break_tick.connect(self._on_break_tick)
 
     def _on_break_tick(self, remaining: int, _total: int) -> None:
@@ -87,7 +83,11 @@ class CompanionRuntime:
         set_hint = getattr(self._surface, 'set_break_hint', None)
         if not callable(set_hint):
             return
-        if self._bubble.is_rest_prompt_active:
+        if (
+            state.breaks.countdown_display != 'floating'
+            or state.breaks.phase == 'prompting'
+            or state.break_prompt.stage not in {'none', 'hidden'}
+        ):
             set_hint('')
             return
         set_hint(StatusPresenter.next_break_text(
@@ -153,7 +153,6 @@ class CompanionRuntime:
             visual_prompt_stage,
             state.breaks.force_break,
             break_visual_suppressed,
-            StatusPresenter.is_fullscreen_context(state),
         )
         if break_semantic != self._last_break_semantic:
             self._last_break_semantic = break_semantic
@@ -170,12 +169,13 @@ class CompanionRuntime:
                     restart=True,
                 )
                 self._controller.refresh_companion_presentation(force=True)
-            self._sync_break_prompt(state, break_visual_suppressed)
+            # BreakPrompt owns the actions. The companion only performs the gesture.
+            if visual_phase in {'prompting', 'resting'} or break_visual_suppressed:
+                self._bubble.hide()
 
         status = self._status_projector(state)
         self._sync_break_hint(state)
-        if not self._bubble.is_rest_prompt_active:
-            self._bubble.set_status(status.headline, status.detail)
+        self._bubble.set_status(status.headline, status.detail)
         self._bubble.set_break_countdown(
             state.breaks.remaining,
             state.breaks.total,
@@ -946,21 +946,3 @@ class CompanionRuntime:
 
     def _apply_motion_preference(self, enabled: bool) -> None:
         self.set_motion_reduced(not bool(enabled))
-
-    def _sync_break_prompt(self, state, suppressed: bool = False) -> None:
-        if suppressed or StatusPresenter.is_fullscreen_context(state):
-            self._bubble.clear_rest_prompt()
-            return
-        if state.breaks.phase == 'resting':
-            self._bubble.clear_rest_prompt()
-            self._bubble.hide()
-            return
-        if state.break_prompt.stage not in {'none', 'hidden'}:
-            if state.companion.visible and not state.breaks.force_break:
-                self._bubble.show_rest_prompt(
-                    self._surface,
-                    title=tr('该休息一下眼睛了'),
-                    detail=tr('看看远处，让眼睛放松一下。'),
-                )
-            return
-        self._bubble.clear_rest_prompt()

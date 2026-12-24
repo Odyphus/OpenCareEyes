@@ -1055,6 +1055,8 @@ def test_onboarding_completion_is_published(controller):
 def test_break_countdown_display_is_published(controller):
     instance, settings, *_ = controller
 
+    assert instance.set_break_countdown_display("tray") is True
+    assert instance.state.breaks.countdown_display == "tray"
     assert instance.set_break_countdown_display("floating") is True
 
     assert settings.break_countdown_display == "floating"
@@ -1067,7 +1069,7 @@ def test_invalid_break_countdown_display_is_rejected(controller):
 
     assert instance.set_break_countdown_display("always") is False
 
-    assert settings.break_countdown_display == "tray"
+    assert settings.break_countdown_display == "floating"
     assert spy.count() == 1
 
 

@@ -158,7 +158,7 @@ class PageHeader(QWidget):
         super().__init__(parent)
         self.setObjectName("pageHeader")
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(0, 0, 0, 8)
+        layout.setContentsMargins(0, 0, 0, 3)
         layout.setSpacing(4)
 
         title_label = QLabel(title)
@@ -185,7 +185,7 @@ class Card(QFrame):
         self.setObjectName("card")
         self.setFrameShape(QFrame.NoFrame)
         self.body = QVBoxLayout(self)
-        self.body.setContentsMargins(20, 18, 20, 18)
+        self.body.setContentsMargins(20, 16, 20, 16)
         self.body.setSpacing(12)
 
         if title:
@@ -305,7 +305,7 @@ class ScrollPage(QScrollArea):
         compact = self.viewport().width() < 600
         self.layout.setContentsMargins(18 if compact else 28, 20, 18 if compact else 28, 24)
         for form in self.content.findChildren(QFormLayout):
-            form.setRowWrapPolicy(QFormLayout.WrapLongRows)
+            form.setRowWrapPolicy(QFormLayout.WrapAllRows if compact else QFormLayout.WrapLongRows)
             form.setFieldGrowthPolicy(QFormLayout.AllNonFixedFieldsGrow)
 
 

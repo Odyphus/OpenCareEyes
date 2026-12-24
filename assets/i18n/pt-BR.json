@@ -895,5 +895,9 @@
   "动作分类": "Categoria",
   "打开桌面伙伴，就能点播动作。": "Mostre a companheira na área de trabalho para iniciar uma ação.",
   "伙伴正在休息或暂停，稍后再来玩吧。": "Sua companheira está descansando ou em pausa. Tente de novo mais tarde.",
-  "双击跳起来，点尾巴摆尾。按住左右快摇，松手后她会晕乎乎。": "Clique duas vezes para pular ou toque na cauda para fazê-la balançar. Arraste rapidamente de um lado para o outro e solte para deixá-la tonta."
+  "双击跳起来，点尾巴摆尾。按住左右快摇，松手后她会晕乎乎。": "Clique duas vezes para pular ou toque na cauda para fazê-la balançar. Arraste rapidamente de um lado para o outro e solte para deixá-la tonta.",
+  "倒计时可以在悬停时查看，也可以只放在托盘。到点后只显示一张提醒卡。": "Veja o tempo ao passar o mouse ou apenas na bandeja. Apenas um cartão aparece na hora da pausa.",
+  "悬停和托盘": "Ao passar o mouse e na bandeja",
+  "隐藏倒计时": "Ocultar contagem regressiva",
+  "选择「自定义」可以修改时间和开启长休息。": "Escolha o modo personalizado para ajustar os tempos e ativar as pausas longas."
 }

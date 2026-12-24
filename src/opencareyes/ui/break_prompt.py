@@ -17,7 +17,6 @@ from PySide6.QtWidgets import (
 )
 
 from opencareyes.i18n import active_language, tr
-from opencareyes.application.status_presenter import StatusPresenter
 from opencareyes.ui.widgets import first_state_value, fit_action_row
 from opencareyes.ui.theme import rest_palette
 from opencareyes.ui.rest_scene import GentleEntrance
@@ -320,9 +319,6 @@ class BreakPrompt(QWidget):
                 default="fullscreen",
             )
         )
-        display_mode = str(
-            first_state_value(state, "breaks.countdown_display", default="tray")
-        )
         kind = str(
             first_state_value(
                 state,
@@ -356,7 +352,6 @@ class BreakPrompt(QWidget):
             enabled
             and phase == "prompting"
             and style == "progressive"
-            and (display_mode != "floating" or StatusPresenter.is_fullscreen_context(state))
             and not force
             and not suppressed
             and stage in {"gentle", "prominent"}

@@ -304,6 +304,23 @@ def test_break_page_exposes_balanced_custom_and_progressive_controls(qtbot):
     assert controller.cadences[-1] == (1800, 45, True, 5400, 480)
 
 
+def test_break_page_uses_earliest_timer_and_keeps_both_clocks_live(qtbot):
+    controller = _PageController(_page_state())
+    page = BreakPage(controller)
+    qtbot.addWidget(page)
+    page.show()
+    controller.long_break_remaining = 42
+    controller.break_tick.emit(69, 1200)
+    assert page._status_label.text() == '距离下次休息 0:42'
+    assert page._cadence_label.isVisible()
+    assert page._cadence_label.text() == '短休息还剩 1:09 · 长休息还剩 0:42'
+    controller.state.breaks.long_enabled = False
+    controller.long_break_remaining = 0
+    controller.break_tick.emit(68, 1200)
+    assert page._status_label.text() == '距离下次休息 1:08'
+    assert page._cadence_label.isHidden()
+
+
 def test_break_page_tick_updates_only_live_status(qtbot):
     controller = _PageController(_page_state())
     page = BreakPage(controller)

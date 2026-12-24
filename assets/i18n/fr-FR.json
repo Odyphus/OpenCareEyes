@@ -895,5 +895,9 @@
   "动作分类": "Catégorie",
   "打开桌面伙伴，就能点播动作。": "Affichez votre compagne sur le bureau pour choisir une action.",
   "伙伴正在休息或暂停，稍后再来玩吧。": "Votre compagne se repose ou est en pause. Revenez plus tard.",
-  "双击跳起来，点尾巴摆尾。按住左右快摇，松手后她会晕乎乎。": "Double-cliquez pour sauter ou touchez la queue pour la faire remuer. Faites-la glisser rapidement de gauche à droite puis relâchez pour lui donner le tournis."
+  "双击跳起来，点尾巴摆尾。按住左右快摇，松手后她会晕乎乎。": "Double-cliquez pour sauter ou touchez la queue pour la faire remuer. Faites-la glisser rapidement de gauche à droite puis relâchez pour lui donner le tournis.",
+  "倒计时可以在悬停时查看，也可以只放在托盘。到点后只显示一张提醒卡。": "Consultez le temps restant au survol ou dans la zone de notification. Une seule carte apparaît à la pause.",
+  "悬停和托盘": "Au survol et dans la zone de notification",
+  "隐藏倒计时": "Masquer le décompte",
+  "选择「自定义」可以修改时间和开启长休息。": "En mode personnalisé, vous pouvez régler les durées et activer les pauses longues."
 }

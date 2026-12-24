@@ -24,7 +24,8 @@ from opencareyes.ui.tray_icon import TrayIcon
 from tests.test_context_coordination import FakeSensor
 from tests.test_controller import FakeDisplayEffect, FakeFocus
 from tests.test_settings import MemoryStore
-from tests.test_companion_runtime import FakeSurface, FakeBubble, FIXTURE_ROOT
+from tests.test_companion_runtime import RuntimeSurface, FIXTURE_ROOT
+from opencareyes.ui.pet_bubble import PetBubble
 from opencareyes.application.companion_coordinator import CompanionCoordinator
 from opencareyes.application.pet_pack_registry import PetPackRegistry
 
@@ -233,14 +234,6 @@ def test_fullscreen_progressive_prompt_uses_corner_even_with_floating_pet(qtbot,
     assert prompt.isVisible()
     assert prompt.windowFlags() & Qt.WindowStaysOnTopHint
     assert prompt.testAttribute(Qt.WA_ShowWithoutActivating)
-    cleared = []
-    shown = []
-    runtime = SimpleNamespace(_bubble=SimpleNamespace(
-        clear_rest_prompt=lambda: cleared.append(True),
-        show_rest_prompt=lambda *_a, **_k: shown.append(True),
-    ))
-    CompanionRuntime._sync_break_prompt(runtime, state)
-    assert cleared == [True] and shown == []
     prompt.render(replace(state, effective_policy=EffectivePolicyState(
         breaks=FeatureRuntimeState(suppressed_by=('fullscreen',)),
     )))
@@ -248,30 +241,35 @@ def test_fullscreen_progressive_prompt_uses_corner_even_with_floating_pet(qtbot,
 
 
 @pytest.mark.parametrize('stage', ['gentle', 'prominent'])
-def test_leaving_fullscreen_restores_pending_floating_prompt_without_stage_change(qtbot, stage):
+@pytest.mark.parametrize('display', ['tray', 'hidden', 'floating'])
+@pytest.mark.parametrize('kind', ['short', 'long'])
+def test_only_corner_card_owns_due_actions_across_fullscreen_changes(qtbot, stage, display, kind):
     settings = Settings(MemoryStore())
     companion = CompanionCoordinator(
         PetPackRegistry(FIXTURE_ROOT, app_version='0.7.0'), 'snow_ferret',
     )
     controller = AppController(settings, companion=companion)
-    bubble = FakeBubble()
-    runtime = CompanionRuntime(controller, companion, FakeSurface(), bubble)
-    fullscreen = replace(
-        controller.state,
-        breaks=BreakState(enabled=True, phase='prompting', countdown_display='floating'),
-        break_prompt=BreakPromptState(stage=stage),
-        context=ContextState(fullscreen=True, notification_mode='normal'),
-    )
+    bubble = PetBubble()
+    surface = RuntimeSurface()
     prompt = BreakPrompt()
-    qtbot.addWidget(prompt)
-    runtime.sync_state(fullscreen)
-    prompt.render(fullscreen)
-    assert not bubble.is_rest_prompt_active and prompt.isVisible()
-    windowed = replace(fullscreen, context=ContextState(notification_mode='normal'))
-    runtime.sync_state(windowed)
-    prompt.render(windowed)
-    assert bubble.is_rest_prompt_active and not prompt.isVisible()
-    runtime.sync_state(fullscreen)
-    prompt.render(fullscreen)
-    assert not bubble.is_rest_prompt_active and prompt.isVisible()
+    for widget in (surface, bubble, prompt):
+        qtbot.addWidget(widget)
+    surface.show()
+    runtime = CompanionRuntime(controller, companion, surface, bubble)
+    due = replace(
+        controller.state,
+        breaks=BreakState(enabled=True, phase='prompting', countdown_display=display),
+        break_prompt=BreakPromptState(stage=stage, kind=kind),
+    )
+    for fullscreen in (False, True, False):
+        state = replace(due, context=ContextState(fullscreen=fullscreen, notification_mode='normal'))
+        runtime.sync_state(state)
+        prompt.render(state)
+        assert [w for w in (bubble, prompt) if w.isVisible()] == [prompt]
+        assert all(b.isVisible() for b in (prompt._start, prompt._snooze_button, prompt._skip))
+        assert prompt.stage == stage
+        assert companion.state.behavior.event_kind == 'break.due'
+    runtime.sync_state(controller.state)
+    prompt.render(controller.state)
+    assert not bubble.isVisible() and not prompt.isVisible()
     runtime.shutdown()

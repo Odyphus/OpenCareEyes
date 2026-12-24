@@ -895,5 +895,9 @@
   "动作分类": "Action group",
   "打开桌面伙伴，就能点播动作。": "Show the desktop companion to play an action.",
   "伙伴正在休息或暂停，稍后再来玩吧。": "Your companion is resting or paused. Try again later.",
-  "双击跳起来，点尾巴摆尾。按住左右快摇，松手后她会晕乎乎。": "Double-click to jump or tap the tail to make it wag. Drag back and forth quickly, then release to make her dizzy."
+  "双击跳起来，点尾巴摆尾。按住左右快摇，松手后她会晕乎乎。": "Double-click to jump or tap the tail to make it wag. Drag back and forth quickly, then release to make her dizzy.",
+  "倒计时可以在悬停时查看，也可以只放在托盘。到点后只显示一张提醒卡。": "Check the countdown on hover or just in the tray. Only one card appears when a break is due.",
+  "悬停和托盘": "On hover and in the tray",
+  "隐藏倒计时": "Hide countdown",
+  "选择「自定义」可以修改时间和开启长休息。": "Choose Custom to set durations and enable long breaks."
 }

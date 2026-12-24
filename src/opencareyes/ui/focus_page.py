@@ -101,7 +101,8 @@ class FocusPage(ScrollPage):
 
     def resizeEvent(self, event) -> None:
         super().resizeEvent(event)
-        self._session_row.setDirection(QBoxLayout.LeftToRight)
+        compact = self.viewport().width() < 510
+        self._session_row.setDirection(QBoxLayout.TopToBottom if compact else QBoxLayout.LeftToRight)
 
     def _on_dim_changed(self, value: int) -> None:
         self._dim_value.setText(f'{value}%')

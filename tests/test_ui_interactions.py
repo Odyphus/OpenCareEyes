@@ -99,11 +99,68 @@ def test_home_tick_updates_clock_without_reloading_pet(qtbot, controller, monkey
         raise AssertionError('A countdown tick must not reload the pet preview')
     monkeypatch.setattr(page._preview, 'set_preview', unexpected_reload)
     instance.break_tick.emit(59, 1200)
-    assert '0:59' in page._next_break.text()
+    assert page._next_break.text() == '0:59'
+    assert page._next_break.accessibleName() == '距离下次休息 0:59'
+    assert page._progress.value() == 1141
+    instance.break_tick.emit(3671, 7200)
+    assert page._next_break.text() == '1:01:11'
+    assert page._progress.value() == 3529
     monkeypatch.undo()
     instance.pause_all(minutes=30)
     instance.break_tick.emit(58, 1200)
     assert '暂停' in page._next_break.text()
+    assert page._progress.isHidden()
+
+
+@pytest.mark.parametrize('long_left', [600, 1500])
+def test_home_progress_uses_the_next_due_interval(qtbot, controller, long_left):
+    instance, _store = controller
+    timer = instance._break_reminder
+    now = 10000
+    timer._clock = lambda: now
+    instance.set_feature_enabled('breaks', True)
+    total = 3000 + long_left
+    assert instance.set_break_cadence(1500, 20, True, total, 300)
+    timer.start()
+    page = CompanionHomePage(instance)
+    qtbot.addWidget(page)
+    assert page._progress.maximum() == 1500
+    # After a short break, the long timer continues instead of restarting.
+    for _ in range(2):
+        now += 1500
+        timer._on_tick()
+        assert instance.skip_break()
+    assert page._next_break.text() == f'{long_left // 60}:00'
+    assert page._progress.maximum() == total
+    assert page._progress.value() == 3000
+    assert '长休息' in page._detail.text() and '5:00' in page._detail.text()
+    now += 1
+    timer._on_tick()
+    assert page._next_break.text() == f'{long_left // 60 - 1}:59'
+    assert page._progress.maximum() == total
+    assert page._progress.value() == 3001
+
+
+def test_home_shortcuts_open_the_right_controls_by_mouse_and_keyboard(qtbot, controller, monkeypatch):
+    instance, _store = controller
+    opened = []
+    monkeypatch.setattr(instance, 'open_windows_night_light', lambda: opened.append('night'))
+    panel = MainPanel(instance)
+    qtbot.addWidget(panel)
+    panel._fit_available_geometry = lambda: None
+    panel.show()
+    page = panel._stack.currentWidget()
+    qtbot.waitUntil(page._quick_card.isVisible)
+    assert page.verticalScrollBar().maximum() == 0
+    qtbot.mouseClick(page._effect_buttons['focus'], Qt.LeftButton)
+    assert isinstance(panel._stack.currentWidget().tabs.currentWidget(), FocusPage)
+    panel.show_page('首页')
+    page._effect_buttons['dimmer'].setFocus()
+    qtbot.keyClick(page._effect_buttons['dimmer'], Qt.Key_Space)
+    assert isinstance(panel._stack.currentWidget().tabs.currentWidget(), BlueLightPage)
+    panel.show_page('首页')
+    qtbot.mouseClick(page._effect_buttons['filter'], Qt.LeftButton)
+    assert opened == ['night']
 
 
 def test_focus_primary_button_starts_and_ends_same_session(qtbot, controller):
