@@ -125,7 +125,7 @@ class DemoController(QObject):
                     ),
                     PetCatalogEntryState(
                         pet_id="tide_whale",
-                        display_name="小汐 · 蓝鲸",
+                        display_name="蓝色大肥鱼",
                         preview_path="preview.png",
                     ),
                 ),
@@ -145,7 +145,7 @@ def main() -> int:
         "--page",
         choices=(
             "首页", "伙伴", "屏幕与休息", "陪伴屋", "宠物图鉴", "学习桌", "休息角",
-            "屏幕舒适", "免打扰", "自动日程", "设置",
+            "屏幕舒适", "免打扰", "自动日程", "设置", "pet_actions",
         ),
         default="首页",
     )
@@ -186,6 +186,8 @@ def main() -> int:
     # 980x720 product layout for documentation captures instead of triggering
     # the compact responsive fallback used on genuinely small screens.
     panel._fit_available_geometry = lambda: None
+    if args.page == "pet_actions":
+        panel.resize(1030, 790)
     panel.show()
     app.processEvents()
     QTest.qWait(100)

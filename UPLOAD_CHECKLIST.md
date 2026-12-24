@@ -1,4 +1,4 @@
-# OpenCareEyes v0.9.0 发布检查表
+# OpenCareEyes v1.0.0 发布检查表
 
 ## 代码与自动测试
 
@@ -15,7 +15,7 @@
 ## schema v7 与迁移
 
 - [ ] 空配置、v1→v2→v3→v4→v5→v6→v7、v6→v7、幂等、备份/写入/sync 失败回滚及未来 schema 只读均已验证。
-- [ ] 全新安装默认为渐进提醒并显示白鼬；宠物声音默认关闭。
+- [ ] 全新安装默认显示蓝色大肥鱼并采用渐进提醒。升级保留原伙伴选择。两位伙伴悬停都能看休息计时，移开即收起。宠物声音默认关闭。
 - [ ] v0.3 缺失 `reminder_style` 的用户迁移为 `fullscreen`，保留原提醒行为。
 - [ ] 旧休息周期迁入短周期，长周期默认关闭。
 - [ ] 固定时间调度保留原星期；旧日出日落调度迁移为全周。
@@ -30,7 +30,7 @@
 - [ ] 正式白鼬包与不同画布尺寸/动作映射的测试宠物包均通过；业务代码扫描不存在物种、爪子、脖子或尾巴硬编码。
 - [ ] 拒绝非法 `pet_id`、绝对路径、`..`、包外符号链接、非 PNG/WAV/JSON、超大图片、缺失帧、不兼容版本和重复 JSON 键。
 - [ ] 所有宠物必需动作均存在；可选动作缺失时退回 `idle` 或通用气泡，不阻止休息和快捷工具。
-- [ ] 宠物切换先验证/预加载，失败时恢复原宠物；默认包损坏时显示静态占位角色和中文错误。
+- [ ] 宠物切换先验证/预加载，失败时恢复原宠物；蓝色大肥鱼资源不可用时先显示白鼬，两个包均不可用时显示静态占位角色和中文错误。
 - [ ] 单击、拖动、松手、右键、光标靠近、光标静止、自主发呆/踱步/玩耍/睡觉和休息到点动作均已验证。
 - [ ] 用户拖动才更新永久锚点；自主移动不覆盖锚点。隐藏或受安全情境抑制后动画、光标采样和自主行为定时器全部停止。
 - [ ] 宠物切换期间休息到点、拖动中锁屏和减少动画动态切换不丢失休息/计时状态。
@@ -85,20 +85,20 @@
 
 ## GitHub 发布物
 
-- [ ] `pyproject.toml` 版本为 `0.9.0`，Tag 为 `v0.9.0`。
+- [ ] `pyproject.toml` 版本为 `1.0.0`，Tag 为 `v1.0.0`。
 - [ ] `dist\OpenCareEyes.exe` 可在干净系统上启动，第二次启动能唤起现有实例。
-- [ ] `OpenCareEyes_Setup_0.9.0.exe` 可安装、从正式发布的 v0.7.0 升级及卸载，AppId、应用名和用户数据升级路径保持不变。
+- [ ] `OpenCareEyes_Setup_1.0.0.exe` 可安装、从正式发布的 v0.7.0 升级及卸载，AppId、应用名和用户数据升级路径保持不变。
 - [ ] `SHA256SUMS.txt` 与便携版、安装版和 WinGet 清单压缩包匹配。
 - [ ] 便携版与安装版均包含 `THIRD_PARTY_NOTICES.md` 和 `licenses/`，Release notice 同时纳入校验值。
-- [ ] README 的白鼬与百变衣橱预览与发行包资源一致；v0.4 历史 GIF 明确标为旧界面，v0.9.0 截图来自最终 Qt 构建。
+- [ ] README 的桌面伙伴与休息预览与发行包资源一致；v0.4 历史 GIF 明确标为旧界面，v1.0.0 截图来自最终 Qt 构建。
 - [ ] README、PRODUCT、DESIGN、使用说明、隐私说明、医疗边界与 Release Notes 均和真实实现一致。
 - [ ] GitHub Release 资产 URL 已固定且可匿名下载，Release Notes 来自 `CHANGELOG.md` 与真实提交。
 
 ## WinGet（GitHub Release 完成后）
 
-- [ ] 使用最终安装包运行 `python scripts\generate_winget_manifest.py .\installer_output\OpenCareEyes_Setup_0.9.0.exe --version 0.9.0`。
-- [ ] 清单中的安装包 URL 指向已发布且版本固定的 `v0.9.0` 资产，SHA-256 与在线资产完全一致。
-- [ ] 对 `winget_output\manifests\o\Odyphus\OpenCareEyes\0.9.0` 执行 `winget validate` 并通过。
+- [ ] 使用最终安装包运行 `python scripts\generate_winget_manifest.py .\installer_output\OpenCareEyes_Setup_1.0.0.exe --version 1.0.0`。
+- [ ] 清单中的安装包 URL 指向已发布且版本固定的 `v1.0.0` 资产，SHA-256 与在线资产完全一致。
+- [ ] 对 `winget_output\manifests\o\Odyphus\OpenCareEyes\1.0.0` 执行 `winget validate` 并通过。
 - [ ] 在全新 Windows Sandbox 中验证静默安装、启动、升级和卸载；无残留自启动项，用户数据保留/清理行为符合说明。
 - [ ] 完成上述验证后再向 `microsoft/winget-pkgs` 提交；未合并前不得声称已经被 WinGet 官方源收录。
 - [ ] Release Notes 与 README 明确：WinGet、SHA-256 不等同于代码签名，也不能保证消除 SmartScreen。

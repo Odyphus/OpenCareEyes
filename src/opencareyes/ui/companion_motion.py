@@ -1,4 +1,4 @@
-"""Joint animation for the two bundled companions. No timer or app state here.
+"""Joint animation for the default ferret. No timer or app state here.
 
 All layers use a 384 px stage. A pose holds joint angles, not rendered frames.
 Only a switch loads the artwork. Cursor offsets never leave this renderer.
@@ -16,11 +16,9 @@ from PySide6.QtGui import (
     QImage,
     QLinearGradient,
     QPainter,
-    QPainterPath,
     QPen,
     QPolygonF,
 )
-from PySide6.QtSvg import QSvgRenderer
 
 from opencareyes.constants import BASE_DIR
 
@@ -163,36 +161,9 @@ class CompanionRig:
         self.action = "idle"
         self.length = 1.0
         self.extent = 384
-        if pet_id == "tide_whale":
-            self._load_whale()
-        else:
-            self._load_ferret()
-
-    def _load_whale(self):
-        art = QSvgRenderer(str(ROOT / "assets/motion/xiaoxi.svg"))
-        for part in (
-            "tail",
-            "boot",
-            "coat",
-            "sleeve",
-            "backHair",
-            "face",
-            "fringe",
-            "lock",
-            "cap",
-            "pin",
-            "rice",
-            "mitt",
-        ):
-            if not art.elementExists(part):
-                raise ValueError("Missing companion layer: " + part)
-            rect = art.boundsOnElement(part)
-            image = QImage(math.ceil(rect.width() * 1.5), math.ceil(rect.height() * 1.5), FORMAT)
-            image.fill(Qt.transparent)
-            with QPainter(image) as painter:
-                painter.setRenderHint(QPainter.Antialiasing)
-                art.render(painter, part, QRectF(image.rect()))
-            self.parts[part] = image, rect
+        if pet_id != "snow_ferret":
+            raise ValueError("Only the default ferret has an articulated rig")
+        self._load_ferret()
 
     def _load_ferret(self):
         sheet = QImage(str(ROOT / "artwork/companion/rig-parts.png"))
@@ -267,10 +238,7 @@ class CompanionRig:
             p.scale(self.extent / 384, self.extent / 384)
             p.translate(16, 16)
             p.scale(352 / 384, 352 / 384)
-            if self.pet_id == "tide_whale":
-                self._whale(p, pose)
-            else:
-                self._ferret(p, pose)
+            self._ferret(p, pose)
             if pose.sparkle > 0.05:
                 p.setOpacity(pose.sparkle)
                 p.setPen(QPen(QColor("#915425"), 2.5))
@@ -334,112 +302,3 @@ class CompanionRig:
             p.restore()
         head = "closed" if s.shut > 0.68 else "half" if s.shut > 0.24 else "head"
         part(p, head, (164, 182), s.head, (s.gaze_x * 5, s.gaze_y * 5 - s.lift))
-
-    def _whale(self, p, s):
-        part = self._part
-        p.translate(192, 300)
-        p.rotate(s.tilt)
-        p.translate(-192, -300)
-        part(p, "tail", (250, 301), s.tail * 0.78, (-4, -s.lift * 0.35))
-        for side in (1, -1):
-            part(
-                p,
-                "boot",
-                (192 - side * 24, 302),
-                s.stride * side * 13,
-                (0, -max(0, side * s.stride) * 18),
-                192 if side < 0 else 0,
-            )
-        p.translate(0, -s.lift * 0.7)
-        part(p, "backHair", (192, 159), 0.55 * s.head + 0.22 * s.tail)
-        part(p, "coat")
-        p.save()
-        p.translate(192 + s.gaze_x * 4, 202 + s.gaze_y * 3 - s.lift * 0.3)
-        p.rotate(s.head)
-        p.translate(-192, -202)
-        for name in ("face", "fringe"):
-            part(p, name)
-        part(p, "lock", (102, 128), s.tail * 0.45)
-        part(p, "lock", (282, 128), s.tail * 0.45, mirror=192)
-        part(p, "pin")
-        part(p, "cap", (146, 58), s.tail * 0.24)
-        self._expression(p, s)
-        p.restore()
-        if s.reach <= 0.001:
-            part(p, "sleeve", (148, 230), s.left * 0.79)
-            part(p, "sleeve", (236, 230), s.right * 0.79, mirror=192)
-            return
-
-        # Rotate the forearm from the elbow. One opaque hand per side stays
-        # attached while the shoulders carry the snack up to the mouth.
-        r = s.reach
-        lift = -8 * s.shut * r
-        ink = QColor("#1c3267")
-        pearl = QLinearGradient(140, 223, 127, 276)
-        pearl.setColorAt(0, QColor("#ffffff"))
-        pearl.setColorAt(1, QColor("#bfdeff"))
-        dx = -18 * (1 - r)
-        dy = -2 * (1 - r) + lift
-        for side in (1, -1):
-            p.save()
-            if side < 0:
-                p.translate(384, 0)
-                p.scale(-1, 1)
-            shoulder = QPainterPath(QPointF(155, 224))
-            shoulder.cubicTo(129, 210, 119 + dx, 238, 117 + dx, 266 + dy)
-            shoulder.quadTo(142 + dx, 283 + dy, 152, 255 + dy)
-            p.setPen(QPen(ink, 4.3, Qt.SolidLine, Qt.RoundCap))
-            p.setBrush(pearl)
-            p.drawPath(shoulder)
-            p.restore()
-        p.save()
-        p.translate(192, 250 + 46 * (1 - r) + lift)
-        p.scale(r, r)
-        p.translate(-192, -250)
-        part(p, "rice", (192, 245), s.head * 0.6)
-        p.restore()
-        swing = 148 * (1 - r)
-        part(p, "mitt", (131, 268), swing, (dx, dy))
-        part(p, "mitt", (253, 268), -swing, (-dx, dy), mirror=192)
-
-    @staticmethod
-    def _expression(p, s):
-        ink = QColor("#19264f")
-        for x in (147, 237):
-            p.save()
-            p.translate(x, 166)
-            p.setPen(QPen(ink, 5.2, Qt.SolidLine, Qt.RoundCap))
-            lash = QPainterPath()
-            if s.shut > 0.80:
-                lash.moveTo(-14, 4)
-                lash.quadTo(0, 4 + (12 if s.sleep else -16), 14, 4)
-                p.drawPath(lash)
-            else:
-                p.scale(1, 1 - s.shut)
-                iris = QLinearGradient(0, -18, 0, 18)
-                iris.setColorAt(0, QColor("#142554"))
-                iris.setColorAt(0.58, QColor("#286eda"))
-                iris.setColorAt(1, QColor("#66f4fa"))
-                p.setBrush(iris)
-                p.translate(s.gaze_x * 5, s.gaze_y * 4)
-                p.drawEllipse(QPointF(), 14, 18)
-                p.setPen(Qt.NoPen)
-                p.setBrush(ink)
-                p.drawEllipse(QPointF(0, -3), 8, 12)
-                p.setBrush(QColor("#ffffff"))
-                p.drawEllipse(QPointF(-5, -9), 5.5, 5.5)
-                p.drawEllipse(QPointF(6, 7), 2.8, 2.8)
-                p.setBrush(Qt.NoBrush)
-                p.setPen(QPen(ink, 5.5, Qt.SolidLine, Qt.RoundCap))
-                lash.moveTo(-16, -10)
-                lash.quadTo(0, -27, 16, -10)
-                p.drawPath(lash)
-            p.restore()
-        p.setPen(QPen(QColor("#793448"), 3.8, Qt.SolidLine, Qt.RoundCap))
-        p.setBrush(QColor("#ff9b97"))
-        lip = QPainterPath()
-        lip.moveTo(182, 197)
-        lip.quadTo(192, 206 + 14 * s.smile, 202, 197)
-        if s.smile > 0.18:
-            lip.quadTo(192, 199, 182, 197)
-        p.drawPath(lip)

@@ -370,6 +370,7 @@ def test_companion_visibility_reuses_effective_break_suppression(qapp):
 
 def test_pet_outfit_switch_is_atomic_and_restores_automatic_mode(qapp):
     settings = Settings(MemoryStore())
+    settings.active_pet_id = 'snow_ferret'
     companion = FakeCompanion()
     instance = AppController(settings, companion=companion)
     spy = QSignalSpy(instance.state_changed)
@@ -394,6 +395,7 @@ def test_pet_outfit_switch_is_atomic_and_restores_automatic_mode(qapp):
 def test_pet_outfit_sync_failure_rolls_back_settings_and_runtime(qapp):
     store = FailingSyncStore()
     settings = Settings(store)
+    settings.active_pet_id = 'snow_ferret'
     companion = FakeCompanion()
     instance = AppController(settings, companion=companion)
     assert instance.set_pet_outfit('snow_slope_skier') is True
@@ -413,6 +415,7 @@ def test_pet_outfit_sync_failure_rolls_back_settings_and_runtime(qapp):
 
 def test_async_pet_outfit_commits_only_latest_ready_request_once(qapp, monkeypatch):
     settings = Settings(MemoryStore())
+    settings.active_pet_id = 'snow_ferret'
     companion = FakeCompanion()
     repository = FakeOutfitRepository()
     instance = AppController(
@@ -458,6 +461,7 @@ def test_async_pet_outfit_commits_only_latest_ready_request_once(qapp, monkeypat
     assert len(build_calls) == 1
 def test_async_pet_outfit_failure_keeps_old_state_and_marks_entry_unavailable(qapp):
     settings = Settings(MemoryStore())
+    settings.active_pet_id = 'snow_ferret'
     companion = FakeCompanion()
     repository = FakeOutfitRepository()
     instance = AppController(
@@ -492,6 +496,7 @@ def test_async_pet_outfit_failure_keeps_old_state_and_marks_entry_unavailable(qa
 
 def test_surface_rejection_rolls_back_async_outfit_without_writing_settings(qapp):
     settings = Settings(MemoryStore())
+    settings.active_pet_id = 'snow_ferret'
     companion = FakeCompanion()
     repository = FakeOutfitRepository()
     surface = FakeOutfitSurface()
@@ -824,6 +829,7 @@ def test_quick_actions_are_saved_atomically(qapp):
 
 def test_missing_pet_rolls_back_persisted_selection(qapp):
     settings = Settings(MemoryStore())
+    settings.active_pet_id = 'snow_ferret'
     companion = FakeCompanion()
     instance = AppController(settings, companion=companion)
     failure = QSignalSpy(instance.operation_failed)

@@ -12,6 +12,7 @@ from PySide6.QtGui import QCursor
 
 from opencareyes.i18n import tr
 from opencareyes.application.status_presenter import StatusPresenter
+from opencareyes.domain.companion_actions import FISH_EVENTS, STROLL_KEYS
 from opencareyes.platform.window_geometry import ScreenRect
 
 
@@ -76,6 +77,23 @@ class CompanionRuntime:
         bubble.snooze_requested.connect(controller.snooze_break)
         bubble.skip_requested.connect(controller.skip_break)
         controller.break_tick.connect(bubble.set_break_countdown)
+        controller.break_tick.connect(self._on_break_tick)
+
+    def _on_break_tick(self, remaining: int, _total: int) -> None:
+        if not self._shutdown:
+            self._sync_break_hint(self._controller.state, remaining)
+
+    def _sync_break_hint(self, state, remaining: int | None = None) -> None:
+        set_hint = getattr(self._surface, 'set_break_hint', None)
+        if not callable(set_hint):
+            return
+        if self._bubble.is_rest_prompt_active:
+            set_hint('')
+            return
+        set_hint(StatusPresenter.next_break_text(
+            state, remaining=remaining, compact=True,
+            long_remaining=getattr(self._controller, 'long_break_remaining', None),
+        ))
 
     def attach_window_avoidance(self, service) -> None:
         '''Attach the platform service without leaking its callbacks into main.'''
@@ -155,6 +173,7 @@ class CompanionRuntime:
             self._sync_break_prompt(state, break_visual_suppressed)
 
         status = self._status_projector(state)
+        self._sync_break_hint(state)
         if not self._bubble.is_rest_prompt_active:
             self._bubble.set_status(status.headline, status.detail)
         self._bubble.set_break_countdown(
@@ -262,6 +281,11 @@ class CompanionRuntime:
             return
         if changed and reduced and self._started:
             self._stop_autonomous_action(complete=True)
+            if self._companion is not None and self._interaction_end is not None:
+                kind = self._companion.state.behavior.event_kind
+                if kind.startswith('item.') or kind in {'click', 'right_click', 'drag.release'}:
+                    self._interaction_kind = kind
+                    self._interaction_end.start(800)
             if self._cursor_timer is not None:
                 self._cursor_timer.stop()
             self._stop_window_avoidance(restore=False)
@@ -273,6 +297,8 @@ class CompanionRuntime:
         if self._shutdown:
             return
         self._shutdown = True
+        if hasattr(self._surface, 'set_break_hint'):
+            self._surface.set_break_hint('')
         self._last_break_semantic = None
         self._stop_window_avoidance(restore=False)
         self._stop_all_timers()
@@ -361,6 +387,7 @@ class CompanionRuntime:
             and state.breaks.phase != 'resting'
             and not self._motion_reduced
             and not self._surface.is_dragging
+            and not self._surface.underMouse()
             and not self._bubble.isVisible()
             and not bool(self._surface.property('contextMenuOpen'))
             and not bool(self._surface.property('autonomousMoving'))
@@ -387,7 +414,7 @@ class CompanionRuntime:
             reposition(self._surface)
 
     def dispatch_pet_event(self, kind: str, payload=None) -> bool:
-        if self._companion is None:
+        if self._companion is None or self._shutdown:
             return False
         semantic = {
             'drag_hold': 'drag.hold',
@@ -403,6 +430,10 @@ class CompanionRuntime:
         except (TypeError, ValueError):
             log.exception('Invalid semantic pet event was rejected')
             return False
+        # Choosing the same trick twice is a replay, even though its semantic
+        # event is unchanged. Keep cursor and timer updates idempotent.
+        if not changed and (semantic == 'click' or semantic.startswith('item.')):
+            changed = self._companion.state.behavior.event_kind == semantic
         if changed:
             self._surface.play_action(
                 self._companion.current_action.action_id,
@@ -412,7 +443,7 @@ class CompanionRuntime:
             action = self._companion.current_action
             manual = semantic in {'click', 'right_click', 'drag.release'} or semantic.startswith('item.')
             if (manual and self._interaction_end is not None
-                    and (action.loop or self._motion_reduced)):
+                    and (action.loop or len(action.frames) == 1 or self._motion_reduced)):
                 duration = sum(frame.duration_ms for frame in action.frames)
                 self._interaction_kind = semantic
                 self._interaction_end.start(max(300, min(5000, duration)))
@@ -459,6 +490,9 @@ class CompanionRuntime:
         if context_menu_changed is not None:
             context_menu_changed.connect(self._context_menu_changed)
         self._controller.pet_event_requested.connect(self.dispatch_pet_event)
+        interaction = getattr(self._controller, 'companion_interaction_requested', None)
+        if interaction is not None:
+            interaction.connect(self.interact)
         self._surface.pack_switched.connect(
             lambda _pet_id: self._controller.refresh_companion_presentation(
                 force=True
@@ -481,18 +515,23 @@ class CompanionRuntime:
     def interact(self, kind: str) -> bool:
         """Explicit play obeys the same reminder and safety arbitration as clicks."""
 
-        if kind not in {'click', 'item.play', 'item.stretch', 'item.wave'}:
-            return False
-        if self._shutdown or not self._surface.isVisible():
+        if (self._shutdown or not self._surface.isVisible()
+                or self._surface.is_dragging or self._companion is None):
             return False
         state = self._controller.state
         if (state.companion.suppressed_by or state.global_pause.active
+                or state.break_prompt.stage not in {'none', 'hidden'}
                 or state.breaks.phase == 'resting' or self._bubble.is_rest_prompt_active):
             return False
         action_id = {
             'click': 'click_reaction', 'item.play': 'play',
             'item.stretch': 'yawn', 'item.wave': 'rest_prompt',
-        }[kind]
+        }.get(kind)
+        if action_id is None:
+            action_id = FISH_EVENTS.get(kind)
+            if (not action_id or self._surface.pet_id != 'tide_whale'
+                    or self._companion.manifest.event_bindings.get(kind) != action_id):
+                return False
         has_action = getattr(self._surface, 'has_action', None)
         if callable(has_action) and not has_action(action_id):
             return False
@@ -569,10 +608,18 @@ class CompanionRuntime:
         )
 
     def _finish_pet_action(self, action_id: str) -> None:
-        if (self._companion is not None and action_id == 'look_cursor'
-                and self._companion.state.behavior.event_kind == 'cursor.near'):
+        if self._companion is None:
             return
-        if self._companion is None or not self._companion.complete_action(action_id):
+        event = self._companion.state.behavior.event_kind
+        if action_id == 'look_cursor' and event == 'cursor.near':
+            return
+        if action_id == 'drag_hold' and event == 'drag.hold' and self._surface.is_dragging:
+            return
+        # A non-looping sleep clip ends lying down. The rest session or the
+        # autonomous nap timer owns the wake-up, never the final image.
+        if action_id == 'sleep' and event in {'rest.sleep', 'autonomous.sleep', 'cursor.still'}:
+            return
+        if not self._companion.complete_action(action_id):
             return
         if self._interaction_end is not None:
             self._interaction_end.stop()
@@ -587,6 +634,13 @@ class CompanionRuntime:
 
     def _finish_autonomous_action(self) -> None:
         if self._companion is not None:
+            event = self._companion.state.behavior.event_kind
+            if not event.startswith('autonomous.'):
+                self._surface.setProperty('autonomousMoving', False)
+                return
+            if event == 'autonomous.sleep' and 'wake' in self._companion.manifest.actions:
+                self.dispatch_pet_event('autonomous.wake')
+                return
             action_id = self._companion.state.behavior.action_id
             if self._companion.complete_action(action_id):
                 self._surface.play_action(self._companion.current_action.action_id)
@@ -615,6 +669,7 @@ class CompanionRuntime:
             self._companion is None
             or self._surface.is_dragging
             or not self._surface.isVisible()
+            or self._surface.underMouse()
             or self._bubble.isVisible()
             or bool(self._surface.property('contextMenuOpen'))
             or self._motion_reduced
@@ -652,18 +707,27 @@ class CompanionRuntime:
                     distance = min(180, max(room_right, room_left))
                     direction = 1 if room_right >= room_left else -1
                     if distance > 0:
-                        end = QPoint(start)
-                        end.setX(start.x() + direction * distance)
+                        frames = self._companion.current_action.frames
+                        stroll = (self._companion.manifest.pet_id == 'tide_whale'
+                                  and len(frames) == STROLL_KEYS[-1])
+                        if stroll:
+                            distance = min(distance, round(self._surface.width() * .36))
+                        end = start + QPoint(direction * distance, 0)
                         self._surface.set_facing_direction(direction)
-                        self._autonomous_motion.setStartValue(start)
-                        self._autonomous_motion.setEndValue(end)
                         speed = max(
                             1.0,
                             float(self._companion.manifest.personality.walk_speed),
                         )
-                        self._autonomous_motion.setDuration(
-                            max(900, round(distance / speed * 1000))
-                        )
+                        if stroll:
+                            points = (start, start, end, end, start, start)
+                            self._autonomous_motion.setKeyValues([
+                                (key / STROLL_KEYS[-1], point)
+                                for key, point in zip(STROLL_KEYS, points, strict=True)
+                            ])
+                            self._autonomous_motion.setDuration(sum(f.duration_ms for f in frames))
+                        else:
+                            self._autonomous_motion.setKeyValues([(0., start), (1., end)])
+                            self._autonomous_motion.setDuration(max(900, round(distance / speed * 1000)))
                         self._surface.setProperty('autonomousMoving', True)
                         self._autonomous_motion.start()
                     else:
@@ -691,7 +755,10 @@ class CompanionRuntime:
                 self._companion.clear_event('cursor.still')
                 self._surface.play_action(self._companion.current_action.action_id)
                 self._controller.refresh_companion_presentation(force=True)
-        if bool(self._surface.property('autonomousMoving')):
+        event = self._companion.state.behavior.event_kind
+        if (bool(self._surface.property('autonomousMoving'))
+                or (event.startswith('autonomous.') and event != 'autonomous.idle')
+                or event.startswith('item.') or event in {'click', 'right_click', 'drag.release'}):
             self._set_cursor_interval(500)
             return
         state = self._controller.state
@@ -700,6 +767,20 @@ class CompanionRuntime:
                 or state.break_prompt.stage not in {'none', 'hidden'}
                 or self._companion.current_action.action_id == 'sleep'):
             self._set_cursor_interval(500)
+            return
+        # Turn-strip packs need their idle track to blink. Release the look
+        # after the pointer settles, without restarting idle on each poll.
+        still = now - self._last_cursor_motion
+        has_action = getattr(self._surface, 'has_action', None)
+        if still >= 1.6 and callable(has_action) and has_action('look_turn'):
+            if self._companion.state.behavior.event_kind == 'cursor.near':
+                self._surface.set_gaze_target(0, 0)
+                if still < 1.95:
+                    return
+                if self._companion.clear_event('cursor.near'):
+                    self._surface.play_action(self._companion.current_action.action_id)
+                    self._controller.refresh_companion_presentation(force=True)
+            self._set_cursor_interval(125)
             return
         self._set_cursor_interval(50)
         offset = position - self._surface.geometry().center()

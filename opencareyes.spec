@@ -71,8 +71,6 @@ a = Analysis(
     hiddenimports=[
         "PySide6.QtNetwork",
         "PySide6.QtSvg",
-        "astral",
-        "astral.sun",
         "darkdetect",
     ],
     hookspath=[],
@@ -82,6 +80,10 @@ a = Analysis(
         # Legacy controller type hints must not pull the retired scheduler
         # into the manual-only production executable.
         "opencareyes.core.scheduler",
+        # Only the retired scheduler queried Astral and its IANA time zones.
+        # The live clock uses Windows local time, including timezone changes.
+        "astral",
+        "tzdata",
         "pip",
         "pkg_resources",
         "pytest",
@@ -158,6 +160,13 @@ exe = EXE(
     a.datas,
     [],
     name=_app_name,
+    # Most DATA bytes are compressed PNGs. Store these directly so the one-file
+    # loader can copy them on launch. Keep compression for code and libraries.
+    cdict={
+        "DATA": False, "PYZ": False, "SYMLINK": False,
+        "EXTENSION": True, "BINARY": True, "EXECUTABLE": True,
+        "PYSOURCE": True, "PYMODULE": True, "SPLASH": True,
+    },
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,

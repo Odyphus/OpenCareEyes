@@ -49,15 +49,16 @@ from opencareyes.i18n import tr
 from opencareyes.application.status_presenter import StatusPresenter
 from opencareyes.ui.blue_light_page import BlueLightPage
 from opencareyes.ui.break_page import BreakPage
+from opencareyes.ui.companion_gallery import CompanionGallery
 from opencareyes.ui.focus_page import FocusPage
 from opencareyes.ui.widgets import (
-    Card, Disclosure, PageHeader, ScrollPage, first_state_value, format_duration,
+    Card, Disclosure, PageHeader, ScrollPage, first_state_value,
 )
 
 
 def companion_hint(pet_id: str) -> str:
     if pet_id == "tide_whale":
-        return tr("右键选「玩一会儿」，看小汐捧起饭团。")
+        return tr("右键选「玩一会儿」，看蓝色大肥鱼吃饭团。")
     if pet_id == "snow_ferret":
         return tr("右键选「玩一会儿」，看原版鼬鼬抛球。")
     return tr("动作与性格由当前官方宠物包定义。")
@@ -74,6 +75,7 @@ class FerretPreview(QWidget):
         self.setAccessibleName(tr('桌面伙伴预览'))
         self._preview_path = ''
         self._preview_pet_id = ''
+        self._surface = None
         self._preview_image = QImage()
         if asset_repository is not None:
             resource_ready = getattr(asset_repository, 'resource_ready', None)
@@ -99,6 +101,20 @@ class FerretPreview(QWidget):
             self._load_preview()
             self.update()
         self.setAccessibleName(tr('{0}预览', display_name or tr("桌面伙伴")))
+
+    def bind_surface(self, surface):
+        if surface is self._surface:
+            return
+        if self._surface is not None:
+            self._surface.pose_changed.disconnect(self._frame_changed)
+        self._surface = surface
+        if surface is not None:
+            surface.pose_changed.connect(self._frame_changed)
+        self.update()
+
+    def _frame_changed(self):
+        if self.isVisible():
+            self.update()
 
     def _load_preview(self) -> None:
         if (
@@ -146,6 +162,15 @@ class FerretPreview(QWidget):
             painter.setPen(QPen(QColor('#355056' if dark else '#C0D4CB'), 1.5))
             painter.drawLine(QPointF(window.center().x(), window.top()), QPointF(window.center().x(), window.bottom()))
             painter.drawLine(QPointF(window.left(), window.center().y()), QPointF(window.right(), window.center().y()))
+        surface = self._surface
+        if (surface is not None and surface.isVisible() and surface.has_asset_frame
+                and surface.pet_id == self._preview_pet_id):
+            side = min(area.width(), area.height())
+            painter.setRenderHint(QPainter.SmoothPixmapTransform)
+            surface.draw_current_frame(painter, QRectF(
+                area.center().x() - side / 2, area.center().y() - side / 2, side, side
+            ))
+            return
         if not self._preview_image.isNull():
             size = self._preview_image.size()
             scale = min(area.width() / size.width(), area.height() / size.height())
@@ -574,6 +599,9 @@ class CompanionHomePage(ScrollPage):
         self._hero_layout.addLayout(copy, 60)
         hero.body.addLayout(self._hero_layout)
         self.layout.addWidget(hero)
+        self._tricks = CompanionGallery(controller, featured=True)
+        self._tricks.open_all.connect(lambda: self.page_requested.emit('pet_actions'))
+        self.layout.addWidget(self._tricks)
 
         self._quick_card = Card(tr('常用工具'))
         self._quick_card.body.setContentsMargins(20, 14, 20, 14)
@@ -596,10 +624,9 @@ class CompanionHomePage(ScrollPage):
         more.setAccessibleName(tr('更多工具'))
         more.setPopupMode(QToolButton.InstantPopup)
         menu = QMenu(more)
-        for label, tool_id in ((tr('电脑状态'), 'system'), (tr('衣帽间'), 'wardrobe')):
-            menu.addAction(label).triggered.connect(
-                lambda _checked=False, selected=tool_id: controller.show_quick_tool(selected)
-            )
+        menu.addAction(tr('电脑状态')).triggered.connect(lambda: controller.show_quick_tool('system'))
+        self._wardrobe_shortcut = menu.addAction(tr('衣帽间'))
+        self._wardrobe_shortcut.triggered.connect(lambda: controller.show_quick_tool('wardrobe'))
         more.setMenu(menu)
         more.setObjectName('toolShortcut')
         more.setMinimumHeight(36)
@@ -670,21 +697,10 @@ class CompanionHomePage(ScrollPage):
             self._controller.pause_all(minutes=30)
 
     def _render_break_tick(self, remaining: int, _total: int = 0) -> None:
-        state = self._controller.state
-        presentation = StatusPresenter.project(state)
-        phase = first_state_value(state, 'breaks.phase', default='stopped')
-        if presentation.breaks.desired_enabled and not presentation.breaks.suppressed_by and not bool(first_state_value(state, 'breaks.paused', default=False)):
-            if phase == 'resting':
-                text = tr('本次休息剩余 {0}', format_duration(remaining))
-            elif phase == 'snoozed':
-                text = tr('已延后 · {0} 后提醒', format_duration(remaining))
-            elif phase == 'working':
-                text = tr('距离下次休息 {0}', format_duration(remaining))
-            else:
-                text = presentation.next_break_text
-        else:
-            text = presentation.next_break_text
-        self._next_break.setText(text)
+        self._next_break.setText(StatusPresenter.next_break_text(
+            self._controller.state, remaining=remaining,
+            long_remaining=getattr(self._controller, 'long_break_remaining', None),
+        ))
 
     def resizeEvent(self, event) -> None:
         super().resizeEvent(event)
@@ -746,6 +762,12 @@ class CompanionHomePage(ScrollPage):
             pet_name,
             pet_id=active_pet_id,
         )
+        self._tricks.render(state, active_pet_id)
+        fish = active_pet_id == 'tide_whale'
+        self._wardrobe_shortcut.setVisible(not fish)
+        surface = getattr(self._controller, 'companion_surface', None)
+        self._preview.bind_surface(surface if fish and isinstance(surface, QWidget)
+                                   and hasattr(surface, 'pose_changed') else None)
         presentation = StatusPresenter.project(state)
         resting = first_state_value(state, 'breaks.phase') == 'resting'
         can_enable = not presentation.breaks.desired_enabled and bool(first_state_value(state, 'capabilities.breaks_available', default=True))
@@ -852,6 +874,8 @@ class PetCatalogPage(ScrollPage):
         appearance.body.addLayout(countdown_row)
         self.layout.addWidget(appearance)
         self.layout.addWidget(self._wardrobe_card)
+        self._tricks = CompanionGallery(controller)
+        self.layout.addWidget(self._tricks)
 
         self.layout.addStretch()
         self._pet_combo.currentIndexChanged.connect(self._select_pet)
@@ -1088,9 +1112,20 @@ class PetCatalogPage(ScrollPage):
         rows = (self._wardrobe_model.rowCount() + columns - 1) // columns
         self._wardrobe_view.setFixedHeight(rows * cell_height + 4)
 
+    def show_section(self, name):
+        if name == 'actions' and self._active_pet_id == 'tide_whale':
+            QTimer.singleShot(0, self._focus_actions)
+
+    def _focus_actions(self):
+        self._tricks.show_all()
+        self.verticalScrollBar().setValue(self._tricks.y() - 12)
+
     def focus_wardrobe(self) -> None:
         '''Reveal the wardrobe and focus the effective or first outfit.'''
 
+        if self._active_pet_id == 'tide_whale':
+            self._focus_actions()
+            return
         self.ensureWidgetVisible(self._wardrobe_card, 0, 16)
         if not self._wardrobe_view.currentIndex().isValid():
             effective = str(
@@ -1300,6 +1335,8 @@ class PetCatalogPage(ScrollPage):
             first_state_value(state, 'pet_catalog.active_pet_id', default='')
         )
         self._active_pet_id = active
+        self._tricks.render(state, active)
+        self._wardrobe_card.setVisible(active != 'tide_whale')
         self._apply_wardrobe_state(
             getattr(state, 'pet_wardrobe', state)
         )

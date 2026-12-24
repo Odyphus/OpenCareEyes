@@ -171,7 +171,7 @@ def test_projects_active_rest_and_is_robust_to_compatible_missing_state():
             remaining=18,
             total=20,
         ),
-        break_cadence=BreakCadenceState(short_remaining=18),
+        break_cadence=BreakCadenceState(short_remaining=1200),
     )
 
     projected = StatusPresenter.project(resting)
@@ -184,3 +184,27 @@ def test_projects_active_rest_and_is_robust_to_compatible_missing_state():
     assert compatible.headline == "伙伴正在陪伴你"
     assert compatible.next_break_text == "休息提醒未开启"
     assert all(not effect.desired_enabled for effect in compatible.effects)
+
+
+@pytest.mark.parametrize("phase, seconds, expected", [
+    ("working", 62, "距离下次休息 1:02"),
+    ("working", 3605, "距离下次休息 1:00:05"),
+    ("resting", 18, "本次休息剩余 0:18"),
+    ("prompting", 0, "该休息一下了"),
+    ("snoozed", 299, "已延后 · 4:59 后提醒"),
+])
+def test_hover_uses_live_tick_instead_of_frozen_cadence(phase, seconds, expected):
+    state = _state(breaks=BreakState(enabled=True, phase=phase, remaining=300))
+    assert StatusPresenter.next_break_text(state, remaining=seconds, compact=True) == expected
+    paused = replace(state, global_pause=GlobalPauseState(active=True))
+    assert StatusPresenter.next_break_text(paused, remaining=seconds, compact=True) == "休息计时已暂停"
+
+
+def test_next_break_can_be_a_long_rest_before_the_next_short_rest():
+    state = _state(break_cadence=BreakCadenceState(
+        short_remaining=630, long_enabled=True, long_remaining=50,
+    ))
+    assert StatusPresenter.project(state).next_break_text == "距离下次休息 0:50"
+    assert StatusPresenter.next_break_text(
+        state, remaining=627, long_remaining=47, compact=True,
+    ) == "距离下次休息 0:47"

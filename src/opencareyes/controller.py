@@ -26,6 +26,7 @@ from .application.command_handlers import (
     DisplayCommands,
 )
 
+from opencareyes.config.defaults import DEFAULT_PET_ID
 from opencareyes.i18n import tr
 from opencareyes.application.effect_coordinator import EffectCoordinator
 from opencareyes.application.state_projector import StateProjector
@@ -199,6 +200,7 @@ class AppController(QObject):
     notification_requested = Signal(str, str)
     quick_tool_requested = Signal(str)
     pet_event_requested = Signal(str, object)
+    companion_interaction_requested = Signal(str)
 
     def __init__(
         self,
@@ -415,6 +417,13 @@ class AppController(QObject):
         return self._state
 
     @property
+    def long_break_remaining(self) -> int | None:
+        """Live cadence value for displays refreshed between state changes."""
+        if not self._state.break_cadence.long_enabled:
+            return None
+        return getattr(self._break_reminder, 'long_remaining', None)
+
+    @property
     def wardrobe_state(self) -> PetWardrobeState:
         return self._wardrobe_state
 
@@ -515,6 +524,11 @@ class AppController(QObject):
 
         self._companion_surface = surface
 
+    @property
+    def companion_surface(self):
+        """The desktop view, shared with the visible home preview."""
+        return self._companion_surface
+
     def report_wardrobe_surface_failure(
         self,
         outfit_id: str,
@@ -524,7 +538,7 @@ class AppController(QObject):
 
         if self._in_transaction:
             return
-        pet_id = str(getattr(self._settings, 'active_pet_id', 'snow_ferret'))
+        pet_id = str(getattr(self._settings, 'active_pet_id', DEFAULT_PET_ID))
         if outfit_id:
             self._unavailable_outfits.add((pet_id, str(outfit_id)))
         self._wardrobe_error = str(message) or (
@@ -2637,7 +2651,7 @@ class AppController(QObject):
             entries = () if active_entry is None else (active_entry,)
             self._pet_catalog_entries = entries
         active_pet_id = str(
-            getattr(self._settings, 'active_pet_id', 'snow_ferret')
+            getattr(self._settings, 'active_pet_id', DEFAULT_PET_ID)
         )
         return PetCatalogState(
             available_pets=entries,
@@ -2650,7 +2664,7 @@ class AppController(QObject):
     def _project_pet_wardrobe(self) -> PetWardrobeState:
         manifest = getattr(self._companion, 'manifest', None)
         outfits = getattr(manifest, 'outfits', {})
-        pet_id = str(getattr(self._settings, 'active_pet_id', 'snow_ferret'))
+        pet_id = str(getattr(self._settings, 'active_pet_id', DEFAULT_PET_ID))
         entries = tuple(
             PetOutfitEntryState(
                 outfit_id=str(getattr(outfit, 'outfit_id', outfit_id)),
@@ -2709,7 +2723,7 @@ class AppController(QObject):
         reasons = list(dict.fromkeys(reasons))
         enabled = bool(getattr(self._settings, 'companion_enabled', True))
         return AppPetState(
-            pet_id=str(getattr(runtime, 'pet_id', 'snow_ferret')),
+            pet_id=str(getattr(runtime, 'pet_id', DEFAULT_PET_ID)),
             outfit_id=str(getattr(runtime, 'outfit_id', '')),
             enabled=enabled,
             visible=(

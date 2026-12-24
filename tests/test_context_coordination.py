@@ -129,6 +129,25 @@ def _runtime(settings=None):
     return coordinator, sensor, effects, reminder
 
 
+def test_resume_hint_only_appears_for_a_suspended_enabled_feature():
+    from opencareyes.application.status_presenter import StatusPresenter
+
+    settings = _settings(filter_enabled=False, dimmer_enabled=False, break_enabled=False)
+    effects = EffectCoordinator(settings, focus_mode=FakeToggle())
+    assert effects.state.dimmer.resume_condition == ""
+    assert effects.state.focus.resume_condition == ""
+    coordinator = ContextCoordinator(settings, StartupFullscreenSensor(), effects)
+    try:
+        coordinator.start()
+        projected = StatusPresenter.project(SimpleNamespace(effective_policy=effects.state))
+        assert projected.focus.resume_condition == "退出全屏后 2 秒恢复"
+        assert projected.dimmer.status_text == "未开启"
+        assert projected.dimmer.resume_condition == ""
+        assert projected.breaks.resume_condition == ""
+    finally:
+        coordinator.stop()
+
+
 def test_initial_fullscreen_sample_never_flashes_focus_overlay():
     settings = _settings(
         filter_enabled=False,

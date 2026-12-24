@@ -145,8 +145,8 @@ def _format_duration(seconds: object) -> str:
         return "--"
     if value >= 3600:
         hours, remainder = divmod(value, 3600)
-        minutes = remainder // 60
-        return tr('{0} 小时 {1} 分', hours, minutes) if minutes else tr('{0} 小时', hours)
+        minutes, seconds = divmod(remainder, 60)
+        return f"{hours}:{minutes:02d}:{seconds:02d}"
     minutes, secs = divmod(value, 60)
     return f"{minutes}:{secs:02d}"
 
@@ -175,11 +175,7 @@ class StatusPresenter:
             (item.resume_condition for item in effects if item.resume_condition),
             "",
         )
-        next_break_text = cls._next_break_text(
-            state,
-            breaks_status,
-            global_pause=global_pause,
-        )
+        next_break_text = cls.next_break_text(state, breaks_status)
         headline, detail = cls._companion_copy(
             state,
             breaks_status=breaks_status,
@@ -251,7 +247,9 @@ class StatusPresenter:
         if feature_id == "filter" and desired and hdr_active:
             reasons = _unique_reasons((*reasons, "hdr_active"))
             effective = False
-        if reasons and not resume:
+        if not desired or not reasons:
+            resume = ""
+        elif not resume:
             resume = _inferred_resume_condition(reasons)
 
         preference_text = tr("开启") if desired else tr("关闭")
@@ -309,25 +307,24 @@ class StatusPresenter:
             resume = tr("等待手动恢复")
         return tr('全局暂停中，{0}', resume), resume
 
-    @staticmethod
-    def _next_break_text(
+    @classmethod
+    def next_break_text(
+        cls,
         state: object,
-        status: FeatureStatusPresentation,
+        status: FeatureStatusPresentation | None = None,
         *,
-        global_pause: bool,
+        remaining: int | None = None,
+        long_remaining: int | None = None,
+        compact: bool = False,
     ) -> str:
+        """Use the current tick when available. Cadence freezes during a rest or snooze."""
+        status = status or cls._feature_status(state, "breaks")
         phase = str(_read(state, "breaks.phase", "stopped") or "stopped")
-        remaining = _read(state, "break_cadence.short_remaining", _MISSING)
-        if remaining is _MISSING or (
-            not remaining and _read(state, "breaks.remaining", 0)
-        ):
-            remaining = _read(state, "breaks.remaining", 0)
         if not status.desired_enabled:
             return tr("休息提醒未开启")
-        if phase == "resting":
-            return tr('本次休息剩余 {0}', _format_duration(remaining))
-        if phase == "prompting":
-            return tr("该休息一下了")
+        global_pause = bool(_read(state, "global_pause.active", False))
+        if compact and (global_pause or status.suppressed_by):
+            return tr("休息计时已暂停")
         if global_pause:
             return tr("休息计时已暂停 · 恢复后继续")
         if status.suppressed_by:
@@ -335,6 +332,21 @@ class StatusPresenter:
             return tr('休息计时已暂停 · {0}', suffix)
         if bool(_read(state, "breaks.paused", False)):
             return tr("休息计时已暂停")
+        if phase == "prompting":
+            return tr("该休息一下了")
+        if remaining is None:
+            remaining = _read(state, "breaks.remaining", 0)
+            if phase == "working":
+                remaining = _read(state, "break_cadence.short_remaining", 0) or remaining
+        if phase == "resting":
+            return tr('本次休息剩余 {0}', _format_duration(remaining))
+        if phase == "snoozed":
+            return tr('已延后 · {0} 后提醒', _format_duration(remaining))
+        if phase == "working" and _read(state, "break_cadence.long_enabled", False):
+            if long_remaining is None:
+                long_remaining = _read(state, "break_cadence.long_remaining", None)
+            if long_remaining is not None:
+                remaining = min(int(remaining or 0), int(long_remaining))
         if int(remaining or 0) <= 0:
             return tr("正在准备下一次休息")
         return tr('距离下次休息 {0}', _format_duration(remaining))

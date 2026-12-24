@@ -1,11 +1,11 @@
 {
-  "schema_version": 3,
+  "schema_version": 4,
   "pet_id": "tide_whale",
-  "display_name": "小汐 · 蓝鲸",
-  "pack_version": "1.0.0",
-  "min_app_version": "0.10.0b15",
-  "author": "OpenCareEyes Contributors",
-  "license": "Apache-2.0",
+  "display_name": "蓝色大肥鱼",
+  "pack_version": "2.0.0",
+  "min_app_version": "0.10.0b17",
+  "author": "YunYueSama",
+  "license": "大肥鱼项目署名许可 1.0",
   "canvas_size": [
     192,
     192
@@ -32,17 +32,526 @@
       "loop": true,
       "frames": [
         {
-          "path": "poses/idle.png",
-          "duration_ms": 3200
+          "path": "sprites/idle-0.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 4000
+        },
+        {
+          "path": "sprites/idle-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 65
+        },
+        {
+          "path": "sprites/idle-0.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/idle-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 85
+        },
+        {
+          "path": "sprites/idle-0.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 95
+        },
+        {
+          "path": "sprites/idle-0.png",
+          "source_rect": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 95
+        },
+        {
+          "path": "sprites/idle-0.png",
+          "source_rect": [
+            512,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 110
+        },
+        {
+          "path": "sprites/idle-0.png",
+          "source_rect": [
+            1024,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 145
+        },
+        {
+          "path": "sprites/idle-0.png",
+          "source_rect": [
+            512,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 115
+        },
+        {
+          "path": "sprites/idle-0.png",
+          "source_rect": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 95
+        },
+        {
+          "path": "sprites/idle-0.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 80
+        },
+        {
+          "path": "sprites/idle-0.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 5500
+        },
+        {
+          "path": "sprites/idle-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 65
+        },
+        {
+          "path": "sprites/idle-0.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/idle-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 85
+        },
+        {
+          "path": "sprites/idle-0.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 4100
+        },
+        {
+          "path": "sprites/idle-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 65
+        },
+        {
+          "path": "sprites/idle-0.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/idle-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 85
+        },
+        {
+          "path": "sprites/idle-0.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 110
+        },
+        {
+          "path": "sprites/idle-0.png",
+          "source_rect": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 135
+        },
+        {
+          "path": "sprites/idle-0.png",
+          "source_rect": [
+            512,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 165
+        },
+        {
+          "path": "sprites/idle-0.png",
+          "source_rect": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 105
+        },
+        {
+          "path": "sprites/idle-0.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 95
+        },
+        {
+          "path": "sprites/idle-0.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 6400
+        },
+        {
+          "path": "sprites/idle-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 65
+        },
+        {
+          "path": "sprites/idle-0.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/idle-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 85
+        },
+        {
+          "path": "sprites/idle-0.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 4900
+        },
+        {
+          "path": "sprites/idle-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 65
+        },
+        {
+          "path": "sprites/idle-0.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/idle-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 85
+        },
+        {
+          "path": "sprites/idle-0.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 95
+        },
+        {
+          "path": "sprites/idle-0.png",
+          "source_rect": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 95
+        },
+        {
+          "path": "sprites/idle-0.png",
+          "source_rect": [
+            512,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 110
+        },
+        {
+          "path": "sprites/idle-0.png",
+          "source_rect": [
+            1024,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 145
+        },
+        {
+          "path": "sprites/idle-0.png",
+          "source_rect": [
+            512,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 115
+        },
+        {
+          "path": "sprites/idle-0.png",
+          "source_rect": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 95
+        },
+        {
+          "path": "sprites/idle-0.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 80
         }
-      ]
+      ],
+      "static_frame": 0
     },
-    "sleep": {
+    "look_turn": {
+      "loop": false,
+      "frames": [
+        {
+          "path": "sprites/look_turn-0.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/look_turn-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/look_turn-0.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/look_turn-0.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/look_turn-0.png",
+          "source_rect": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/look_turn-0.png",
+          "source_rect": [
+            512,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/look_turn-0.png",
+          "source_rect": [
+            1024,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/look_turn-0.png",
+          "source_rect": [
+            1536,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/look_turn-1.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        }
+      ],
+      "static_frame": 0
+    },
+    "look_cursor": {
       "loop": true,
       "frames": [
         {
-          "path": "poses/sleep.png",
-          "duration_ms": 3200
+          "path": "sprites/look_turn-0.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/look_turn-0.png",
+          "source_rect": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/look_turn-1.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 50
         }
       ]
     },
@@ -50,119 +559,4271 @@
       "loop": true,
       "frames": [
         {
-          "path": "poses/move.png",
-          "duration_ms": 640
-        }
-      ]
-    },
-    "look_cursor": {
-      "loop": true,
-      "frames": [
-        {
-          "path": "poses/look_cursor.png",
-          "duration_ms": 1200
-        }
-      ]
-    },
-    "click_reaction": {
-      "loop": false,
-      "frames": [
-        {
-          "path": "poses/click_reaction.png",
-          "duration_ms": 990
+          "path": "sprites/move-0.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 50
         },
         {
-          "path": "poses/idle.png",
-          "duration_ms": 160
+          "path": "sprites/move-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/move-0.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/move-0.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/move-0.png",
+          "source_rect": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/move-0.png",
+          "source_rect": [
+            512,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/move-0.png",
+          "source_rect": [
+            1024,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/move-0.png",
+          "source_rect": [
+            1536,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/move-1.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/move-1.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/move-1.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/move-1.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/move-1.png",
+          "source_rect": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/move-1.png",
+          "source_rect": [
+            512,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/move-1.png",
+          "source_rect": [
+            1024,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/move-1.png",
+          "source_rect": [
+            1536,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/move-2.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/move-2.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/move-2.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/move-2.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/move-2.png",
+          "source_rect": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/move-2.png",
+          "source_rect": [
+            512,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/move-2.png",
+          "source_rect": [
+            1024,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/move-2.png",
+          "source_rect": [
+            1536,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/move-3.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/move-0.png",
+          "source_rect": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/move-0.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/move-0.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/move-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/move-0.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/move-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/move-0.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/move-0.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/move-0.png",
+          "source_rect": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/move-0.png",
+          "source_rect": [
+            512,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/move-0.png",
+          "source_rect": [
+            1024,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/move-0.png",
+          "source_rect": [
+            1536,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/move-1.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/move-1.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/move-1.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/move-1.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/move-1.png",
+          "source_rect": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/move-1.png",
+          "source_rect": [
+            512,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/move-1.png",
+          "source_rect": [
+            1024,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/move-1.png",
+          "source_rect": [
+            1536,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/move-2.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/move-2.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/move-2.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/move-2.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/move-2.png",
+          "source_rect": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/move-2.png",
+          "source_rect": [
+            512,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/move-2.png",
+          "source_rect": [
+            1024,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/move-2.png",
+          "source_rect": [
+            1536,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/move-3.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/move-0.png",
+          "source_rect": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/move-0.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/move-0.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/move-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/move-0.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 50
         }
-      ]
+      ],
+      "static_frame": 0
     },
     "drag_hold": {
-      "loop": true,
-      "frames": [
-        {
-          "path": "poses/drag_hold.png",
-          "duration_ms": 700
-        }
-      ]
-    },
-    "drag_release": {
       "loop": false,
       "frames": [
         {
-          "path": "poses/drag_release.png",
-          "duration_ms": 520
+          "path": "sprites/drag_hold-0.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 50
         },
         {
-          "path": "poses/idle.png",
-          "duration_ms": 160
+          "path": "sprites/drag_hold-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/drag_hold-0.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/drag_hold-0.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/drag_hold-0.png",
+          "source_rect": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/drag_hold-0.png",
+          "source_rect": [
+            512,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 50
         }
-      ]
+      ],
+      "static_frame": 5
     },
-    "right_click_reaction": {
+    "sleep": {
       "loop": false,
       "frames": [
         {
-          "path": "poses/right_click_reaction.png",
-          "duration_ms": 740
+          "path": "sprites/sleep-0.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 130
         },
         {
-          "path": "poses/idle.png",
-          "duration_ms": 160
-        }
-      ]
-    },
-    "rest_prompt": {
-      "loop": false,
-      "frames": [
-        {
-          "path": "poses/rest_prompt.png",
-          "duration_ms": 1540
+          "path": "sprites/sleep-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 155
         },
         {
-          "path": "poses/idle.png",
-          "duration_ms": 160
-        }
-      ]
-    },
-    "play": {
-      "loop": false,
-      "frames": [
-        {
-          "path": "poses/play.png",
-          "duration_ms": 2100
+          "path": "sprites/sleep-0.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 195
         },
         {
-          "path": "poses/idle.png",
-          "duration_ms": 160
+          "path": "sprites/sleep-0.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 135
+        },
+        {
+          "path": "sprites/sleep-0.png",
+          "source_rect": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 125
+        },
+        {
+          "path": "sprites/sleep-0.png",
+          "source_rect": [
+            512,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 135
+        },
+        {
+          "path": "sprites/sleep-0.png",
+          "source_rect": [
+            1024,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 165
+        },
+        {
+          "path": "sprites/sleep-0.png",
+          "source_rect": [
+            1536,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 145
+        },
+        {
+          "path": "sprites/sleep-1.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 130
+        },
+        {
+          "path": "sprites/sleep-1.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 115
+        },
+        {
+          "path": "sprites/sleep-1.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 110
+        },
+        {
+          "path": "sprites/sleep-1.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 110
+        },
+        {
+          "path": "sprites/sleep-1.png",
+          "source_rect": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 110
+        },
+        {
+          "path": "sprites/sleep-1.png",
+          "source_rect": [
+            512,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 115
+        },
+        {
+          "path": "sprites/sleep-1.png",
+          "source_rect": [
+            1024,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 140
+        },
+        {
+          "path": "sprites/sleep-1.png",
+          "source_rect": [
+            1536,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 395
         }
-      ]
+      ],
+      "static_frame": 15
     },
     "yawn": {
       "loop": false,
       "frames": [
         {
-          "path": "poses/yawn.png",
-          "duration_ms": 1280
+          "path": "sprites/yawn-0.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 65
         },
         {
-          "path": "poses/idle.png",
-          "duration_ms": 160
+          "path": "sprites/yawn-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 130
+        },
+        {
+          "path": "sprites/yawn-0.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 105
+        },
+        {
+          "path": "sprites/yawn-0.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 350
+        },
+        {
+          "path": "sprites/yawn-0.png",
+          "source_rect": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 135
+        },
+        {
+          "path": "sprites/yawn-0.png",
+          "source_rect": [
+            512,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 110
+        },
+        {
+          "path": "sprites/yawn-0.png",
+          "source_rect": [
+            1024,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 165
+        },
+        {
+          "path": "sprites/yawn-0.png",
+          "source_rect": [
+            1536,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 90
         }
-      ]
+      ],
+      "static_frame": 3
+    },
+    "curtsy": {
+      "loop": false,
+      "frames": [
+        {
+          "path": "sprites/curtsy-0.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 60
+        },
+        {
+          "path": "sprites/curtsy-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 95
+        },
+        {
+          "path": "sprites/curtsy-0.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 150
+        },
+        {
+          "path": "sprites/curtsy-0.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 100
+        },
+        {
+          "path": "sprites/curtsy-0.png",
+          "source_rect": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 120
+        },
+        {
+          "path": "sprites/curtsy-0.png",
+          "source_rect": [
+            512,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 100
+        },
+        {
+          "path": "sprites/curtsy-0.png",
+          "source_rect": [
+            1024,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 210
+        },
+        {
+          "path": "sprites/curtsy-0.png",
+          "source_rect": [
+            1536,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 120
+        },
+        {
+          "path": "sprites/curtsy-1.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 145
+        },
+        {
+          "path": "sprites/curtsy-0.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 75
+        }
+      ],
+      "static_frame": 6
+    },
+    "hum": {
+      "loop": false,
+      "frames": [
+        {
+          "path": "sprites/hum-0.png",
+          "source_rect": [
+            0,
+            0,
+            384,
+            384
+          ],
+          "duration_ms": 70
+        },
+        {
+          "path": "sprites/hum-0.png",
+          "source_rect": [
+            384,
+            0,
+            384,
+            384
+          ],
+          "duration_ms": 140
+        },
+        {
+          "path": "sprites/hum-0.png",
+          "source_rect": [
+            768,
+            0,
+            384,
+            384
+          ],
+          "duration_ms": 210
+        },
+        {
+          "path": "sprites/hum-0.png",
+          "source_rect": [
+            1152,
+            0,
+            384,
+            384
+          ],
+          "duration_ms": 155
+        },
+        {
+          "path": "sprites/hum-0.png",
+          "source_rect": [
+            0,
+            384,
+            384,
+            384
+          ],
+          "duration_ms": 170
+        },
+        {
+          "path": "sprites/hum-0.png",
+          "source_rect": [
+            384,
+            384,
+            384,
+            384
+          ],
+          "duration_ms": 170
+        },
+        {
+          "path": "sprites/hum-0.png",
+          "source_rect": [
+            768,
+            384,
+            384,
+            384
+          ],
+          "duration_ms": 255
+        },
+        {
+          "path": "sprites/hum-0.png",
+          "source_rect": [
+            1152,
+            384,
+            384,
+            384
+          ],
+          "duration_ms": 170
+        },
+        {
+          "path": "sprites/hum-1.png",
+          "source_rect": [
+            0,
+            0,
+            384,
+            384
+          ],
+          "duration_ms": 170
+        },
+        {
+          "path": "sprites/hum-1.png",
+          "source_rect": [
+            384,
+            0,
+            384,
+            384
+          ],
+          "duration_ms": 160
+        },
+        {
+          "path": "sprites/hum-1.png",
+          "source_rect": [
+            768,
+            0,
+            384,
+            384
+          ],
+          "duration_ms": 150
+        },
+        {
+          "path": "sprites/hum-1.png",
+          "source_rect": [
+            1152,
+            0,
+            384,
+            384
+          ],
+          "duration_ms": 225
+        },
+        {
+          "path": "sprites/hum-1.png",
+          "source_rect": [
+            0,
+            384,
+            384,
+            384
+          ],
+          "duration_ms": 150
+        },
+        {
+          "path": "sprites/hum-1.png",
+          "source_rect": [
+            384,
+            384,
+            384,
+            384
+          ],
+          "duration_ms": 150
+        },
+        {
+          "path": "sprites/hum-1.png",
+          "source_rect": [
+            768,
+            384,
+            384,
+            384
+          ],
+          "duration_ms": 150
+        }
+      ],
+      "static_frame": 6
+    },
+    "proud": {
+      "loop": false,
+      "frames": [
+        {
+          "path": "sprites/proud-0.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 65
+        },
+        {
+          "path": "sprites/proud-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 120
+        },
+        {
+          "path": "sprites/proud-0.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 105
+        },
+        {
+          "path": "sprites/proud-0.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 440
+        },
+        {
+          "path": "sprites/proud-0.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 100
+        },
+        {
+          "path": "sprites/proud-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 110
+        },
+        {
+          "path": "sprites/proud-0.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 70
+        }
+      ],
+      "static_frame": 3
+    },
+    "click_reaction": {
+      "loop": false,
+      "frames": [
+        {
+          "path": "sprites/click_reaction-0.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 60
+        },
+        {
+          "path": "sprites/click_reaction-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 90
+        },
+        {
+          "path": "sprites/click_reaction-0.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 100
+        },
+        {
+          "path": "sprites/click_reaction-0.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 95
+        },
+        {
+          "path": "sprites/click_reaction-0.png",
+          "source_rect": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 390
+        },
+        {
+          "path": "sprites/click_reaction-0.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 115
+        },
+        {
+          "path": "sprites/click_reaction-0.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 100
+        },
+        {
+          "path": "sprites/click_reaction-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 85
+        },
+        {
+          "path": "sprites/click_reaction-0.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 60
+        }
+      ],
+      "static_frame": 4
+    },
+    "right_click_reaction": {
+      "loop": false,
+      "frames": [
+        {
+          "path": "sprites/right_click_reaction-0.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 55
+        },
+        {
+          "path": "sprites/right_click_reaction-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 75
+        },
+        {
+          "path": "sprites/right_click_reaction-0.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 85
+        },
+        {
+          "path": "sprites/right_click_reaction-0.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 95
+        },
+        {
+          "path": "sprites/right_click_reaction-0.png",
+          "source_rect": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 320
+        },
+        {
+          "path": "sprites/right_click_reaction-0.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 95
+        },
+        {
+          "path": "sprites/right_click_reaction-0.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 110
+        },
+        {
+          "path": "sprites/right_click_reaction-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 100
+        },
+        {
+          "path": "sprites/right_click_reaction-0.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 65
+        }
+      ],
+      "static_frame": 4
+    },
+    "rest_prompt": {
+      "loop": false,
+      "frames": [
+        {
+          "path": "sprites/rest_prompt-0.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 80
+        },
+        {
+          "path": "sprites/rest_prompt-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 70
+        },
+        {
+          "path": "sprites/rest_prompt-0.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 65
+        },
+        {
+          "path": "sprites/rest_prompt-0.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 135
+        },
+        {
+          "path": "sprites/rest_prompt-0.png",
+          "source_rect": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 65
+        },
+        {
+          "path": "sprites/rest_prompt-0.png",
+          "source_rect": [
+            512,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 130
+        },
+        {
+          "path": "sprites/rest_prompt-0.png",
+          "source_rect": [
+            1024,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 65
+        },
+        {
+          "path": "sprites/rest_prompt-0.png",
+          "source_rect": [
+            1536,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 135
+        },
+        {
+          "path": "sprites/rest_prompt-1.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 65
+        },
+        {
+          "path": "sprites/rest_prompt-1.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 70
+        },
+        {
+          "path": "sprites/rest_prompt-1.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 155
+        },
+        {
+          "path": "sprites/rest_prompt-1.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 100
+        }
+      ],
+      "static_frame": 5
+    },
+    "dance": {
+      "loop": false,
+      "frames": [
+        {
+          "path": "sprites/dance-0.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 80
+        },
+        {
+          "path": "sprites/dance-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 80
+        },
+        {
+          "path": "sprites/dance-0.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 80
+        },
+        {
+          "path": "sprites/dance-0.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 85
+        },
+        {
+          "path": "sprites/dance-0.png",
+          "source_rect": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 170
+        },
+        {
+          "path": "sprites/dance-0.png",
+          "source_rect": [
+            512,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 85
+        },
+        {
+          "path": "sprites/dance-0.png",
+          "source_rect": [
+            1024,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 85
+        },
+        {
+          "path": "sprites/dance-0.png",
+          "source_rect": [
+            1536,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 170
+        },
+        {
+          "path": "sprites/dance-1.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 85
+        },
+        {
+          "path": "sprites/dance-1.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 85
+        },
+        {
+          "path": "sprites/dance-1.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 85
+        },
+        {
+          "path": "sprites/dance-1.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 190
+        },
+        {
+          "path": "sprites/dance-1.png",
+          "source_rect": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 140
+        }
+      ],
+      "static_frame": 5
+    },
+    "jump": {
+      "loop": false,
+      "frames": [
+        {
+          "path": "sprites/jump-0.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 65
+        },
+        {
+          "path": "sprites/jump-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 85
+        },
+        {
+          "path": "sprites/jump-0.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/jump-0.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/jump-0.png",
+          "source_rect": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/jump-0.png",
+          "source_rect": [
+            512,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/jump-0.png",
+          "source_rect": [
+            1024,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/jump-0.png",
+          "source_rect": [
+            1536,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/jump-1.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 65
+        },
+        {
+          "path": "sprites/jump-1.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 65
+        },
+        {
+          "path": "sprites/jump-1.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 95
+        },
+        {
+          "path": "sprites/jump-1.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 50
+        },
+        {
+          "path": "sprites/jump-1.png",
+          "source_rect": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 60
+        },
+        {
+          "path": "sprites/jump-1.png",
+          "source_rect": [
+            512,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 110
+        },
+        {
+          "path": "sprites/jump-1.png",
+          "source_rect": [
+            1024,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 120
+        },
+        {
+          "path": "sprites/jump-1.png",
+          "source_rect": [
+            1536,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 180
+        }
+      ],
+      "static_frame": 8
+    },
+    "peek": {
+      "loop": false,
+      "frames": [
+        {
+          "path": "sprites/peek-0.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 180
+        },
+        {
+          "path": "sprites/peek-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 570
+        },
+        {
+          "path": "sprites/peek-0.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 180
+        },
+        {
+          "path": "sprites/peek-0.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 220
+        },
+        {
+          "path": "sprites/peek-0.png",
+          "source_rect": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 180
+        }
+      ],
+      "static_frame": 1
     },
     "edge_paw": {
       "loop": false,
       "frames": [
         {
-          "path": "poses/edge_paw.png",
-          "duration_ms": 1060
+          "path": "sprites/edge_paw-0.png",
+          "source_rect": [
+            0,
+            0,
+            384,
+            384
+          ],
+          "duration_ms": 70
         },
         {
-          "path": "poses/idle.png",
+          "path": "sprites/edge_paw-0.png",
+          "source_rect": [
+            384,
+            0,
+            384,
+            384
+          ],
+          "duration_ms": 140
+        },
+        {
+          "path": "sprites/edge_paw-0.png",
+          "source_rect": [
+            768,
+            0,
+            384,
+            384
+          ],
+          "duration_ms": 140
+        },
+        {
+          "path": "sprites/edge_paw-0.png",
+          "source_rect": [
+            1152,
+            0,
+            384,
+            384
+          ],
+          "duration_ms": 210
+        },
+        {
+          "path": "sprites/edge_paw-0.png",
+          "source_rect": [
+            0,
+            384,
+            384,
+            384
+          ],
+          "duration_ms": 160
+        },
+        {
+          "path": "sprites/edge_paw-0.png",
+          "source_rect": [
+            384,
+            384,
+            384,
+            384
+          ],
+          "duration_ms": 160
+        },
+        {
+          "path": "sprites/edge_paw-0.png",
+          "source_rect": [
+            768,
+            384,
+            384,
+            384
+          ],
+          "duration_ms": 160
+        },
+        {
+          "path": "sprites/edge_paw-0.png",
+          "source_rect": [
+            1152,
+            384,
+            384,
+            384
+          ],
           "duration_ms": 160
         }
-      ]
+      ],
+      "static_frame": 3
+    },
+    "nap": {
+      "loop": false,
+      "frames": [
+        {
+          "path": "sprites/sleep-0.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 130
+        },
+        {
+          "path": "sprites/sleep-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 155
+        },
+        {
+          "path": "sprites/sleep-0.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 195
+        },
+        {
+          "path": "sprites/sleep-0.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 135
+        },
+        {
+          "path": "sprites/sleep-0.png",
+          "source_rect": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 125
+        },
+        {
+          "path": "sprites/sleep-0.png",
+          "source_rect": [
+            512,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 135
+        },
+        {
+          "path": "sprites/sleep-0.png",
+          "source_rect": [
+            1024,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 165
+        },
+        {
+          "path": "sprites/sleep-0.png",
+          "source_rect": [
+            1536,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 145
+        },
+        {
+          "path": "sprites/sleep-1.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 130
+        },
+        {
+          "path": "sprites/sleep-1.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 115
+        },
+        {
+          "path": "sprites/sleep-1.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 110
+        },
+        {
+          "path": "sprites/sleep-1.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 110
+        },
+        {
+          "path": "sprites/sleep-1.png",
+          "source_rect": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 110
+        },
+        {
+          "path": "sprites/sleep-1.png",
+          "source_rect": [
+            512,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 115
+        },
+        {
+          "path": "sprites/sleep-1.png",
+          "source_rect": [
+            1024,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 140
+        },
+        {
+          "path": "sprites/sleep-1.png",
+          "source_rect": [
+            1536,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 1250
+        },
+        {
+          "path": "sprites/sleep-1.png",
+          "source_rect": [
+            1536,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 80
+        },
+        {
+          "path": "sprites/sleep-1.png",
+          "source_rect": [
+            1024,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 85
+        },
+        {
+          "path": "sprites/sleep-1.png",
+          "source_rect": [
+            512,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 90
+        },
+        {
+          "path": "sprites/sleep-1.png",
+          "source_rect": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 90
+        },
+        {
+          "path": "sprites/sleep-1.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 90
+        },
+        {
+          "path": "sprites/sleep-1.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 95
+        },
+        {
+          "path": "sprites/sleep-1.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 95
+        },
+        {
+          "path": "sprites/sleep-1.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 100
+        },
+        {
+          "path": "sprites/sleep-0.png",
+          "source_rect": [
+            1536,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 100
+        },
+        {
+          "path": "sprites/sleep-0.png",
+          "source_rect": [
+            1024,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 105
+        },
+        {
+          "path": "sprites/sleep-0.png",
+          "source_rect": [
+            512,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 110
+        },
+        {
+          "path": "sprites/sleep-0.png",
+          "source_rect": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 130
+        },
+        {
+          "path": "sprites/sleep-0.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 135
+        },
+        {
+          "path": "sprites/sleep-0.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 150
+        }
+      ],
+      "static_frame": 15
+    },
+    "think": {
+      "loop": false,
+      "frames": [
+        {
+          "path": "sprites/think-0.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 100
+        },
+        {
+          "path": "sprites/think-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 110
+        },
+        {
+          "path": "sprites/think-0.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 140
+        },
+        {
+          "path": "sprites/think-0.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 300
+        },
+        {
+          "path": "sprites/think-0.png",
+          "source_rect": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 95
+        },
+        {
+          "path": "sprites/think-0.png",
+          "source_rect": [
+            512,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 900
+        }
+      ],
+      "static_frame": 3
+    },
+    "dictionary": {
+      "loop": false,
+      "frames": [
+        {
+          "path": "sprites/dictionary-0.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 80
+        },
+        {
+          "path": "sprites/dictionary-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 140
+        },
+        {
+          "path": "sprites/dictionary-0.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 160
+        },
+        {
+          "path": "sprites/dictionary-0.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 900
+        }
+      ],
+      "static_frame": 3
+    },
+    "review": {
+      "loop": false,
+      "frames": [
+        {
+          "path": "sprites/review-0.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 110
+        },
+        {
+          "path": "sprites/review-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 150
+        },
+        {
+          "path": "sprites/review-0.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 265
+        },
+        {
+          "path": "sprites/review-0.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 300
+        },
+        {
+          "path": "sprites/review-0.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 900
+        }
+      ],
+      "static_frame": 3
+    },
+    "sorry": {
+      "loop": false,
+      "frames": [
+        {
+          "path": "sprites/sorry-0.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 60
+        },
+        {
+          "path": "sprites/sorry-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 75
+        },
+        {
+          "path": "sprites/sorry-0.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 110
+        },
+        {
+          "path": "sprites/sorry-0.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 115
+        },
+        {
+          "path": "sprites/sorry-0.png",
+          "source_rect": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 360
+        },
+        {
+          "path": "sprites/sorry-0.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 110
+        },
+        {
+          "path": "sprites/sorry-0.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 100
+        },
+        {
+          "path": "sprites/sorry-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 80
+        },
+        {
+          "path": "sprites/sorry-0.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 55
+        }
+      ],
+      "static_frame": 4
+    },
+    "shock": {
+      "loop": false,
+      "frames": [
+        {
+          "path": "sprites/sorry-0.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 55
+        },
+        {
+          "path": "sprites/right_click_reaction-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 70
+        },
+        {
+          "path": "sprites/right_click_reaction-0.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 70
+        },
+        {
+          "path": "sprites/right_click_reaction-0.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 295
+        },
+        {
+          "path": "sprites/right_click_reaction-0.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 100
+        },
+        {
+          "path": "sprites/right_click_reaction-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 120
+        },
+        {
+          "path": "sprites/sorry-0.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 80
+        }
+      ],
+      "static_frame": 3
+    },
+    "sad": {
+      "loop": false,
+      "frames": [
+        {
+          "path": "sprites/sorry-0.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 65
+        },
+        {
+          "path": "sprites/sorry-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 125
+        },
+        {
+          "path": "sprites/sorry-0.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 170
+        },
+        {
+          "path": "sprites/sorry-0.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 440
+        },
+        {
+          "path": "sprites/sorry-0.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 145
+        },
+        {
+          "path": "sprites/sorry-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 125
+        },
+        {
+          "path": "sprites/sorry-0.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 75
+        }
+      ],
+      "static_frame": 3
+    },
+    "protest": {
+      "loop": false,
+      "frames": [
+        {
+          "path": "sprites/sorry-0.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 65
+        },
+        {
+          "path": "sprites/click_reaction-0.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 110
+        },
+        {
+          "path": "sprites/click_reaction-0.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 90
+        },
+        {
+          "path": "sprites/click_reaction-0.png",
+          "source_rect": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 210
+        },
+        {
+          "path": "sprites/click_reaction-0.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 100
+        },
+        {
+          "path": "sprites/click_reaction-0.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 110
+        },
+        {
+          "path": "sprites/sorry-0.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 70
+        }
+      ],
+      "static_frame": 3
+    },
+    "sneak": {
+      "loop": false,
+      "frames": [
+        {
+          "path": "sprites/sneak-0.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 100
+        },
+        {
+          "path": "sprites/sneak-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 250
+        },
+        {
+          "path": "sprites/sneak-0.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 200
+        },
+        {
+          "path": "sprites/sneak-0.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 250
+        },
+        {
+          "path": "sprites/sneak-0.png",
+          "source_rect": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 200
+        },
+        {
+          "path": "sprites/sneak-0.png",
+          "source_rect": [
+            512,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 250
+        },
+        {
+          "path": "sprites/sneak-0.png",
+          "source_rect": [
+            1024,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 215
+        },
+        {
+          "path": "sprites/sneak-0.png",
+          "source_rect": [
+            1536,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 165
+        }
+      ],
+      "static_frame": 3
+    },
+    "eat": {
+      "loop": false,
+      "frames": [
+        {
+          "path": "sprites/eat-0.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 84
+        },
+        {
+          "path": "sprites/eat-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 126
+        },
+        {
+          "path": "sprites/eat-0.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 186
+        },
+        {
+          "path": "sprites/eat-0.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 144
+        },
+        {
+          "path": "sprites/eat-0.png",
+          "source_rect": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 226
+        },
+        {
+          "path": "sprites/eat-0.png",
+          "source_rect": [
+            512,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 195
+        },
+        {
+          "path": "sprites/eat-0.png",
+          "source_rect": [
+            1024,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 260
+        },
+        {
+          "path": "sprites/eat-0.png",
+          "source_rect": [
+            1536,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 156
+        },
+        {
+          "path": "sprites/eat-1.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 208
+        },
+        {
+          "path": "sprites/eat-1.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 104
+        }
+      ],
+      "static_frame": 5
+    },
+    "play": {
+      "loop": false,
+      "frames": [
+        {
+          "path": "sprites/play-0.png",
+          "source_rect": [
+            0,
+            0,
+            384,
+            384
+          ],
+          "duration_ms": 75
+        },
+        {
+          "path": "sprites/play-0.png",
+          "source_rect": [
+            384,
+            0,
+            384,
+            384
+          ],
+          "duration_ms": 225
+        },
+        {
+          "path": "sprites/play-0.png",
+          "source_rect": [
+            768,
+            0,
+            384,
+            384
+          ],
+          "duration_ms": 150
+        },
+        {
+          "path": "sprites/play-0.png",
+          "source_rect": [
+            1152,
+            0,
+            384,
+            384
+          ],
+          "duration_ms": 240
+        },
+        {
+          "path": "sprites/play-0.png",
+          "source_rect": [
+            0,
+            384,
+            384,
+            384
+          ],
+          "duration_ms": 180
+        },
+        {
+          "path": "sprites/play-0.png",
+          "source_rect": [
+            384,
+            384,
+            384,
+            384
+          ],
+          "duration_ms": 180
+        },
+        {
+          "path": "sprites/play-0.png",
+          "source_rect": [
+            768,
+            384,
+            384,
+            384
+          ],
+          "duration_ms": 270
+        },
+        {
+          "path": "sprites/play-0.png",
+          "source_rect": [
+            1152,
+            384,
+            384,
+            384
+          ],
+          "duration_ms": 180
+        },
+        {
+          "path": "sprites/play-1.png",
+          "source_rect": [
+            0,
+            0,
+            384,
+            384
+          ],
+          "duration_ms": 180
+        },
+        {
+          "path": "sprites/play-1.png",
+          "source_rect": [
+            384,
+            0,
+            384,
+            384
+          ],
+          "duration_ms": 270
+        },
+        {
+          "path": "sprites/play-1.png",
+          "source_rect": [
+            768,
+            0,
+            384,
+            384
+          ],
+          "duration_ms": 165
+        },
+        {
+          "path": "sprites/play-1.png",
+          "source_rect": [
+            1152,
+            0,
+            384,
+            384
+          ],
+          "duration_ms": 225
+        },
+        {
+          "path": "sprites/play-1.png",
+          "source_rect": [
+            0,
+            384,
+            384,
+            384
+          ],
+          "duration_ms": 150
+        },
+        {
+          "path": "sprites/play-1.png",
+          "source_rect": [
+            384,
+            384,
+            384,
+            384
+          ],
+          "duration_ms": 150
+        }
+      ],
+      "static_frame": 6
+    },
+    "token-game": {
+      "loop": false,
+      "frames": [
+        {
+          "path": "sprites/token-game-0.png",
+          "source_rect": [
+            0,
+            0,
+            384,
+            384
+          ],
+          "duration_ms": 240
+        },
+        {
+          "path": "sprites/token-game-0.png",
+          "source_rect": [
+            384,
+            0,
+            384,
+            384
+          ],
+          "duration_ms": 400
+        },
+        {
+          "path": "sprites/token-game-0.png",
+          "source_rect": [
+            768,
+            0,
+            384,
+            384
+          ],
+          "duration_ms": 405
+        },
+        {
+          "path": "sprites/token-game-0.png",
+          "source_rect": [
+            1152,
+            0,
+            384,
+            384
+          ],
+          "duration_ms": 510
+        },
+        {
+          "path": "sprites/token-game-0.png",
+          "source_rect": [
+            0,
+            384,
+            384,
+            384
+          ],
+          "duration_ms": 425
+        },
+        {
+          "path": "sprites/token-game-0.png",
+          "source_rect": [
+            384,
+            384,
+            384,
+            384
+          ],
+          "duration_ms": 375
+        },
+        {
+          "path": "sprites/token-game-0.png",
+          "source_rect": [
+            768,
+            384,
+            384,
+            384
+          ],
+          "duration_ms": 225
+        }
+      ],
+      "static_frame": 3
+    },
+    "satisfied": {
+      "loop": false,
+      "frames": [
+        {
+          "path": "sprites/eat-1.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 100
+        },
+        {
+          "path": "sprites/eat-1.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 100
+        },
+        {
+          "path": "sprites/eat-0.png",
+          "source_rect": [
+            1536,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 140
+        },
+        {
+          "path": "sprites/eat-1.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 210
+        },
+        {
+          "path": "sprites/eat-1.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 120
+        }
+      ],
+      "static_frame": 2
+    },
+    "waiting": {
+      "loop": false,
+      "frames": [
+        {
+          "path": "sprites/waiting-0.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 90
+        },
+        {
+          "path": "sprites/waiting-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 210
+        },
+        {
+          "path": "sprites/waiting-0.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 240
+        },
+        {
+          "path": "sprites/waiting-0.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 380
+        },
+        {
+          "path": "sprites/waiting-0.png",
+          "source_rect": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 900
+        }
+      ],
+      "static_frame": 3
+    },
+    "understood": {
+      "loop": false,
+      "frames": [
+        {
+          "path": "sprites/understood-0.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 90
+        },
+        {
+          "path": "sprites/understood-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 130
+        },
+        {
+          "path": "sprites/understood-0.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 180
+        },
+        {
+          "path": "sprites/understood-0.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 380
+        },
+        {
+          "path": "sprites/understood-0.png",
+          "source_rect": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 180
+        },
+        {
+          "path": "sprites/understood-0.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 100
+        }
+      ],
+      "static_frame": 3
+    },
+    "recheck": {
+      "loop": false,
+      "frames": [
+        {
+          "path": "sprites/understood-0.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 95
+        },
+        {
+          "path": "sprites/understood-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 180
+        },
+        {
+          "path": "sprites/understood-0.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 280
+        },
+        {
+          "path": "sprites/understood-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 900
+        }
+      ],
+      "static_frame": 2
+    },
+    "hungry": {
+      "loop": false,
+      "frames": [
+        {
+          "path": "sprites/hungry-0.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 240
+        },
+        {
+          "path": "sprites/hungry-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 480
+        },
+        {
+          "path": "sprites/hungry-0.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 240
+        }
+      ],
+      "static_frame": 1
+    },
+    "wake": {
+      "loop": false,
+      "frames": [
+        {
+          "path": "sprites/sleep-1.png",
+          "source_rect": [
+            1536,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 80
+        },
+        {
+          "path": "sprites/sleep-1.png",
+          "source_rect": [
+            1024,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 85
+        },
+        {
+          "path": "sprites/sleep-1.png",
+          "source_rect": [
+            512,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 90
+        },
+        {
+          "path": "sprites/sleep-1.png",
+          "source_rect": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 90
+        },
+        {
+          "path": "sprites/sleep-1.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 90
+        },
+        {
+          "path": "sprites/sleep-1.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 95
+        },
+        {
+          "path": "sprites/sleep-1.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 95
+        },
+        {
+          "path": "sprites/sleep-1.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 100
+        },
+        {
+          "path": "sprites/sleep-0.png",
+          "source_rect": [
+            1536,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 100
+        },
+        {
+          "path": "sprites/sleep-0.png",
+          "source_rect": [
+            1024,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 105
+        },
+        {
+          "path": "sprites/sleep-0.png",
+          "source_rect": [
+            512,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 110
+        },
+        {
+          "path": "sprites/sleep-0.png",
+          "source_rect": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 130
+        },
+        {
+          "path": "sprites/sleep-0.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 135
+        },
+        {
+          "path": "sprites/sleep-0.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 150
+        }
+      ],
+      "static_frame": 8
+    },
+    "dizzy": {
+      "loop": false,
+      "frames": [
+        {
+          "path": "sprites/right_click_reaction-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 55
+        },
+        {
+          "path": "sprites/right_click_reaction-0.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 55
+        },
+        {
+          "path": "sprites/right_click_reaction-0.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 55
+        },
+        {
+          "path": "sprites/right_click_reaction-0.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 55
+        },
+        {
+          "path": "sprites/right_click_reaction-0.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 55
+        },
+        {
+          "path": "sprites/right_click_reaction-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 55
+        },
+        {
+          "path": "sprites/sorry-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 55
+        },
+        {
+          "path": "sprites/sorry-0.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 55
+        },
+        {
+          "path": "sprites/sorry-0.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 55
+        },
+        {
+          "path": "sprites/sorry-0.png",
+          "source_rect": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 55
+        },
+        {
+          "path": "sprites/sorry-0.png",
+          "source_rect": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 55
+        },
+        {
+          "path": "sprites/sorry-0.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 55
+        },
+        {
+          "path": "sprites/sorry-0.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 55
+        },
+        {
+          "path": "sprites/sorry-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 55
+        },
+        {
+          "path": "sprites/sorry-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 55
+        },
+        {
+          "path": "sprites/sorry-0.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 55
+        },
+        {
+          "path": "sprites/sorry-0.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 55
+        },
+        {
+          "path": "sprites/sorry-0.png",
+          "source_rect": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 55
+        },
+        {
+          "path": "sprites/sorry-0.png",
+          "source_rect": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 55
+        },
+        {
+          "path": "sprites/sorry-0.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 55
+        },
+        {
+          "path": "sprites/sorry-0.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 55
+        },
+        {
+          "path": "sprites/sorry-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 55
+        },
+        {
+          "path": "sprites/sorry-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 55
+        },
+        {
+          "path": "sprites/sorry-0.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 55
+        },
+        {
+          "path": "sprites/sorry-0.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 55
+        },
+        {
+          "path": "sprites/sorry-0.png",
+          "source_rect": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 55
+        },
+        {
+          "path": "sprites/sorry-0.png",
+          "source_rect": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 55
+        },
+        {
+          "path": "sprites/sorry-0.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 55
+        },
+        {
+          "path": "sprites/sorry-0.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 55
+        },
+        {
+          "path": "sprites/sorry-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 55
+        },
+        {
+          "path": "sprites/sorry-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 55
+        },
+        {
+          "path": "sprites/sorry-0.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 55
+        },
+        {
+          "path": "sprites/sorry-0.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 55
+        },
+        {
+          "path": "sprites/sorry-0.png",
+          "source_rect": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 55
+        },
+        {
+          "path": "sprites/sorry-0.png",
+          "source_rect": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 55
+        },
+        {
+          "path": "sprites/sorry-0.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 55
+        },
+        {
+          "path": "sprites/sorry-0.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 55
+        },
+        {
+          "path": "sprites/sorry-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 55
+        },
+        {
+          "path": "sprites/right_click_reaction-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 55
+        },
+        {
+          "path": "sprites/right_click_reaction-0.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 55
+        },
+        {
+          "path": "sprites/right_click_reaction-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 55
+        },
+        {
+          "path": "sprites/sorry-0.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 55
+        }
+      ],
+      "static_frame": 9
+    },
+    "drag_release": {
+      "loop": false,
+      "frames": [
+        {
+          "path": "sprites/jump-1.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 100
+        },
+        {
+          "path": "sprites/jump-1.png",
+          "source_rect": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 75
+        },
+        {
+          "path": "sprites/jump-1.png",
+          "source_rect": [
+            512,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 125
+        },
+        {
+          "path": "sprites/jump-1.png",
+          "source_rect": [
+            1024,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 125
+        },
+        {
+          "path": "sprites/jump-1.png",
+          "source_rect": [
+            1536,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 280
+        }
+      ],
+      "static_frame": 0
+    },
+    "read": {
+      "loop": true,
+      "frames": [
+        {
+          "path": "sprites/understood-0.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 80
+        },
+        {
+          "path": "sprites/dictionary-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 140
+        },
+        {
+          "path": "sprites/dictionary-0.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 160
+        },
+        {
+          "path": "sprites/dictionary-0.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 7500
+        },
+        {
+          "path": "sprites/understood-0.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 110
+        },
+        {
+          "path": "sprites/understood-0.png",
+          "source_rect": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 150
+        },
+        {
+          "path": "sprites/understood-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 265
+        },
+        {
+          "path": "sprites/understood-0.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 300
+        },
+        {
+          "path": "sprites/understood-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 4800
+        },
+        {
+          "path": "sprites/think-0.png",
+          "source_rect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 100
+        },
+        {
+          "path": "sprites/think-0.png",
+          "source_rect": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 110
+        },
+        {
+          "path": "sprites/think-0.png",
+          "source_rect": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 140
+        },
+        {
+          "path": "sprites/think-0.png",
+          "source_rect": [
+            1536,
+            0,
+            512,
+            512
+          ],
+          "duration_ms": 300
+        },
+        {
+          "path": "sprites/think-0.png",
+          "source_rect": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 95
+        },
+        {
+          "path": "sprites/think-0.png",
+          "source_rect": [
+            512,
+            512,
+            512,
+            512
+          ],
+          "duration_ms": 5700
+        }
+      ],
+      "static_frame": 3
     }
   },
   "event_bindings": {
@@ -182,6 +4843,46 @@
     "autonomous.sleep": "sleep",
     "item.play": "play",
     "item.stretch": "yawn",
-    "item.wave": "rest_prompt"
+    "item.wave": "rest_prompt",
+    "item.curtsy": "curtsy",
+    "item.hum": "hum",
+    "item.proud": "proud",
+    "item.pout": "click_reaction",
+    "item.surprise": "right_click_reaction",
+    "item.dance": "dance",
+    "item.jump": "jump",
+    "item.peek": "peek",
+    "item.tail-sway": "edge_paw",
+    "item.curl": "nap",
+    "item.think": "think",
+    "item.dictionary": "dictionary",
+    "item.review": "review",
+    "item.sorry": "sorry",
+    "item.shock": "shock",
+    "item.sad": "sad",
+    "item.protest": "protest",
+    "item.sneak": "sneak",
+    "item.feed": "eat",
+    "item.meal-break": "play",
+    "item.token-game": "token-game",
+    "item.satisfied": "satisfied",
+    "item.waiting": "waiting",
+    "item.understood": "understood",
+    "item.recheck": "recheck",
+    "item.hungry": "hungry",
+    "item.wake": "wake",
+    "item.dizzy": "dizzy",
+    "autonomous.curtsy": "curtsy",
+    "autonomous.hum": "hum",
+    "autonomous.proud": "proud",
+    "autonomous.dance": "dance",
+    "autonomous.peek": "peek",
+    "autonomous.edge_paw": "edge_paw",
+    "autonomous.yawn": "yawn",
+    "autonomous.think": "think",
+    "autonomous.sneak": "sneak",
+    "autonomous.dictionary": "dictionary",
+    "autonomous.token-game": "token-game",
+    "application.focus": "read"
   }
 }

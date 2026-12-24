@@ -700,15 +700,17 @@ class EffectCoordinator(QObject):
             actual = bool(getattr(service, "enabled", False))
             if name == "breaks":
                 actual = actual and not bool(getattr(service, "paused", False))
+            resume = ""
+            if desired and reasons:
+                resume = (
+                    tr("等待手动恢复") if global_reason
+                    else tr(_RESUME_TEXT.get(resume_condition, "情境结束后恢复"))
+                )
             return FeatureRuntimeState(
                 desired_enabled=desired,
                 effective_enabled=actual and not bool(reasons),
                 suppressed_by=tuple(dict.fromkeys(reasons)),
-                resume_condition=(
-                    tr("等待手动恢复")
-                    if global_reason
-                    else tr(_RESUME_TEXT.get(resume_condition, "情境结束后恢复"))
-                ),
+                resume_condition=resume,
             )
 
         return EffectivePolicyState(

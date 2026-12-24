@@ -1,8 +1,10 @@
 # v0.10 伙伴原画与动作来源
 
-## v0.10.0b15 双伙伴
+## v1.0.0 双伙伴
 
-白鼬默认外观使用本目录的 `rig-parts.png`。小汐以蓝鲸拟人为主题，水手帽、星星、鲸尾、饭团、袖口等分别绘制在 [xiaoxi.svg](../../assets/motion/xiaoxi.svg)。眨眼、视线、嘴形和挥手由运行时代码驱动。角色没有使用第三方角色贴图、品牌标志或商业动画运行库。
+白鼬默认外观使用本目录的 `rig-parts.png`。蓝色大肥鱼的原画和动画来自 **YunYueSama** 的 [https://github.com/YunYueSama/codex-deepseek-pet](https://github.com/YunYueSama/codex-deepseek-pet)。上游版本和输入文件摘要记录在 [blue-fish-sources.json](blue-fish-sources.json)。
+
+项目使用上游发布的社区形象图集，重新分页、调整动画时序，加入起跳、摇晃和专注时的动作衔接。保留[完整许可](../../licenses/blue-fish-LICENSE.txt)和[上游素材说明](../../licenses/blue-fish-ASSET_LICENSE.md.txt)。未打包上游单列的社区参考原图。该形象不代表 DeepSeek 官方。
 
 动作时序、窗口刷新策略和重建方法见[桌面动作说明](../../docs/companion-motion.md)。原来的图集仍供衣橱和静态显示使用。
 

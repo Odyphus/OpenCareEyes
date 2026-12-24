@@ -1,27 +1,47 @@
 # 两位桌面伙伴的动作
 
-在「伙伴」页选「小汐 · 蓝鲸」或「鼬鼬」，勾选「在桌面显示伙伴」。如果白鼬穿着衣橱造型，先恢复默认外观。把光标从左侧移到右侧，再右键点「和伙伴互动 → 玩一会儿」。白鼬会接抛小球，小汐会捧起饭团。拖动和松手时，头部、胳膊和身体会分别摆动。
+在「伙伴」页选「蓝色大肥鱼」或「鼬鼬」，勾选「在桌面显示伙伴」。一次只显示一位，切换角色不改变休息进度。
 
-## 为什么换装后动作不同
+## 蓝色大肥鱼
 
-默认伙伴有独立的身体部件。白鼬的图层来自 [rig-parts.png](../artwork/companion/rig-parts.png)，小汐的图层来自 [xiaoxi.svg](../assets/motion/xiaoxi.svg)。13 套衣橱造型只有完整的帧图，继续按各自的动作和时序播放。关闭连续动画后，白鼬使用原图集，小汐使用随包静态姿态。切换角色不会启动第二只桌宠。
+在首页点「全部动作」，也可以右键桌宠，按分类选动作。重复点击可以重播。
 
-## 动作的实现
+| 分类 | 可点播动作 |
+| --- | --- |
+| 小动作 | 伸懒腰、整理裙摆、哼歌、得意、鼓脸、星星眼 |
+| 一起玩 | 招手、跳舞、跳起来、探头、摆尾巴、拼字 |
+| 小情绪 | 道歉、吓一跳、委屈、抗议、晕乎乎 |
+| 陪你学习 | 托腮想想、查词典、再看一遍、等回复、我懂了、再核对 |
+| 吃饭和休息 | 肚子饿、偷吃、吃点心、吃饭团、吃饱了、打盹、睡醒了 |
 
-- [PetAnimator](../src/opencareyes/ui/pet_animator.py) 管理一个单次计时器。换动作时保留当前姿势，[CompanionRig](../src/opencareyes/ui/companion_motion.py) 根据实际经过时间计算下一帧，前 160 毫秒逐步接入新动作。眨眼和呼吸有各自的节奏。
-- 图层只在选中时载入，按窗口大小与屏幕像素比绘制。互动间隔约 33 毫秒，静止时通常是 83 毫秒，入睡后约 160 毫秒。实际频率还受系统负载和窗口状态影响。
-- 光标坐标只用于当前视线。隐藏窗口时暂停推进，恢复时不会补播。开启「减少动画」直接显示静态姿态。程序没有引入游戏引擎或额外的模型播放器。
-- 内置两套关节资源路径由程序指定，不扩展宠物包接受的文件类型。图层不可用时仍可使用随包姿态。
+- 双击角色会跳起来。等她站好后，点右下方的尾巴看她摆尾。
+- 按住拖动时快速左右摇两趟，松手后她会晃一晃，头上冒出星星。约 2.3 秒后恢复。普通拖动会收腿、落地，松手的位置会保留。
+- 单击打盹的她可以叫醒她。正式的休息计时优先，休息期间不会被点播打断。
+- 进入专注后她会看书。打开「减少动画」时，点播会停在代表姿势，拖动不触发晕眩。
 
-## 开发与验证
+原画和原动画来自 **YunYueSama** 的 [https://github.com/YunYueSama/codex-deepseek-pet](https://github.com/YunYueSama/codex-deepseek-pet)。上游的 24 个点播动作全部保留，把等待、理解、复核、饥饿和醒来这 5 个情境动作也做成了按钮。晕眩使用原有表情帧，另加旋转星星和重心摆动。项目重新编排了图集、时序和互动逻辑，详见[素材说明](../artwork/companion/README.md)和[上游许可](../licenses/blue-fish-LICENSE.txt)。
 
-完成开发依赖安装后可在仓库根目录运行以下检查。
+## 白鼬
+
+白鼬原版使用 [rig-parts.png](../artwork/companion/rig-parts.png) 的关节图层，右键选「和伙伴互动 → 玩一会儿」可看她抛球。13 套换装各自使用完整帧图，恢复默认外观后切回关节动画。
+
+## 悬停查看休息时间
+
+鼠标停在任一伙伴身上约 0.18 秒就会显示休息时间。浮条优先显示在上方，贴近屏幕顶端时自动移到下方。按下鼠标、移开光标或打开菜单时收起。倒计时与首页共用休息提醒的计时信号，不会重置休息进度。
+
+## 实现和测试
+
+[PetAnimator](../src/opencareyes/ui/pet_animator.py) 根据实际经过时间切换帧，只预读当前动作的下一页，隐藏时停表。首页预览直接绘制桌面已解码的当前帧。起跳使用短暂的抛物线位移，晕眩的星星和摆动共用表情帧的时钟。缩放、摆动和左右镜像时，点击检测使用相同的逆变换。
+
+[摇晃检测](../src/opencareyes/domain/pet_gestures.py) 只接收当前窗口的左键拖动。按住不动时不计时。从实际拖动开始，1.15 秒内需要至少 4 段交替的横向位移，每段至少为窗口宽度的 17%，限制在 32 到 64 个逻辑像素之间。中途长停顿会重置计数。一次拖动只触发一次，松手后丢弃手势状态。不会记录或上传轨迹。
+
+应用保留旧版宠物包。第 4 版清单允许最多 512 个基础动作帧声明，可为每个动作指定减少动画时用的 `static_frame`。每个动作仍限 60 帧，单个包仍限 64 MiB。PNG 的格式、尺寸、文件路径逐项检查，引用同一张图的每个矩形都单独校验。
+
+安装开发依赖后，可在仓库根目录运行以下检查。
 
 ```powershell
 $env:QT_QPA_PLATFORM = "offscreen"
-python -m pytest -q tests/test_joint_motion.py tests/test_app_onboarding.py tests/test_calm_experience.py
+python -m pytest -q tests/test_blue_fish.py tests/test_joint_motion.py tests/test_companion_runtime.py tests/test_pet_pack_registry.py
 ```
 
-测试从窗口加载实际宠物包，检查隐藏、恢复、减少动画、角色切换和衣橱切换。另对两个角色的 12 种动作各抽取 21 个时间点，检查有效像素和画布边缘。动作名称含兼容事件，右键仍打开菜单。修改小汐的矢量图或关节算法后，运行 `python scripts/build_xiaoxi.py` 重新导出静态姿态。
-
-设计时参考了 [VPet 的动作衔接](https://github.com/LorisYounger/VPet/blob/main/VPet-Simulator.Core/Display/MainDisplay.cs)、[Live2D 示例中的独立眨眼和呼吸](https://github.com/Live2D/CubismNativeSamples/blob/develop/Samples/OpenGL/Demo/proj.win.cmake/src/LAppModel.cpp)和 [Spine 的动作混合](https://esotericsoftware.com/spine-applying-animations)。实现和素材均在本仓库。
+仓库已包含运行资源。仅在需要重新导入时，准备上游提交 `15aa825e16c832a049800797789506e639ddba09` 的本地目录，再执行 `python scripts/import_blue_fish.py <上游目录>`。脚本比对[源文件摘要](../artwork/companion/blue-fish-sources.json)，逐格检查导出前后的像素，并保留完整许可。运行桌宠无需上游程序或网络。

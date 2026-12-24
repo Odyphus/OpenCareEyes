@@ -10,8 +10,8 @@ from pathlib import PurePosixPath
 from types import MappingProxyType
 from typing import Any
 
-PET_PACK_SCHEMA_VERSION = 3
-SUPPORTED_PET_PACK_SCHEMAS = frozenset({1, 2, 3})
+PET_PACK_SCHEMA_VERSION = 4
+SUPPORTED_PET_PACK_SCHEMAS = frozenset({1, 2, 3, 4})
 PET_ID_PATTERN = re.compile(r'^[a-z0-9_]{1,64}$')
 OUTFIT_ID_PATTERN = PET_ID_PATTERN
 ACTION_ID_PATTERN = re.compile(r'^[a-z0-9_.-]{1,64}$')
@@ -171,6 +171,7 @@ class PetAction:
     action_id: str
     frames: tuple[PetFrame, ...]
     loop: bool = False
+    static_frame: int = 0
 
     def __post_init__(self) -> None:
         action_id = _normalise_action_id(self.action_id)
@@ -181,6 +182,8 @@ class PetAction:
             raise ValueError('Pet action cannot contain more than 300 frames')
         if not all(isinstance(frame, PetFrame) for frame in frames):
             raise TypeError('Pet action frames must be PetFrame values')
+        if type(self.static_frame) is not int or not 0 <= self.static_frame < len(frames):
+            raise ValueError('static_frame must reference a frame of the action')
         object.__setattr__(self, 'action_id', action_id)
         object.__setattr__(self, 'frames', frames)
         object.__setattr__(self, 'loop', bool(self.loop))

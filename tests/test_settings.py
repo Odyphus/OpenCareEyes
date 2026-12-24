@@ -188,7 +188,7 @@ class TestSettingsDefaults:
 
     def test_v5_companion_defaults(self, settings):
         assert settings.companion_enabled is True
-        assert settings.active_pet_id == 'snow_ferret'
+        assert settings.active_pet_id == 'tide_whale'
         assert settings.pet_scale_percent == 100
         assert settings.pet_anchor_edge == 'bottom_right'
         assert settings.pet_anchor_offset == 24
@@ -428,7 +428,7 @@ def test_v4_to_v5_migration_preserves_previous_pet_visibility(
 
     assert settings.stored_schema_version == SCHEMA_VERSION
     assert settings.companion_enabled is expected_enabled
-    assert settings.active_pet_id == 'snow_ferret'
+    assert settings.active_pet_id == 'tide_whale'
     assert settings.pet_x == -240
     assert settings.pet_y == 96
     assert settings.pet_anchor_edge == 'free'
