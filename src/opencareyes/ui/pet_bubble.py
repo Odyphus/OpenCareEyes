@@ -132,6 +132,7 @@ class PetBubble(QWidget):
 
         self._close = QToolButton(self)
         self._close.setText('×')
+        self._close.setObjectName('compactClose')
         self._close.setFixedSize(24, 24)
         self._close.setCursor(Qt.PointingHandCursor)
         self._close.setAccessibleName(tr('关闭伙伴快捷气泡'))

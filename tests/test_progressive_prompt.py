@@ -1,15 +1,44 @@
 """Progressive, non-blocking break prompt tests."""
 
+from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
 from PySide6.QtCore import QObject, QSignalBlocker, Qt, Signal
 from PySide6.QtGui import QPalette
 from PySide6.QtTest import QSignalSpy
 from PySide6.QtWidgets import QApplication
 
+from opencareyes.constants import STYLES_DIR
+from opencareyes.ui.pet_bubble import PetBubble
 from opencareyes.ui.break_prompt import BreakPrompt
 from opencareyes.ui.break_page import BreakPage
 from opencareyes.ui.mini_countdown import MiniCountdownWidget
+
+
+@pytest.mark.parametrize('theme', ['light', 'dark'])
+def test_compact_close_marks_survive_global_button_padding(qtbot, qapp, theme):
+    stylesheet = Path(STYLES_DIR, theme + '.qss').read_text(encoding='utf-8')
+    prompt, bubble, mini = BreakPrompt(), PetBubble(), MiniCountdownWidget()
+    for surface, close in (
+        (prompt, prompt._close), (bubble, bubble._close), (mini, mini._close_button),
+    ):
+        qtbot.addWidget(surface)
+        surface.setStyleSheet(stylesheet)
+        surface.show()
+        close.show()
+        close.setFocus()
+        qapp.processEvents()
+        assert close.text() == '×'
+        for focused in (True, False):
+            if not focused:
+                close.clearFocus()
+            mark = close.grab().toImage()
+            close.setText('')
+            blank = close.grab().toImage()
+            close.setText('×')
+            assert mark != blank, type(surface).__name__
+        surface.hide()
 
 
 class _Controller(QObject):

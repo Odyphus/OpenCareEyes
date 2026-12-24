@@ -5,9 +5,9 @@
   <img src="docs/images/project-home/desk.png" width="100%" alt="OpenCareEyes · 陪你专注，也提醒你抬头。Windows 10 / 11，免费开源，无需账号。">
 </picture>
 
-[**下载 Windows 安装版 · 1.0.1**](https://github.com/Odyphus/OpenCareEyes/releases/download/v1.0.1/OpenCareEyes_Setup_1.0.1.exe)　·　[中文便携版](https://github.com/Odyphus/OpenCareEyes/releases/download/v1.0.1/OpenCareEyes_Portable_1.0.1.zip)　·　[Multilingual ZIP](https://github.com/Odyphus/OpenCareEyes/releases/download/v1.0.1/OpenCareEyes_Multilingual_1.0.1.zip)
+[**下载 Windows 安装版 · 1.0.2**](https://github.com/Odyphus/OpenCareEyes/releases/download/v1.0.2/OpenCareEyes_Setup_1.0.2.exe)　·　[中文便携版](https://github.com/Odyphus/OpenCareEyes/releases/download/v1.0.2/OpenCareEyes_Portable_1.0.2.zip)　·　[Multilingual ZIP](https://github.com/Odyphus/OpenCareEyes/releases/download/v1.0.2/OpenCareEyes_Multilingual_1.0.2.zip)
 
-[使用说明](使用说明.md)　·　[下载与校验](https://github.com/Odyphus/OpenCareEyes/releases/tag/v1.0.1)　·　[问题反馈](https://github.com/Odyphus/OpenCareEyes/issues/new/choose)
+[使用说明](使用说明.md)　·　[下载与校验](https://github.com/Odyphus/OpenCareEyes/releases/tag/v1.0.2)　·　[问题反馈](https://github.com/Odyphus/OpenCareEyes/issues/new/choose)
 
 </div>
 
@@ -15,11 +15,11 @@ OpenCareEyes 是 Windows 桌宠和休息提醒工具。写东西时，让蓝色�
 
 *An offline Windows desktop pet with break reminders, focus sessions and screen dimming. [Setup in seven languages](docs/multilingual.md).*
 
-[![宣传片片段 · 轻轻摇晃、悬停看倒计时和动作点播。点击下载 40 秒完整横版。](docs/images/project-home/teaser.webp)](https://github.com/Odyphus/OpenCareEyes/releases/download/v1.0.1/OpenCareEyes-Film.mp4)
+[![宣传片片段 · 轻轻摇晃、悬停看倒计时和动作点播。点击下载 40 秒完整横版。](docs/images/project-home/teaser.webp)](https://github.com/Odyphus/OpenCareEyes/releases/download/v1.0.2/OpenCareEyes-Film.mp4)
 
 <div align="center">
 
-**40 秒完整宣传片**　[下载横版](https://github.com/Odyphus/OpenCareEyes/releases/download/v1.0.1/OpenCareEyes-Film.mp4)　·　[下载竖版](https://github.com/Odyphus/OpenCareEyes/releases/download/v1.0.1/OpenCareEyes-Vertical.mp4)　·　[中文字幕](https://github.com/Odyphus/OpenCareEyes/releases/download/v1.0.1/OpenCareEyes.zh-CN.srt)
+**40 秒完整宣传片**　[下载横版](https://github.com/Odyphus/OpenCareEyes/releases/download/v1.0.2/OpenCareEyes-Film.mp4)　·　[下载竖版](https://github.com/Odyphus/OpenCareEyes/releases/download/v1.0.2/OpenCareEyes-Vertical.mp4)　·　[中文字幕](https://github.com/Odyphus/OpenCareEyes/releases/download/v1.0.2/OpenCareEyes.zh-CN.srt)
 
 </div>
 
@@ -50,10 +50,10 @@ OpenCareEyes 是 Windows 桌宠和休息提醒工具。写东西时，让蓝色�
 
 推荐安装版。升级前先从托盘退出旧版，装到原目录即可。便携版需要先完整解压，再运行 `OpenCareEyes.exe`。多语言版运行 `OpenCareEyes_Multilingual.exe`，支持简体中文、英语、葡萄牙语（巴西）、西班牙语、法语、德语和日语。各版本共用本机设置。
 
-在下载目录运行以下命令，将结果与 [SHA256SUMS.txt](https://github.com/Odyphus/OpenCareEyes/releases/download/v1.0.1/SHA256SUMS.txt) 比对。
+在下载目录运行以下命令，将结果与 [SHA256SUMS.txt](https://github.com/Odyphus/OpenCareEyes/releases/download/v1.0.2/SHA256SUMS.txt) 比对。
 
 ```powershell
-Get-FileHash .\OpenCareEyes_Setup_1.0.1.exe -Algorithm SHA256
+Get-FileHash .\OpenCareEyes_Setup_1.0.2.exe -Algorithm SHA256
 ```
 
 [历史版本](https://github.com/Odyphus/OpenCareEyes/releases) · [更新记录](CHANGELOG.md)
