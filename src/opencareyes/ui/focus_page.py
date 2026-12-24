@@ -2,15 +2,61 @@
 
 from __future__ import annotations
 
-from PySide6.QtCore import QSignalBlocker, Qt
-from PySide6.QtWidgets import QBoxLayout, QComboBox, QHBoxLayout, QLabel, QPushButton, QSlider
+from datetime import datetime
+import math
+
+from PySide6.QtCore import QRectF, QSignalBlocker, Qt, QTimer
+from PySide6.QtGui import QColor, QLinearGradient, QPainter, QPen
+from PySide6.QtWidgets import (
+    QApplication, QBoxLayout, QComboBox, QHBoxLayout, QLabel, QPushButton, QVBoxLayout,
+)
+
+from opencareyes.ui.choices import ChoiceStrip
 
 from opencareyes.i18n import tr
-from opencareyes.ui.widgets import Card, PageHeader, ScrollPage, first_state_value, set_accessible
+from opencareyes.ui.widgets import Card, LevelSlider, PageHeader, ScrollPage, first_state_value, set_accessible
 from opencareyes.application.status_presenter import StatusPresenter
 
 
 _FOCUS_DIM_MAX = 255
+
+
+class _SessionDial(QLabel):
+    """Read the existing session deadline. This view never ends a session."""
+
+    def __init__(self):
+        super().__init__()
+        self.setObjectName("focusDial")
+        self.setAlignment(Qt.AlignCenter)
+        self.setFixedSize(184, 184)
+        self._fraction = 1.0
+
+    def display(self, seconds, total):
+        self._fraction = min(1.0, seconds / total) if total else 1.0
+        self.setText(f"{seconds // 60:02d}:{seconds % 60:02d}" if seconds is not None else "∞")
+        self.setAccessibleName(tr("专注时长") + " " + (
+            self.text() if seconds is not None else tr("持续开启")
+        ))
+        self.update()
+
+    def paintEvent(self, event):
+        theme = getattr(QApplication.instance(), "theme_snapshot", None)
+        night = getattr(theme, "resolved", "light") == "dark"
+        contrast = getattr(theme, "high_contrast", False)
+        with QPainter(self) as p:
+            p.setRenderHint(QPainter.Antialiasing)
+            box = QRectF(self.rect()).adjusted(9, 9, -9, -9)
+            if not contrast:
+                p.setPen(QPen(QColor("#30435f" if night else "#e2eafb"), 10))
+                p.drawEllipse(box)
+            gradient = QLinearGradient(box.topLeft(), box.bottomRight())
+            gradient.setColorAt(0, QColor("#79e3cc" if night else "#2fb8a4"))
+            gradient.setColorAt(1, QColor("#9db9ff" if night else "#395dc9"))
+            pen = QPen(self.palette().windowText() if contrast else gradient, 10)
+            pen.setCapStyle(Qt.RoundCap)
+            p.setPen(pen)
+            p.drawArc(box, 90 * 16, -round(360 * 16 * self._fraction))
+        super().paintEvent(event)
 
 
 class FocusPage(ScrollPage):
@@ -29,7 +75,7 @@ class FocusPage(ScrollPage):
             tr("柔和暗化非活动区域，降低视觉干扰。可随时退出，不会锁定正在使用的窗口。"),
         ))
 
-        start_card = Card(tr("快速开始"), tr("选择一个专注时长，或保持开启直到手动结束。"))
+        start_card = Card()
         row = self._session_row = QBoxLayout(QBoxLayout.LeftToRight)
         self._duration_combo = QComboBox()
         for text, minutes in (
@@ -43,15 +89,27 @@ class FocusPage(ScrollPage):
         self._start_button = QPushButton(tr("开始专注"))
         self._start_button.setObjectName("primaryButton")
         set_accessible(self._start_button, tr("开始专注"))
-        row.addWidget(self._duration_combo)
-        row.addWidget(self._start_button)
-        row.addStretch()
-        start_card.body.addLayout(row)
+        row.setSpacing(24)
+        self._dial = _SessionDial()
+        row.addWidget(self._dial, 0, Qt.AlignCenter)
+        self._ticker = QTimer(self)
+        self._ticker.setInterval(1000)
+        self._ticker.timeout.connect(self._refresh_time)
+        controls = QVBoxLayout()
+        controls.setSpacing(12)
+        self._duration_title = QLabel(tr("专注时长"))
+        self._duration_title.setObjectName("cardTitle")
+        controls.addWidget(self._duration_title)
+        self._durations = ChoiceStrip(self._duration_combo)
+        controls.addWidget(self._durations)
         self._session_status = QLabel()
         self._session_status.setWordWrap(True)
         self._session_status.setObjectName('statusDetail')
         self._session_status.setAccessibleName(tr('专注实际状态'))
-        start_card.body.addWidget(self._session_status)
+        controls.addWidget(self._session_status)
+        controls.addWidget(self._start_button)
+        row.addLayout(controls, 1)
+        start_card.body.addLayout(row)
         self.layout.addWidget(start_card)
 
         dim_card = Card(tr("背景暗化"), tr("仅调节周边区域的暗化强度。"))
@@ -62,7 +120,7 @@ class FocusPage(ScrollPage):
         self._dim_value.setObjectName("accentValue")
         value_row.addWidget(self._dim_value)
         dim_card.body.addLayout(value_row)
-        self._dim_slider = QSlider(Qt.Horizontal)
+        self._dim_slider = LevelSlider()
         self._dim_slider.setRange(0, 100)
         self._dim_slider.setPageStep(10)
         set_accessible(self._dim_slider, tr("专注背景暗化百分比"))
@@ -83,10 +141,35 @@ class FocusPage(ScrollPage):
         self.layout.addStretch()
 
     def _connect_signals(self) -> None:
+        self._duration_combo.currentIndexChanged.connect(self._refresh_time)
         self._start_button.clicked.connect(self._start_focus)
         self._dim_slider.valueChanged.connect(self._on_dim_changed)
         self._dim_slider.sliderReleased.connect(self._commit_dim)
         self._controller.state_changed.connect(self.render)
+
+    def _refresh_time(self):
+        running = self._enabled
+        timed = running and self._deadline is not None
+        if timed:
+            delta = self._deadline - datetime.now(self._deadline.tzinfo)
+            seconds = max(0, math.ceil(delta.total_seconds()))
+            self._dial.display(seconds, self._duration_seconds)
+        else:
+            seconds = 0 if running else self._duration_combo.currentData() * 60
+            self._dial.display(seconds or None, seconds)
+        if timed and self.isVisible() and seconds:
+            if not self._ticker.isActive():
+                self._ticker.start()
+        else:
+            self._ticker.stop()
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        self._refresh_time()
+
+    def hideEvent(self, event):
+        self._ticker.stop()
+        super().hideEvent(event)
 
     def _start_focus(self) -> None:
         if bool(first_state_value(self._controller.state, 'focus.enabled', default=False)):
@@ -101,7 +184,7 @@ class FocusPage(ScrollPage):
 
     def resizeEvent(self, event) -> None:
         super().resizeEvent(event)
-        compact = self.viewport().width() < 510
+        compact = self.viewport().width() < 610
         self._session_row.setDirection(QBoxLayout.TopToBottom if compact else QBoxLayout.LeftToRight)
 
     def _on_dim_changed(self, value: int) -> None:
@@ -128,6 +211,12 @@ class FocusPage(ScrollPage):
         self._duration_combo.setEnabled(available and not enabled)
         status = StatusPresenter.project(state).focus
         end = first_state_value(state, 'focus.session_ends_at')
+        self._enabled = enabled
+        self._deadline = end
+        self._duration_seconds = first_state_value(state, "focus.session_seconds", default=0)
+        self._durations.setVisible(not enabled)
+        self._duration_title.setText(tr("专注模式") if enabled else tr("专注时长"))
+        self._refresh_time()
         if enabled:
             timing = tr('预计 {0} 结束', end.astimezone().strftime("%H:%M")) if end is not None else tr('持续开启，可随时结束')
             self._session_status.setText(f'{status.detail} · {timing}')

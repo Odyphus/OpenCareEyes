@@ -82,19 +82,22 @@ class MainPanel(QWidget):
         sidebar_layout = QVBoxLayout(self._sidebar)
         self._sidebar_layout = sidebar_layout
         sidebar_layout.setContentsMargins(18, 22, 18, 18)
-        sidebar_layout.setSpacing(14)
+        sidebar_layout.setSpacing(12)
 
         self._logo = QLabel()
-        self._logo.setPixmap(QIcon(os.path.join(ICONS_DIR, 'app-icon.png')).pixmap(QSize(38, 38)))
+        self._logo.setPixmap(QIcon(os.path.join(ICONS_DIR, 'app-icon.png')).pixmap(QSize(29, 29)))
         self._logo.setAccessibleName("OpenCareEyes")
-        sidebar_layout.addWidget(self._logo)
+        wordmark = QHBoxLayout()
+        wordmark.setSpacing(6)
+        wordmark.addWidget(self._logo)
         self._brand = QLabel("OpenCareEyes")
         self._brand.setObjectName("brandTitle")
         self._brand.setAccessibleName(tr("OpenCareEyes 主导航"))
         self._subtitle = QLabel(tr('陪你专注，也陪你休息'))
         self._subtitle.setObjectName("brandSubtitle")
         self._subtitle.setWordWrap(True)
-        sidebar_layout.addWidget(self._brand)
+        wordmark.addWidget(self._brand, 1)
+        sidebar_layout.addLayout(wordmark)
         sidebar_layout.addWidget(self._subtitle)
 
         self._navigation = QListWidget()
@@ -120,6 +123,12 @@ class MainPanel(QWidget):
         self._privacy = QLabel(tr("本地运行 · 无账号 · 无遥测"))
         self._privacy.setObjectName("sidebarFooter")
         self._privacy.setWordWrap(True)
+        self._clock_link = QPushButton()
+        self._clock_link.setObjectName("sidebarClock")
+        self._clock_link.setCursor(Qt.PointingHandCursor)
+        self._clock_link.setToolTip(tr("调整休息节奏"))
+        self._clock_link.clicked.connect(lambda: self.show_page("休息角"))
+        sidebar_layout.addWidget(self._clock_link)
         sidebar_layout.addWidget(self._privacy)
         root.addWidget(self._sidebar)
 
@@ -187,6 +196,10 @@ class MainPanel(QWidget):
         placeholder.deleteLater()
         self._stack.insertWidget(index, page)
         self._pages[index] = page
+        if hasattr(page, "clock_changed"):
+            page.clock_changed.connect(self._update_clock_link)
+        if isinstance(page, ScreenRestPage):
+            page.tabs.currentChanged.connect(self._update_clock_link)
         route_requested = getattr(page, 'page_requested', None)
         if route_requested is not None and hasattr(route_requested, 'connect'):
             route_requested.connect(self.show_page)
@@ -196,6 +209,22 @@ class MainPanel(QWidget):
         if not 0 <= index < len(_PAGES):
             return
         self._stack.setCurrentWidget(self._ensure_page(index))
+
+        self._update_clock_link()
+
+    def _update_clock_link(self):
+        clock = getattr(self._pages[0], "clock", None)
+        page = self._stack.currentWidget()
+        show = (
+            clock is not None and clock.seconds is not None
+            and self.width() >= 880 and self.height() >= 540
+            and page is not self._pages[0]
+            and not (isinstance(page, ScreenRestPage) and page.tabs.currentIndex() == 1)
+        )
+        self._clock_link.setVisible(show)
+        if show:
+            self._clock_link.setText(tr("下一次休息") + "\n" + clock.display)
+            self._clock_link.setAccessibleName(clock.text)
 
     def _connect_signals(self) -> None:
         self._controller.state_changed.connect(self._render)
@@ -249,9 +278,10 @@ class MainPanel(QWidget):
             self._root_layout.setDirection(QBoxLayout.LeftToRight)
             self._sidebar.setMinimumHeight(0)
             self._sidebar.setMaximumHeight(16777215)
-            margin = 10 if compact else 18
+            margin = 10 if compact else 14
             icon_space = self._navigation.iconSize().width() + 8
-            self._sidebar.setFixedWidth(max(188, max(slots) + icon_space + 2 * margin))
+            brand_width = self._brand.sizeHint().width() + 36 if not compact else 0
+            self._sidebar.setFixedWidth(max(188, max(brand_width, max(slots) + icon_space) + 2 * margin))
             self._sidebar_layout.setContentsMargins(margin, 22, margin, 18)
             self._navigation.setFlow(QListView.TopToBottom)
             self._navigation.setWrapping(False)
@@ -261,6 +291,7 @@ class MainPanel(QWidget):
         self._brand.setVisible(not compact)
         self._subtitle.setVisible(not compact)
         self._privacy.setVisible(not compact)
+        self._update_clock_link()
         for index, label in enumerate(self._nav_labels):
             item = self._navigation.item(index)
             item.setText(label)
@@ -343,6 +374,9 @@ class MainPanel(QWidget):
     def show_page(self, name: str) -> None:
         """Open a named page; used by tray menu shortcuts."""
 
+        if name == "wardrobe":
+            self.focus_wardrobe()
+            return
         normalized, section = _PAGE_ROUTES.get(name.strip(), (name.strip(), ""))
         for index, (label, _, _) in enumerate(_PAGES):
             if normalized == label:

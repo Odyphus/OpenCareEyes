@@ -40,6 +40,7 @@ class FocusState:
     enabled: bool = False
     dim_level: int = 150
     session_ends_at: datetime | None = None
+    session_seconds: int = 0
 
 
 @dataclass(frozen=True, slots=True)

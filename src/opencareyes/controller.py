@@ -2454,6 +2454,7 @@ class AppController(QObject):
         transaction = self._runtime_transaction
         return self._state_projector.build(
             focus_session_ends_at=self._focus_session_ends_at,
+            focus_session_seconds=self._focus_timer.interval() // 1000,
             context=self._context_state,
             effective_policy=self._effective_policy,
             update=self._update_state,

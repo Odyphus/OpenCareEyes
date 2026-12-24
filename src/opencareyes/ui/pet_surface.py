@@ -375,6 +375,23 @@ class PetSurface(QWidget):
         )
         return False
 
+    def outfit_preview_frame(self, action_id: str):
+        """Return a representative frame from the active outfit without playing it."""
+        action = self._exact_action(action_id)
+        frames = getattr(action, "frames", ())
+        return frames[len(frames) // 2] if self._outfit_id and frames else None
+
+    def preview_once(self, player: PetAnimator, action_id: str) -> bool:
+        """Share the active outfit and pack, never the desktop playback state."""
+        action = self._exact_action(action_id)
+        if not action or getattr(action, "loop", False):
+            return False
+        player.stop()
+        player.set_pack(self._pet_id, self._manifest)
+        player.set_reduced_motion(self._reduced_motion)
+        player.set_surface_visible(True)
+        return player.play(action_id, action, restart=True)
+
     def has_action(self, action_id: str) -> bool:
         '''Report an exact current-sprite capability without idle fallback.'''
 

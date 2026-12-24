@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (
     QFrame,
     QHBoxLayout,
     QLabel,
+    QProgressBar,
     QPushButton,
     QRadioButton,
     QScrollArea,
@@ -25,7 +26,8 @@ from PySide6.QtWidgets import (
 from opencareyes.config.defaults import DEFAULT_PET_ID
 from opencareyes.i18n import tr
 from opencareyes.ui.widgets import Card, set_accessible
-from opencareyes.ui.companion_pages import FerretPreview, companion_hint
+from opencareyes.ui.choices import ChoiceStrip
+from opencareyes.ui.companion_pages import CompanionHero, FerretPreview, companion_hint
 
 
 class OnboardingDialog(QDialog):
@@ -59,10 +61,17 @@ class OnboardingDialog(QDialog):
 
         brand = QLabel("OpenCareEyes")
         brand.setObjectName("brandTitle")
-        root.addWidget(brand)
+        header = QHBoxLayout()
+        header.addWidget(brand, 1)
         self._step_label = QLabel()
         self._step_label.setObjectName("stepLabel")
-        root.addWidget(self._step_label)
+        header.addWidget(self._step_label)
+        root.addLayout(header)
+        self._steps = QProgressBar()
+        self._steps.setObjectName("workProgress")
+        self._steps.setTextVisible(False)
+        self._steps.setFixedHeight(6)
+        root.addWidget(self._steps)
 
         self._stack = QStackedWidget()
         self._stack.addWidget(self._companion_step())
@@ -129,10 +138,10 @@ class OnboardingDialog(QDialog):
         layout.addWidget(title)
         layout.addWidget(description)
 
-        card = Card()
+        preview = FerretPreview(asset_repository=self._asset_repository)
+        card = CompanionHero(preview)
         row = QHBoxLayout()
         self._companion_layout = row
-        preview = FerretPreview(asset_repository=self._asset_repository)
         self._companion_preview = preview
         preview.setMinimumSize(220, 180)
         row.addWidget(preview, 3)
@@ -143,6 +152,7 @@ class OnboardingDialog(QDialog):
         self._pet_choice.addItem(tr("鼬鼬 · 白鼬"), "snow_ferret")
         self._pet_choice.setCurrentIndex(max(0, self._pet_choice.findData(self._initial_pet)))
         self._pet_detail = QLabel()
+        self._pet_detail.setObjectName("statusDetail")
         self._pet_detail.setWordWrap(True)
         self._pet_choice.currentIndexChanged.connect(self._preview_choice)
         self._preview_choice()
@@ -154,7 +164,7 @@ class OnboardingDialog(QDialog):
             tr("显示桌面伙伴"),
             tr("可随时从托盘显示或隐藏"),
         )
-        copy.addWidget(self._pet_choice)
+        copy.addWidget(ChoiceStrip(self._pet_choice))
         copy.addWidget(self._pet_detail)
         copy.addStretch()
         copy.addWidget(self._pet_toggle)
@@ -187,6 +197,9 @@ class OnboardingDialog(QDialog):
         self._break_group = QButtonGroup(self)
         options = QHBoxLayout()
         self._break_layout = options
+        self._option_columns = (QVBoxLayout(), QVBoxLayout())
+        for column in self._option_columns:
+            options.addLayout(column, 1)
         for key, label, detail in (
             ("20-20-20", "20-20-20", tr("每 20 分钟远眺 20 秒")),
             ("pomodoro", tr("番茄钟"), tr("专注 25 分钟，休息 5 分钟")),
@@ -196,10 +209,11 @@ class OnboardingDialog(QDialog):
             choice = QRadioButton(f"{label}\n{detail}")
             choice.setObjectName("choiceButton")
             choice.setProperty("mode", key)
-            choice.setMinimumHeight(92)
+            choice.setMinimumHeight(78)
+            choice.setCursor(Qt.PointingHandCursor)
             set_accessible(choice, f"{label}，{detail}")
             self._break_group.addButton(choice)
-            options.addWidget(choice)
+            self._option_columns[(len(self._break_group.buttons()) - 1) // 2].addWidget(choice)
             if key == "20-20-20":
                 choice.setChecked(True)
         card.body.addLayout(options)
@@ -255,12 +269,12 @@ class OnboardingDialog(QDialog):
             content_width = max(0, self.width() - 64)
         narrow = content_width < 640
         direction = QBoxLayout.TopToBottom if narrow else QBoxLayout.LeftToRight
-        for layout in (
-            self._companion_layout,
-            self._break_layout,
-        ):
-            layout.setDirection(direction)
-            layout.invalidate()
+        self._companion_layout.setDirection(direction)
+        choices = self._break_group.buttons()
+        required = 2 * max(choice.sizeHint().width() for choice in choices) + 58
+        self._break_layout.setDirection(
+            QBoxLayout.TopToBottom if narrow or content_width < required else QBoxLayout.LeftToRight
+        )
         self._companion_preview.setMinimumSize(
             160 if narrow else 220,
             120 if narrow else 180,
@@ -284,7 +298,11 @@ class OnboardingDialog(QDialog):
 
     def _update_navigation(self, *_args) -> None:
         index = self._stack.currentIndex()
+        self._steps.setRange(0, self._stack.count())
+        self._steps.setValue(index + 1)
+        self._content_scroll.verticalScrollBar().setValue(0)
         self._step_label.setText(tr('步骤 {0} / {1}', index + 1, self._stack.count()))
+        self._steps.setAccessibleName(self._step_label.text())
         self._back_button.setVisible(index > 0)
         last = index == self._stack.count() - 1
         self._next_button.setText(tr("完成设置") if last else tr("下一步"))

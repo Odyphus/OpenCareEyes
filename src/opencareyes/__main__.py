@@ -336,7 +336,7 @@ def main() -> None:
         if controller.state.general.onboarding_completed:
             tray.showMessage(
                 tr("OpenCareEyes 已准备好"),
-                tr("左键单击托盘图标打开伙伴小屋，右键单击打开快捷菜单。"),
+                tr("单击托盘图标打开首页，右键打开快捷菜单。"),
             )
 
     QTimer.singleShot(0, present_first_run)

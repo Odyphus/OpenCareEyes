@@ -420,7 +420,7 @@ class StatusPresenter:
         if breaks_status.suppressed_by:
             return tr("伙伴正在安静陪伴"), breaks_status.detail
         if not companion_enabled:
-            return tr("桌面伙伴未开启"), tr("可以随时从托盘或伙伴小屋重新开启。")
+            return tr("桌面伙伴未开启"), tr("在首页点「显示桌面伙伴」即可开启。")
         if not companion_visible:
             return tr("伙伴在托盘等你"), tr("显示桌面伙伴后即可继续互动。")
         return tr("伙伴正在陪伴你"), next_break_text

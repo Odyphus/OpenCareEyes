@@ -12,10 +12,13 @@ from PySide6.QtWidgets import (
     QLabel,
     QMenu,
     QPushButton,
+    QProgressBar,
     QSpinBox,
     QToolButton,
 )
 
+from opencareyes.application.status_presenter import StatusPresenter
+from opencareyes.ui.choices import ChoiceStrip
 from opencareyes.i18n import tr
 from opencareyes.ui.widgets import (
     Card,
@@ -60,7 +63,7 @@ class BreakPage(ScrollPage):
         self._status_dot.setObjectName("statusDot")
         self._status_dot.setFixedSize(10, 10)
         self._status_label = QLabel(tr("提醒未启用"))
-        self._status_label.setObjectName("sectionLead")
+        self._status_label.setObjectName("breakReadout")
         self._status_label.setWordWrap(True)
         status_text.addWidget(self._status_dot)
         status_text.addWidget(self._status_label)
@@ -70,6 +73,12 @@ class BreakPage(ScrollPage):
         set_accessible(self._enable_toggle, tr("启用休息提醒"))
         status_row.addWidget(self._enable_toggle)
         status_card.body.addLayout(status_row)
+        self._progress = QProgressBar()
+        self._progress.setTextVisible(False)
+        self._progress.setObjectName("workProgress")
+        self._progress.setFixedHeight(6)
+        self._progress.setAccessibleName(tr("下一次休息"))
+        status_card.body.addWidget(self._progress)
         self._cadence_label = QLabel(tr("短休息与长休息将在这里显示"))
         self._cadence_label.setObjectName("mutedText")
         self._cadence_label.setWordWrap(True)
@@ -111,7 +120,12 @@ class BreakPage(ScrollPage):
         for key, label in BREAK_MODES.items():
             self._mode_combo.addItem(tr(label), key)
         set_accessible(self._mode_combo, tr("休息节奏模式"))
-        form.addRow(tr("模式"), self._mode_combo)
+        self._modes = ChoiceStrip(self._mode_combo)
+        rhythm_card.body.addWidget(self._modes)
+        self._preset_text = QLabel()
+        self._preset_text.setObjectName("presetInfo")
+        self._preset_text.setWordWrap(True)
+        rhythm_card.body.addWidget(self._preset_text)
 
         self._work_spin = QSpinBox()
         self._work_spin.setRange(1, 180)
@@ -253,9 +267,9 @@ class BreakPage(ScrollPage):
         if first_state_value(state, 'break_cadence.long_enabled', 'breaks.cadence.long_enabled',
                              'breaks.long_enabled', default=False):
             remaining_long = getattr(self._controller, 'long_break_remaining', None)
-        self._render_clock(state, remaining, remaining_long)
+        self._render_clock(state, remaining, remaining_long, _total)
 
-    def _render_clock(self, state, remaining: int, remaining_long: int | None) -> None:
+    def _render_clock(self, state, remaining: int, remaining_long: int | None, total: int | None = None) -> None:
         enabled = bool(first_state_value(state, "breaks.enabled", default=False))
         phase = str(first_state_value(state, "breaks.phase", default="stopped"))
         paused = bool(first_state_value(state, "breaks.paused", default=False))
@@ -273,6 +287,14 @@ class BreakPage(ScrollPage):
         else:
             due = min(remaining, remaining_long) if remaining_long is not None else remaining
             status = tr('距离下次休息 {0}', format_duration(due))
+        clock = StatusPresenter.break_clock(
+            state, remaining=remaining, long_remaining=remaining_long, total=total
+        )
+        show_progress = phase == "working" and clock.seconds is not None and clock.total > 0
+        self._progress.setVisible(show_progress)
+        if show_progress:
+            self._progress.setRange(0, clock.total)
+            self._progress.setValue(max(0, clock.total - clock.seconds))
         self._status_label.setText(status)
         self._status_label.setAccessibleName(status)
         show_both = enabled and phase == 'working' and remaining_long is not None
@@ -300,11 +322,23 @@ class BreakPage(ScrollPage):
         self, mode: str, long_enabled: bool, available: bool
     ) -> None:
         custom = mode == "custom" and available
+        self._modes.sync()
+        self._preset_text.setVisible(mode != "custom")
+        details = [
+            f'{spin.accessibleName()}  {spin.text()}'
+            for spin in (self._work_spin, self._break_spin, self._long_interval_spin,
+                         self._long_duration_spin)
+        ]
+        self._preset_text.setText('    ·    '.join(details[:2]) + (
+            '\n' + '    ·    '.join(details[2:]) if long_enabled else ''
+        ))
+        for spin in (self._work_spin, self._break_spin):
+            self._cadence_form.setRowVisible(spin, mode == "custom")
         self._work_spin.setEnabled(custom)
         self._break_spin.setEnabled(custom)
         self._cadence_form.setRowVisible(self._long_toggle, mode == 'custom')
-        self._cadence_form.setRowVisible(self._long_interval_spin, long_enabled)
-        self._cadence_form.setRowVisible(self._long_duration_spin, long_enabled)
+        self._cadence_form.setRowVisible(self._long_interval_spin, mode == "custom" and long_enabled)
+        self._cadence_form.setRowVisible(self._long_duration_spin, mode == "custom" and long_enabled)
         self._long_toggle.setEnabled(custom)
         self._long_interval_spin.setEnabled(custom and long_enabled)
         self._long_duration_spin.setEnabled(custom and long_enabled)
@@ -512,6 +546,7 @@ class BreakPage(ScrollPage):
             self._pause_button.setText(tr("继续计时") if paused else tr("暂停计时"))
             self._pause_button.setEnabled(enabled)
             due_surface = phase in {"resting", "prompting", "snoozed"}
+            self._snooze_button.setVisible(enabled and due_surface and not force)
             self._snooze_button.setEnabled(enabled and due_surface and not force)
             self._skip_button.setVisible(enabled and due_surface)
             for widget in (

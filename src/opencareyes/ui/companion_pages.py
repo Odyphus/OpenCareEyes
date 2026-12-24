@@ -40,7 +40,6 @@ from PySide6.QtWidgets import (
     QToolButton,
     QPushButton,
     QProgressBar,
-    QSlider,
     QSizePolicy,
     QStyle,
     QStyledItemDelegate,
@@ -49,7 +48,11 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from opencareyes.constants import ICONS_DIR
+from pathlib import Path
+
+from opencareyes.constants import ICONS_DIR, PETS_DIR
+from opencareyes.ui.choices import ChoiceStrip
+from opencareyes.ui.pet_animator import PetAnimator
 from opencareyes.i18n import tr
 from opencareyes.ui.companion_scene import seascape
 from opencareyes.application.status_presenter import StatusPresenter
@@ -58,7 +61,7 @@ from opencareyes.ui.break_page import BreakPage
 from opencareyes.ui.companion_gallery import CompanionGallery
 from opencareyes.ui.focus_page import FocusPage
 from opencareyes.ui.widgets import (
-    Card, Disclosure, PageHeader, ScrollPage, first_state_value, format_duration,
+    Card, Disclosure, LevelSlider, PageHeader, ScrollPage, first_state_value, format_duration,
 )
 
 
@@ -70,16 +73,50 @@ def companion_hint(pet_id: str) -> str:
     return tr("动作与性格由当前官方宠物包定义。")
 
 
+class CompanionHero(Card):
+    """Keep the horizon behind the companion and the clock on a solid surface."""
+
+    def __init__(self, preview):
+        super().__init__()
+        self.setObjectName('companionHeroCard')
+        self._preview = preview
+        self._scene_key = None
+
+    def paintEvent(self, event):
+        super().paintEvent(event)
+        theme = getattr(QApplication.instance(), 'theme_snapshot', None)
+        if getattr(theme, 'high_contrast', False):
+            return
+        stage = self._preview.geometry()
+        wide = stage.width() < self.width() * .8
+        size = QSize(stage.width() + (40 if wide else 0), stage.height())
+        if size.isEmpty():
+            return
+        night = getattr(theme, 'resolved', 'light') == 'dark'
+        key = size, self.devicePixelRatioF(), night, wide
+        if self._scene_key != key:
+            self._scene = seascape(size, key[1], night=night, fade=wide)
+            self._scene_key = key
+        with QPainter(self) as p:
+            p.drawPixmap(stage.topLeft(), self._scene)
+
+
 class FerretPreview(QWidget):
     """Pet-pack preview stage with a species-neutral painted fallback."""
+
+    playing = Signal(str)
 
     def __init__(self, parent=None, *, asset_repository=None):
         super().__init__(parent)
         self._asset_repository = asset_repository
+        self._sample = None
+        self._sample_image = QImage()
+        self._sample_timeout = QTimer(self)
+        self._sample_timeout.setSingleShot(True)
+        self._sample_timeout.timeout.connect(self.stop_sample)
         self.setMinimumSize(240, 220)
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         self.setAccessibleName(tr('桌面伙伴预览'))
-        self._scene_key = None
         self._preview_path = ''
         self._preview_pet_id = ''
         self._surface = None
@@ -102,6 +139,7 @@ class FerretPreview(QWidget):
         path = str(path or '')
         pet_id = str(pet_id or '')
         if (pet_id, path) != (self._preview_pet_id, self._preview_path):
+            self.stop_sample()
             self._preview_pet_id = pet_id
             self._preview_path = path
             self._preview_image = QImage()
@@ -118,6 +156,37 @@ class FerretPreview(QWidget):
         if surface is not None:
             surface.pose_changed.connect(self._frame_changed)
         self.update()
+
+    def try_action(self, action_id):
+        if not self.isVisible() or self._surface is None or self._surface.isVisible():
+            return
+        if self._sample is None:
+            self._sample = PetAnimator(self._asset_repository, self, cache_limit=8)
+            self._sample.frame_changed.connect(self._show_sample)
+            self._sample.animation_finished.connect(self.stop_sample)
+        self.stop_sample()
+        if self._surface.preview_once(self._sample, action_id):
+            self.playing.emit(action_id)
+            # Reduced motion shows a still frame and sends no finished signal.
+            self._sample_timeout.start(3000)
+
+    def _show_sample(self, image):
+        if isinstance(image, QImage) and not image.isNull():
+            self._sample_image = image
+            self.update()
+
+    def stop_sample(self):
+        if self._sample is not None and self._sample.action_id:
+            self._sample_timeout.stop()
+            self._sample.stop()
+            self._sample.clear_cache()
+            self._sample_image = QImage()
+            self.playing.emit("")
+            self.update()
+
+    def hideEvent(self, event):
+        self.stop_sample()
+        super().hideEvent(event)
 
     def _frame_changed(self):
         if self.isVisible():
@@ -159,25 +228,21 @@ class FerretPreview(QWidget):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.Antialiasing)
         area = QRectF(self.rect())
-        theme = getattr(QApplication.instance(), 'theme_snapshot', None)
-        if not bool(getattr(theme, 'high_contrast', False)):
-            night = getattr(theme, 'resolved', 'light') == 'dark'
-            key = self.size(), self.devicePixelRatioF(), night
-            if self._scene_key != key:
-                self._scene = seascape(key[0], key[1], night=night)
-                self._scene_key = key
-            painter.drawPixmap(0, 0, self._scene)
         surface = self._surface
-        if (surface is not None and surface.isVisible() and surface.has_asset_frame
-                and surface.pet_id == self._preview_pet_id):
+        if (surface is not None and surface.has_asset_frame
+                and surface.pet_id == self._preview_pet_id
+                and (surface.isVisible() or (
+                    getattr(surface, "outfit_id", "") and self._sample_image.isNull()
+                ))):
             side = min(area.width(), area.height())
             painter.setRenderHint(QPainter.SmoothPixmapTransform)
             surface.draw_current_frame(painter, QRectF(
                 area.center().x() - side / 2, area.center().y() - side / 2, side, side
             ))
             return
-        if not self._preview_image.isNull():
-            size = self._preview_image.size()
+        image = self._sample_image if not self._sample_image.isNull() else self._preview_image
+        if not image.isNull():
+            size = image.size()
             scale = min(area.width() / size.width(), area.height() / size.height())
             width = size.width() * scale
             height = size.height() * scale
@@ -188,7 +253,7 @@ class FerretPreview(QWidget):
                 height,
             )
             painter.setRenderHint(QPainter.SmoothPixmapTransform)
-            painter.drawImage(target, self._preview_image)
+            painter.drawImage(target, image)
             return
         centre = area.center()
         scale = min(area.width() / 190.0, area.height() / 150.0)
@@ -432,25 +497,24 @@ class _WardrobeDelegate(QStyledItemDelegate):
         painter.setRenderHint(QPainter.Antialiasing)
         card = QRectF(option.rect).adjusted(4, 4, -4, -4)
         palette = option.palette
-        background = palette.window().color()
-        if effective:
-            background = QColor(palette.highlight().color())
-            background.setAlpha(34)
-        elif current or hovered:
-            background = QColor(palette.highlight().color())
-            background.setAlpha(20 if current else 12)
+        theme = getattr(QApplication.instance(), "theme_snapshot", None)
+        dark = getattr(theme, 'resolved', 'light') == 'dark'
+        background = QColor('#202e45' if dark else '#f3f6fc')
+        border = QColor('#344865' if dark else '#dbe4f4')
+        accent = QColor('#a1c9ff' if dark else '#345ec5')
+        if effective or current or hovered:
+            background = QColor('#263e61' if dark else '#e9f2ff')
+            border = accent
+        if getattr(theme, 'high_contrast', False):
+            background = palette.window().color()
+            border = palette.highlight().color() if effective or current else palette.mid().color()
         if pressed:
             background = background.darker(106)
-        border = (
-            palette.highlight().color()
-            if effective or current
-            else palette.mid().color()
-        )
         painter.setBrush(background)
         painter.setPen(QPen(border, 3 if effective else (2 if current else 1)))
         painter.drawRoundedRect(card, 12, 12)
 
-        image_size = max(112.0, min(156.0, card.width() - 20.0))
+        image_size = min(116., card.width() - 16., card.height() - 68.)
         image_rect = QRectF(
             card.center().x() - image_size / 2,
             card.top() + 10,
@@ -490,7 +554,9 @@ class _WardrobeDelegate(QStyledItemDelegate):
             card.width() - 20,
             24,
         )
-        painter.drawText(name_rect, Qt.AlignCenter, display_name)
+        painter.drawText(name_rect, Qt.AlignCenter, painter.fontMetrics().elidedText(
+            display_name, Qt.ElideRight, round(name_rect.width())
+        ))
 
         status_rect = QRectF(card.left() + 10, name_rect.bottom() + 2, card.width() - 20, 20)
         font.setBold(False)
@@ -543,6 +609,7 @@ class CompanionHomePage(ScrollPage):
     """The companion is the primary product surface, not a break add-on."""
 
     page_requested = Signal(str)
+    clock_changed = Signal()
 
     def __init__(self, controller, parent=None, *, asset_repository=None):
         super().__init__(parent)
@@ -567,14 +634,12 @@ class CompanionHomePage(ScrollPage):
         self.layout.addLayout(header)
 
         self._compact = None
-        hero = Card()
-        hero.setObjectName('companionHeroCard')
-        hero.body.setContentsMargins(14, 14, 20, 14)
-        self._hero_layout = QBoxLayout(QBoxLayout.LeftToRight)
-        self._hero_layout.setSpacing(26)
         self._preview = FerretPreview(asset_repository=asset_repository)
+        hero = self._hero = CompanionHero(self._preview)
+        self._hero_layout = QBoxLayout(QBoxLayout.LeftToRight)
+        self._hero_layout.setSpacing(16)
         self._preview.setObjectName('companionStage')
-        self._hero_layout.addWidget(self._preview, 40)
+        self._hero_layout.addWidget(self._preview, 45)
         copy = QVBoxLayout()
         copy.setSpacing(6)
         self._clock_caption = QLabel(tr('下一次休息'))
@@ -616,7 +681,7 @@ class CompanionHomePage(ScrollPage):
         actions.addWidget(self._pause_button)
         copy.addLayout(actions)
         copy.addStretch()
-        self._hero_layout.addLayout(copy, 60)
+        self._hero_layout.addLayout(copy, 55)
         hero.body.addLayout(self._hero_layout)
         self.layout.addWidget(hero)
 
@@ -671,10 +736,19 @@ class CompanionHomePage(ScrollPage):
         self._tricks.open_all.connect(lambda: self.page_requested.emit('pet_actions'))
         self.layout.addWidget(self._tricks)
 
+        self._ferret_actions = CompanionGallery(
+            controller, featured=True, ferret=True, assets=asset_repository
+        )
+        self._ferret_actions.open_all.connect(lambda: self.page_requested.emit('wardrobe'))
+        self.layout.addWidget(self._ferret_actions)
+        for gallery in (self._tricks, self._ferret_actions):
+            gallery.preview_requested.connect(self._preview.try_action)
+            self._preview.playing.connect(gallery.highlight)
         self._quick_card = Card()
         self._quick_card.body.setContentsMargins(14, 8, 14, 8)
         self._tools_row = QBoxLayout(QBoxLayout.LeftToRight)
         title = QLabel(tr('常用工具'))
+        title.setWordWrap(True)
         title.setObjectName('cardTitle')
         self._tools_row.addWidget(title)
         self._quick_grid = QGridLayout()
@@ -747,6 +821,18 @@ class CompanionHomePage(ScrollPage):
             self._next_break.updateGeometry()
         self._next_break.setAccessibleName(clock.text)
         self._next_break.setText(clock.display)
+        self.clock = clock
+        self.clock_changed.emit()
+        if counting:
+            state = self._controller.state
+            if clock.is_long:
+                duration = first_state_value(state, 'break_cadence.long_duration', default=300)
+                detail = f"{tr('长休息时长')} {format_duration(duration)}"
+            else:
+                duration = first_state_value(state, 'breaks.break_duration', default=20)
+                detail = tr('短休息 {0} 秒 · 按活跃用眼时间计时', int(duration))
+            if self._detail.text() != detail:
+                self._detail.setText(detail)
         self._progress.setVisible(counting and total > 0)
         if counting and total > 0:
             self._progress.setRange(0, total)
@@ -785,11 +871,13 @@ class CompanionHomePage(ScrollPage):
             20 if compact else 28,
         )
         if compact:
+            self._hero.body.setContentsMargins(14, 12, 14, 16)
             self._preview.setMinimumSize(180, 160)
             self._preview.setMaximumHeight(180)
         else:
-            self._preview.setMinimumSize(190, 204)
-            self._preview.setMaximumHeight(220)
+            self._hero.body.setContentsMargins(1, 1, 26, 1)
+            self._preview.setMinimumSize(190, 240)
+            self._preview.setMaximumHeight(16777215)
         while self._quick_grid.count():
             self._quick_grid.takeAt(0)
         columns = 3
@@ -820,16 +908,24 @@ class CompanionHomePage(ScrollPage):
             ),
             '',
         )
+        outfit = first_state_value(state, "pet_wardrobe.effective_outfit_id", default="")
+        if outfit and active_pet_id == "snow_ferret":
+            outfits = first_state_value(state, "pet_wardrobe.available_outfits", default=())
+            preview_path = next((item.preview_path for item in outfits
+                                 if item.outfit_id == outfit and item.preview_path), preview_path)
         self._preview.set_preview(
             preview_path,
             pet_name,
             pet_id=active_pet_id,
         )
         self._tricks.render(state, active_pet_id)
+        self._ferret_actions.render(state, active_pet_id)
+        if not (self._tricks.previewing or self._ferret_actions.previewing):
+            self._preview.stop_sample()
         fish = active_pet_id == 'tide_whale'
         self._wardrobe_shortcut.setVisible(not fish)
         surface = getattr(self._controller, 'companion_surface', None)
-        self._preview.bind_surface(surface if fish and isinstance(surface, QWidget)
+        self._preview.bind_surface(surface if isinstance(surface, QWidget)
                                    and hasattr(surface, 'pose_changed') else None)
         presentation = StatusPresenter.project(state)
         resting = first_state_value(state, 'breaks.phase') == 'resting'
@@ -844,16 +940,9 @@ class CompanionHomePage(ScrollPage):
             self._status.setText(status_text)
 
         self._show_clock(presentation.clock)
-        detail_text = presentation.detail
-        if detail_text == presentation.next_break_text:
-            if presentation.clock.is_long:
-                duration = first_state_value(state, 'break_cadence.long_duration', default=300)
-                detail_text = f"{tr('长休息时长')} {format_duration(duration)}"
-            else:
-                duration = first_state_value(state, 'breaks.break_duration', default=20)
-                detail_text = tr('短休息 {0} 秒 · 按活跃用眼时间计时', int(duration))
-        if self._detail.text() != detail_text:
-            self._detail.setText(detail_text)
+        if presentation.clock.seconds is None:
+            detail = presentation.detail if presentation.detail != presentation.next_break_text else ''
+            self._detail.setText(detail)
 
         paused = bool(first_state_value(state, 'global_pause.active', default=False))
         self._pause_button.setText(tr('恢复全部') if paused else tr('暂停 30 分钟'))
@@ -901,17 +990,19 @@ class PetCatalogPage(ScrollPage):
 
         self._wardrobe_card = self._build_wardrobe_card()
 
-        selector = Card(tr('桌面伙伴'))
+        selector = Card()
         row = QBoxLayout(QBoxLayout.LeftToRight)
         self._selector_layout = row
         self._pet_combo = QComboBox()
         self._pet_combo.setAccessibleName(tr('选择桌面宠物'))
-        row.addWidget(self._pet_combo, 1)
+        self._portraits = ChoiceStrip(self._pet_combo, icon_size=QSize(62, 62))
+        row.addWidget(self._portraits, 1)
         self._enabled = QCheckBox(tr('在桌面显示伙伴'))
         row.addWidget(self._enabled)
         selector.body.addLayout(row)
         self._personality = QLabel(tr('动作与性格由当前官方宠物包定义。'))
         self._personality.setWordWrap(True)
+        self._personality.setObjectName('statusDetail')
         selector.body.addWidget(self._personality)
         self.layout.addWidget(selector)
 
@@ -919,7 +1010,7 @@ class PetCatalogPage(ScrollPage):
         scale_row = QBoxLayout(QBoxLayout.LeftToRight)
         self._scale_layout = scale_row
         scale_row.addWidget(QLabel(tr('大小')))
-        self._scale = QSlider(Qt.Horizontal)
+        self._scale = LevelSlider()
         self._scale.setRange(60, 200)
         self._scale.setSingleStep(5)
         self._scale.setAccessibleName(tr('桌面伙伴大小'))
@@ -945,7 +1036,11 @@ class PetCatalogPage(ScrollPage):
         self._countdown_display.setAccessibleName(tr('休息倒计时显示位置'))
         countdown_row.addWidget(self._countdown_display, 1)
         appearance.body.addLayout(countdown_row)
-        self.layout.addWidget(appearance)
+        interaction = QVBoxLayout()
+        interaction.addWidget(appearance)
+        self._ferret_actions = CompanionGallery(controller, ferret=True, assets=asset_repository)
+        interaction.addWidget(self._ferret_actions)
+        self.layout.addLayout(interaction)
         self.layout.addWidget(self._wardrobe_card)
         self._tricks = CompanionGallery(controller)
         self.layout.addWidget(self._tricks)
@@ -1030,6 +1125,7 @@ class PetCatalogPage(ScrollPage):
         )
         self._wardrobe_detail_title = QLabel(tr('选择一套造型查看详情'))
         self._wardrobe_detail_title.setObjectName('cardHeading')
+        self._wardrobe_detail_title.setWordWrap(True)
         self._wardrobe_detail = QLabel('')
         self._wardrobe_detail.setObjectName('statusDetail')
         self._wardrobe_detail.setWordWrap(True)
@@ -1093,7 +1189,8 @@ class PetCatalogPage(ScrollPage):
         self._wardrobe_view.setUniformItemSizes(True)
         self._wardrobe_view.setMouseTracking(True)
         self._wardrobe_view.setSelectionMode(QAbstractItemView.SingleSelection)
-        self._wardrobe_view.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self._wardrobe_view.setVerticalScrollBarPolicy(Qt.ScrollBarAsNeeded)
+        self._wardrobe_view.setVerticalScrollMode(QAbstractItemView.ScrollPerPixel)
         self._wardrobe_view.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         self._wardrobe_view.setSpacing(8)
         self._wardrobe_empty = QLabel(
@@ -1174,16 +1271,15 @@ class PetCatalogPage(ScrollPage):
             columns = 2
         else:
             columns = 3
-        spacing = self._wardrobe_view.spacing()
-        cell_width = max(
-            176,
-            (gallery_width - spacing * (columns - 1)) // columns,
-        )
-        cell_height = 228
+        # Keep the preview and wear button beside the list, including its last row.
+        # Reserve the scrollbar gutter up front so adding a row never rewraps.
+        gutter = self._wardrobe_view.style().pixelMetric(QStyle.PM_ScrollBarExtent)
+        cell_width = max(100, (gallery_width - gutter - 4) // columns)
+        cell_height = 196
         self._wardrobe_columns = columns
         self._wardrobe_view.setGridSize(QSize(cell_width, cell_height))
         rows = (self._wardrobe_model.rowCount() + columns - 1) // columns
-        self._wardrobe_view.setFixedHeight(rows * cell_height + 4)
+        self._wardrobe_view.setFixedHeight(min(2, rows) * cell_height + 4)
 
     def show_section(self, name):
         if name == 'actions' and self._active_pet_id == 'tide_whale':
@@ -1199,7 +1295,7 @@ class PetCatalogPage(ScrollPage):
         if self._active_pet_id == 'tide_whale':
             self._focus_actions()
             return
-        self.ensureWidgetVisible(self._wardrobe_card, 0, 16)
+        self.verticalScrollBar().setValue(self._wardrobe_card.y() - 16)
         if not self._wardrobe_view.currentIndex().isValid():
             effective = str(
                 first_state_value(
@@ -1215,6 +1311,7 @@ class PetCatalogPage(ScrollPage):
             if target.isValid():
                 self._wardrobe_view.setCurrentIndex(target)
         self._wardrobe_view.setFocus(Qt.ShortcutFocusReason)
+        self._wardrobe_view.scrollTo(self._wardrobe_view.currentIndex())
 
     def _selected_outfit_entry(self) -> object | None:
         return self._wardrobe_model.entry(self._wardrobe_view.currentIndex())
@@ -1409,6 +1506,7 @@ class PetCatalogPage(ScrollPage):
         )
         self._active_pet_id = active
         self._tricks.render(state, active)
+        self._ferret_actions.render(state, active)
         self._wardrobe_card.setVisible(active != 'tide_whale')
         self._apply_wardrobe_state(
             getattr(state, 'pet_wardrobe', state)
@@ -1428,10 +1526,15 @@ class PetCatalogPage(ScrollPage):
             with QSignalBlocker(self._pet_combo):
                 self._pet_combo.clear()
                 for pet_id, display_name in signature:
-                    self._pet_combo.addItem(display_name, pet_id)
+                    image = QIcon()
+                    if pet_id in {'snow_ferret', 'tide_whale'}:
+                        image = QIcon(str(Path(PETS_DIR) / pet_id / 'preview.png'))
+                    self._pet_combo.addItem(image, display_name, pet_id)
+            self._portraits.rebuild()
         index = self._pet_combo.findData(active)
         with QSignalBlocker(self._pet_combo):
             self._pet_combo.setCurrentIndex(max(0, index))
+        self._portraits.sync()
         self._personality.setText(companion_hint(active))
         with QSignalBlocker(self._enabled):
             self._enabled.setChecked(
@@ -1507,8 +1610,12 @@ class _SectionPages(QWidget):
         super().__init__(parent)
         self._controller = controller
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(16, 12, 16, 0)
+        layout.setContentsMargins(0, 16, 0, 0)
         self.tabs = QTabWidget()
+        self.tabs.setObjectName("sectionTabs")
+        self.tabs.tabBar().setObjectName("sectionBar")
+        self.tabs.tabBar().setCursor(Qt.PointingHandCursor)
+        self.tabs.tabBar().setDrawBase(False)
         self.tabs.setAccessibleName(tr('设置分类'))
         self._loaded = {}
         for name, _factory in self.sections:

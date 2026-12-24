@@ -242,7 +242,7 @@
   "只使用本机系统状态，不读取窗口标题或屏幕内容。": "Somente o estado nativo do sistema é usado, nenhum título de janela ou conteúdo de tela é lido.",
   "只暂停休息提醒和专注遮罩，不改变手动调暗。仅保存程序文件名。": "Apenas o lembrete de descanso e a máscara de foco são pausados, o escurecimento manual não é alterado. Apenas o nome do arquivo do programa é salvo.",
   "只累计未暂停、未被情境抑制的活跃时间。": "Somente o tempo ativo que não está pausado ou suprimido pela situação é acumulado.",
-  "可以随时从托盘或伙伴小屋重新开启。": "Pode ser reaberto a qualquer momento desde o palete ou cabana complementar.",
+  "在首页点「显示桌面伙伴」即可开启。": "Ative o companheiro de área de trabalho na tela inicial.",
   "可拖动、可隐藏；锁屏、全屏和睡眠时会安静退场。": "Pode ser arrastado e ocultado; ele sairá silenciosamente quando a tela de bloqueio, tela cheia e suspensão.",
   "可随时从托盘显示或隐藏": "Mostre ou oculte",
   "右键选「玩一会儿」，看原版鼬鼬抛球。": "Clique com o botão direito e escolha brincar para ver Youyou jogar bola no visual padrão.",
@@ -328,7 +328,7 @@
   "屏幕调暗百分比": "Porcentagem de escurecimento da tela",
   "屏幕调暗默认关闭，需要时手动开启；色温在 Windows 夜间模式中设置。": "O escurecimento da tela está desativado por padrão e pode ser ativado manualmente quando necessário; a temperatura da cor é definida no Modo Noturno do Windows.",
   "展开": "Expandir",
-  "左键单击托盘图标打开伙伴小屋，右键单击打开快捷菜单。": "Clique no ícone da bandeja para abrir o painel. Clique com o botão direito para ver os atalhos.",
+  "单击托盘图标打开首页，右键打开快捷菜单。": "Clique no ícone da bandeja para abrir o início. O botão direito abre o menu.",
   "已取消清空回收站。": "Esvaziar a Lixeira foi cancelado.",
   "已延后 5 分钟": "Adiado por 5 minutos",
   "已延后 5 分钟 · 不计入活跃用眼": "Atrasado em 5 minutos · Não conta o uso ativo dos olhos",
@@ -853,7 +853,6 @@
   "鼬鼬": "Youyou",
   "鼬鼬 · 白鼬": "Youyou · Arminho",
   "鼬鼬会在桌面陪伴、提示休息，并帮你打开常用工具。": "Youyou faz companhia, lembra você de descansar e abre ferramentas úteis.",
-  "鼬鼬会常驻桌面；左键托盘打开伙伴小屋，右键快速控制。": "Clique no ícone da bandeja para abrir o painel. Use o botão direito para ver os atalhos.",
   "；旧快捷键恢复不完整：{0}": ";Recuperação incompleta de teclas de atalho antigas: {0}",
   "伸懒腰": "Alongar",
   "整理裙摆": "Reverência",
@@ -899,5 +898,7 @@
   "倒计时可以在悬停时查看，也可以只放在托盘。到点后只显示一张提醒卡。": "Veja o tempo ao passar o mouse ou apenas na bandeja. Apenas um cartão aparece na hora da pausa.",
   "悬停和托盘": "Ao passar o mouse e na bandeja",
   "隐藏倒计时": "Ocultar contagem regressiva",
-  "选择「自定义」可以修改时间和开启长休息。": "Escolha o modo personalizado para ajustar os tempos e ativar as pausas longas."
+  "选择「自定义」可以修改时间和开启长休息。": "Escolha o modo personalizado para ajustar os tempos e ativar as pausas longas.",
+  "智能免打扰已关闭": "Não perturbe inteligente desativado",
+  "预览动作": "Prévia"
 }

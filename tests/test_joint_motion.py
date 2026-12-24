@@ -160,3 +160,26 @@ def test_preview_switches_both_real_assets_but_only_commits_on_finish(qtbot, reg
         assert not dialog.isVisible()
     finally:
         assert assets.shutdown()
+
+
+def test_ferret_idle_gesture_and_curled_rest_have_distinct_silhouettes(qapp):
+    rig = CompanionRig("snow_ferret")
+
+    def alpha(pose):
+        frame = rig.render(pose)
+        return np.frombuffer(frame.constBits(), np.uint8).reshape(384, 384, 4)[:, :, 3].copy()
+
+    upright = alpha(pose_at("idle", 0., 0., 4.76))
+    scratch = alpha(pose_at("idle", 12.32, 12.32, 4.76))
+    asleep = alpha(pose_at("sleep", .63, .63, 1.6))
+    # Measure the change in silhouette, not individual pixels in the moving Zs.
+    up_y, up_x = np.where(upright > 100)
+    sleep_y, sleep_x = np.where(asleep > 100)
+    assert np.ptp(up_y) > np.ptp(up_x)
+    assert np.ptp(sleep_y) < np.ptp(sleep_x)
+    assert sleep_y.mean() > up_y.mean() + 20
+    assert abs(int(up_y.max()) - int(sleep_y.max())) < 8
+    assert np.count_nonzero((upright > 120) != (scratch > 120)) > 2200
+    for seconds in np.arange(11.55, 13.26, .04):
+        a = alpha(pose_at("idle", seconds, seconds, 4.76))
+        assert max(a[0].max(), a[-1].max(), a[:, 0].max(), a[:, -1].max()) < 8

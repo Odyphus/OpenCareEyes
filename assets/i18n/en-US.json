@@ -242,7 +242,7 @@
   "只使用本机系统状态，不读取窗口标题或屏幕内容。": "Only the native system state is used, no window titles or screen contents are read.",
   "只暂停休息提醒和专注遮罩，不改变手动调暗。仅保存程序文件名。": "Only the rest reminder and focus mask are paused, manual dimming is not changed. Only the program file name is saved.",
   "只累计未暂停、未被情境抑制的活跃时间。": "Only active time that is not paused or suppressed by the situation is accumulated.",
-  "可以随时从托盘或伙伴小屋重新开启。": "Can be reopened at any time from the pallet or companion hut.",
+  "在首页点「显示桌面伙伴」即可开启。": "Select “Show desktop companion” on Home to turn it on.",
   "可拖动、可隐藏；锁屏、全屏和睡眠时会安静退场。": "It can be dragged and hidden; it will exit quietly when lock screen, full screen and sleep.",
   "可随时从托盘显示或隐藏": "Show or hide",
   "右键选「玩一会儿」，看原版鼬鼬抛球。": "Right-click and choose “Play together” to see Youyou juggle a ball in the default outfit.",
@@ -328,7 +328,7 @@
   "屏幕调暗百分比": "Screen dimming percentage",
   "屏幕调暗默认关闭，需要时手动开启；色温在 Windows 夜间模式中设置。": "Screen dimming is off by default and can be turned on manually when needed; color temperature is set in Windows Night Mode.",
   "展开": "Expand",
-  "左键单击托盘图标打开伙伴小屋，右键单击打开快捷菜单。": "Click the tray icon to open Home. Right-click it for shortcuts.",
+  "单击托盘图标打开首页，右键打开快捷菜单。": "Click the tray icon to open Home. Right-click for shortcuts.",
   "已取消清空回收站。": "Empty the Recycle Bin has been cancelled.",
   "已延后 5 分钟": "Postponed by 5 minutes",
   "已延后 5 分钟 · 不计入活跃用眼": "Delayed by 5 minutes · Does not count active eye use",
@@ -853,7 +853,6 @@
   "鼬鼬": "Youyou",
   "鼬鼬 · 白鼬": "Youyou · Stoat",
   "鼬鼬会在桌面陪伴、提示休息，并帮你打开常用工具。": "Youyou keeps you company, reminds you to rest and opens handy tools.",
-  "鼬鼬会常驻桌面；左键托盘打开伙伴小屋，右键快速控制。": "Click the tray icon to open Home. Right-click for quick controls.",
   "；旧快捷键恢复不完整：{0}": ";Incomplete recovery of old shortcut keys: {0}",
   "伸懒腰": "Stretch",
   "整理裙摆": "Curtsy",
@@ -899,5 +898,7 @@
   "倒计时可以在悬停时查看，也可以只放在托盘。到点后只显示一张提醒卡。": "Check the countdown on hover or just in the tray. Only one card appears when a break is due.",
   "悬停和托盘": "On hover and in the tray",
   "隐藏倒计时": "Hide countdown",
-  "选择「自定义」可以修改时间和开启长休息。": "Choose Custom to set durations and enable long breaks."
+  "选择「自定义」可以修改时间和开启长休息。": "Choose Custom to set durations and enable long breaks.",
+  "智能免打扰已关闭": "Smart Do Not Disturb is off",
+  "预览动作": "Preview actions"
 }

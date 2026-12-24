@@ -5,7 +5,7 @@ from PySide6.QtCore import QPointF, QRectF, QSize, Qt
 from PySide6.QtGui import QColor, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap
 
 
-def seascape(size: QSize, scale: float, *, night: bool) -> QPixmap:
+def seascape(size: QSize, scale: float, *, night: bool, fade: bool = False, shadow: bool = True) -> QPixmap:
     """Draw once per theme and viewport. The pet can change frames independently."""
     image = QPixmap(size * scale)
     image.setDevicePixelRatio(scale)
@@ -76,5 +76,14 @@ def seascape(size: QSize, scale: float, *, night: bool) -> QPixmap:
         p.fillRect(0, 186, 260, 24, QColor('#776684' if night else '#f5d6ac'))
         p.fillRect(0, 186, 260, 3, QColor('#b59ab4' if night else '#fff1d0'))
         p.setBrush(QColor('#3824335e'))
-        p.drawEllipse(QPointF(130, 192), 53, 5)
+        if shadow:
+            p.drawEllipse(QPointF(130, 192), 53, 5)
+        if fade:
+            haze = QLinearGradient(0, 0, 260, 0)
+            haze.setColorAt(0.48, QColor('#ffffffff'))
+            haze.setColorAt(0.76, QColor('#53ffffff'))
+            haze.setColorAt(1, QColor('#00ffffff'))
+            p.setClipping(False)
+            p.setCompositionMode(QPainter.CompositionMode_DestinationIn)
+            p.fillRect(0, 0, 260, 210, haze)
     return image
