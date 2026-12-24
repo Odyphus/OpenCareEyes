@@ -291,6 +291,7 @@ class MiniCountdownWidget(QWidget):
         close_layout.setContentsMargins(0, 1, 0, 0)
         self._close_button = QToolButton(self)
         self._close_button.setText("×")
+        self._close_button.setObjectName('compactClose')
         self._close_button.setFixedSize(24, 24)
         self._close_button.setCursor(Qt.PointingHandCursor)
         self._close_button.setAccessibleName(tr("隐藏倒计时桌宠"))

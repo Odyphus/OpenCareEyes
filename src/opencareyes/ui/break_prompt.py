@@ -165,6 +165,7 @@ class BreakPrompt(QWidget):
 
         self._close = QToolButton()
         self._close.setText("×")
+        self._close.setObjectName('compactClose')
         self._close.setFixedSize(28, 28)
         self._close.setAccessibleName(tr("关闭并在 5 分钟后提醒"))
         self._close.setToolTip(tr("关闭后将在 5 分钟后再次提醒"))

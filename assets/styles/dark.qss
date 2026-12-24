@@ -39,6 +39,7 @@ QPushButton, QToolButton { background: #1C2B40; color: #F2F6FE; border: 1px soli
 QPushButton:hover, QToolButton:hover { background: #2D3746; border-color: #4B5A70; }
 QPushButton:pressed, QToolButton:pressed { background: #1F2631; }
 QPushButton:focus, QToolButton:focus { border: 2px solid #ABCBFF; padding: 6px 14px; }
+QToolButton#compactClose { padding: 0; min-height: 0; }
 QPushButton:disabled, QToolButton:disabled { background: #181D25; color: #687384; border-color: #252C36; }
 QPushButton#primaryButton, QToolButton#primaryButton { background: #99BDFF; color: #0A2140; border-color: #99BDFF; font-weight: 600; }
 QPushButton#primaryButton:hover, QToolButton#primaryButton:hover { background: #B9D2FF; border-color: #B9D2FF; }
