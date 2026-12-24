@@ -15,7 +15,7 @@ The standard edition opens in Simplified Chinese.
 
 ## Desktop actions
 
-Choose **蓝色大肥鱼** in the companion settings. The name stays the same in
+New profiles start with **蓝色大肥鱼**. Hover over either companion to see the time until your next break. Move away to hide the countdown. The name stays the same in
 all seven languages. Open **All actions** on Home or right-click the companion
 to try all 30 actions. Double-click to jump, tap the tail to make it wag, or
 drag quickly from side to side and release for a short dizzy reaction.

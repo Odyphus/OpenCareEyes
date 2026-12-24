@@ -1,6 +1,6 @@
 # v0.10 伙伴原画与动作来源
 
-## v0.10.0b17 双伙伴
+## v1.0.0 双伙伴
 
 白鼬默认外观使用本目录的 `rig-parts.png`。蓝色大肥鱼的原画和动画来自 **YunYueSama** 的 [https://github.com/YunYueSama/codex-deepseek-pet](https://github.com/YunYueSama/codex-deepseek-pet)。上游版本和输入文件摘要记录在 [blue-fish-sources.json](blue-fish-sources.json)。
 
