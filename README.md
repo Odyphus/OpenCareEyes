@@ -1,12 +1,11 @@
 <div align="center">
 
-# OpenCareEyes
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/project-home/desk-night.png">
+  <img src="docs/images/project-home/desk.png" width="100%" alt="OpenCareEyes · 陪你专注，也提醒你抬头。Windows 10 / 11，免费开源，无需账号。">
+</picture>
 
-**鼠标停在她身上，看看还要多久才休息。**
-
-Windows 10 / 11 · 免费开源 · 无需账号 · 核心功能离线可用
-
-[**下载 Windows 安装版**](https://github.com/Odyphus/OpenCareEyes/releases/download/v1.0.0/OpenCareEyes_Setup_1.0.0.exe)　·　[中文便携版](https://github.com/Odyphus/OpenCareEyes/releases/download/v1.0.0/OpenCareEyes_Portable_1.0.0.zip)　·　[Multilingual ZIP](https://github.com/Odyphus/OpenCareEyes/releases/download/v1.0.0/OpenCareEyes_Multilingual_1.0.0.zip)
+[**下载 Windows 安装版 · 1.0.0**](https://github.com/Odyphus/OpenCareEyes/releases/download/v1.0.0/OpenCareEyes_Setup_1.0.0.exe)　·　[中文便携版](https://github.com/Odyphus/OpenCareEyes/releases/download/v1.0.0/OpenCareEyes_Portable_1.0.0.zip)　·　[Multilingual ZIP](https://github.com/Odyphus/OpenCareEyes/releases/download/v1.0.0/OpenCareEyes_Multilingual_1.0.0.zip)
 
 [使用说明](使用说明.md)　·　[下载与校验](https://github.com/Odyphus/OpenCareEyes/releases/tag/v1.0.0)　·　[问题反馈](https://github.com/Odyphus/OpenCareEyes/issues/new/choose)
 
@@ -16,15 +15,28 @@ OpenCareEyes 是 Windows 桌宠和休息提醒工具。写东西时，让蓝色�
 
 *An offline Windows desktop pet with break reminders, focus sessions and screen dimming. [Setup in seven languages](docs/multilingual.md).*
 
+[![宣传片片段 · 轻轻摇晃、悬停看倒计时和动作点播。点击下载 40 秒完整横版。](docs/images/project-home/teaser.webp)](https://github.com/Odyphus/OpenCareEyes/releases/download/v1.0.0/OpenCareEyes-Film.mp4)
+
+<div align="center">
+
+**40 秒完整宣传片**　[下载横版](https://github.com/Odyphus/OpenCareEyes/releases/download/v1.0.0/OpenCareEyes-Film.mp4)　·　[下载竖版](https://github.com/Odyphus/OpenCareEyes/releases/download/v1.0.0/OpenCareEyes-Vertical.mp4)　·　[中文字幕](https://github.com/Odyphus/OpenCareEyes/releases/download/v1.0.0/OpenCareEyes.zh-CN.srt)
+
+</div>
+
 ## 第一次见面
 
 **先摸摸她。** 单击互动，双击看她跳起来。按住左右快速摇两趟再松手，看看她头顶会冒出什么。右键打开「全部动作」，可以点播 30 个动作。
 
 ![蓝色大肥鱼的动作页，包含小动作、情绪、学习和休息等分类](docs/images/project-home/fish-actions.png)
 
-**想换个伙伴？** 在「伙伴」里选择白鼬「鼬鼬」。原版白鼬会抛球，还有 13 套造型可换。切换伙伴或暂时隐藏桌宠，休息计时都会继续。
+**想换个伙伴？** 在「伙伴」里选择白鼬「鼬鼬」。原版白鼬会抛球，还有 13 套造型可换。桌面上一次显示一位伙伴。切换伙伴或暂时隐藏桌宠，休息计时都会继续。
 
 ## 写完这段，就抬头看看远处
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/project-home/home-dark.png">
+  <img src="docs/images/project-home/home-light.png" width="100%" alt="OpenCareEyes 主页，查看休息倒计时、安排专注和调暗屏幕">
+</picture>
 
 | 你在做什么 | 可以这样用 |
 | --- | --- |
