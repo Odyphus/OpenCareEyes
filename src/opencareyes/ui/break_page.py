@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from PySide6.QtCore import QSignalBlocker
 from PySide6.QtWidgets import (
+    QBoxLayout,
     QCheckBox,
     QComboBox,
     QFormLayout,
@@ -53,13 +54,14 @@ class BreakPage(ScrollPage):
         ))
 
         self._status_card = status_card = Card()
-        status_row = QHBoxLayout()
+        status_row = self._status_row = QBoxLayout(QBoxLayout.LeftToRight)
         status_text = QHBoxLayout()
         self._status_dot = QLabel()
         self._status_dot.setObjectName("statusDot")
         self._status_dot.setFixedSize(10, 10)
         self._status_label = QLabel(tr("提醒未启用"))
         self._status_label.setObjectName("sectionLead")
+        self._status_label.setWordWrap(True)
         status_text.addWidget(self._status_dot)
         status_text.addWidget(self._status_label)
         status_row.addLayout(status_text)
@@ -73,7 +75,7 @@ class BreakPage(ScrollPage):
         self._cadence_label.setWordWrap(True)
         status_card.body.addWidget(self._cadence_label)
 
-        action_row = QHBoxLayout()
+        action_row = self._action_row = QBoxLayout(QBoxLayout.LeftToRight)
         self._pause_button = QPushButton(tr("暂停计时"))
         self._pause_button.setObjectName("secondaryButton")
         set_accessible(self._pause_button, tr("暂停休息计时"))
@@ -99,10 +101,10 @@ class BreakPage(ScrollPage):
         self.layout.addWidget(status_card)
 
         self._rhythm_card = rhythm_card = Card(
-            tr("活动加权节奏"),
-            tr("只累计未暂停、未被情境抑制的活跃时间。"),
+            tr("调整休息节奏"),
+            tr("选择「自定义」可以修改时间和开启长休息。"),
         )
-        form = QFormLayout()
+        form = self._cadence_form = QFormLayout()
         form.setHorizontalSpacing(24)
         form.setVerticalSpacing(12)
         self._mode_combo = QComboBox()
@@ -173,13 +175,13 @@ class BreakPage(ScrollPage):
 
         self._pet_card = pet_card = Card(
             tr("桌面伙伴与倒计时"),
-            tr("桌面伙伴独立常驻；休息倒计时可以显示在伙伴气泡或仅保留托盘。"),
+            tr("倒计时可以在悬停时查看，也可以只放在托盘。到点后只显示一张提醒卡。"),
         )
         pet_form = QFormLayout()
         self._display_combo = QComboBox()
-        self._display_combo.addItem(tr("显示倒计时桌宠"), "floating")
+        self._display_combo.addItem(tr("悬停和托盘"), "floating")
         self._display_combo.addItem(tr("仅在托盘显示"), "tray")
-        self._display_combo.addItem(tr("完全隐藏倒计时"), "hidden")
+        self._display_combo.addItem(tr("隐藏倒计时"), "hidden")
         set_accessible(self._display_combo, tr("休息倒计时显示方式"))
         pet_form.addRow(tr("显示方式"), self._display_combo)
         pet_actions = QHBoxLayout()
@@ -239,8 +241,21 @@ class BreakPage(ScrollPage):
         if break_tick is not None:
             break_tick.connect(self._render_break_tick)
 
+    def resizeEvent(self, event) -> None:
+        super().resizeEvent(event)
+        compact = self.viewport().width() < 560
+        for row in (self._status_row, self._action_row):
+            row.setDirection(QBoxLayout.TopToBottom if compact else QBoxLayout.LeftToRight)
+
     def _render_break_tick(self, remaining: int, _total: int) -> None:
         state = self._controller.state
+        remaining_long = None
+        if first_state_value(state, 'break_cadence.long_enabled', 'breaks.cadence.long_enabled',
+                             'breaks.long_enabled', default=False):
+            remaining_long = getattr(self._controller, 'long_break_remaining', None)
+        self._render_clock(state, remaining, remaining_long)
+
+    def _render_clock(self, state, remaining: int, remaining_long: int | None) -> None:
         enabled = bool(first_state_value(state, "breaks.enabled", default=False))
         phase = str(first_state_value(state, "breaks.phase", default="stopped"))
         paused = bool(first_state_value(state, "breaks.paused", default=False))
@@ -256,9 +271,17 @@ class BreakPage(ScrollPage):
         elif phase == "snoozed":
             status = tr('已延后 · {0} 后再次提醒', format_duration(remaining))
         else:
-            status = tr('距离下次休息 {0}', format_duration(remaining))
+            due = min(remaining, remaining_long) if remaining_long is not None else remaining
+            status = tr('距离下次休息 {0}', format_duration(due))
         self._status_label.setText(status)
         self._status_label.setAccessibleName(status)
+        show_both = enabled and phase == 'working' and remaining_long is not None
+        self._cadence_label.setVisible(show_both)
+        if show_both:
+            cadence = tr('短休息还剩 {0}', format_duration(remaining))
+            cadence += tr(' · 长休息还剩 {0}', format_duration(remaining_long))
+            self._cadence_label.setText(cadence)
+            self._cadence_label.setAccessibleName(cadence)
 
     def _toggle_pause(self) -> None:
         paused = bool(first_state_value(self._controller.state, "breaks.paused", default=False))
@@ -279,6 +302,9 @@ class BreakPage(ScrollPage):
         custom = mode == "custom" and available
         self._work_spin.setEnabled(custom)
         self._break_spin.setEnabled(custom)
+        self._cadence_form.setRowVisible(self._long_toggle, mode == 'custom')
+        self._cadence_form.setRowVisible(self._long_interval_spin, long_enabled)
+        self._cadence_form.setRowVisible(self._long_duration_spin, long_enabled)
         self._long_toggle.setEnabled(custom)
         self._long_interval_spin.setEnabled(custom and long_enabled)
         self._long_duration_spin.setEnabled(custom and long_enabled)
@@ -477,27 +503,12 @@ class BreakPage(ScrollPage):
                 with QSignalBlocker(self._rest_scene_combo):
                     self._rest_scene_combo.setCurrentIndex(scene_index)
 
-            if not enabled or phase == "stopped":
-                status = tr("提醒未启用")
-            elif paused:
-                status = tr('计时已暂停 · 剩余 {0}', format_duration(remaining))
-            elif phase == "resting":
-                status = tr('休息中 · 剩余 {0}', format_duration(remaining))
-            elif phase == "prompting":
-                status = tr("休息提醒等待处理")
-            elif phase == "snoozed":
-                status = tr('已延后 · {0} 后再次提醒', format_duration(remaining))
-            else:
-                status = tr('距离下次休息 {0}', format_duration(remaining))
-            self._status_label.setText(status)
-            self._status_label.setAccessibleName(status)
+            self._render_clock(
+                state,
+                short_remaining if phase == "working" else remaining,
+                long_remaining if long_enabled else None,
+            )
             refresh_property(self._status_dot, "active", enabled and not paused)
-            cadence_text = tr('短休息还剩 {0}', format_duration(short_remaining))
-            if long_enabled:
-                cadence_text += tr(' · 长休息还剩 {0}', format_duration(long_remaining))
-            self._cadence_label.setText(cadence_text)
-            self._cadence_label.setAccessibleName(cadence_text)
-
             self._pause_button.setText(tr("继续计时") if paused else tr("暂停计时"))
             self._pause_button.setEnabled(enabled)
             due_surface = phase in {"resting", "prompting", "snoozed"}

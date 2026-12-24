@@ -138,7 +138,7 @@ class TestSettingsDefaults:
         assert settings.force_break is False
 
     def test_break_countdown_display_default(self, settings):
-        assert settings.break_countdown_display == "tray"
+        assert settings.break_countdown_display == "floating"
 
     def test_focus_enabled_default(self, settings):
         assert settings.focus_enabled is False

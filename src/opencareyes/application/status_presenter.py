@@ -31,12 +31,24 @@ class FeatureStatusPresentation:
 
 
 @dataclass(frozen=True, slots=True)
+class BreakClock:
+    """The announcement can be a time or an explanation of why time is paused."""
+
+    text: str
+    seconds: int | None = None
+
+    @property
+    def display(self) -> str:
+        return _format_duration(self.seconds) if self.seconds is not None else self.text
+
+
+@dataclass(frozen=True, slots=True)
 class StatusPresentation:
     """Comparable text projection used by all low-frequency status surfaces."""
 
     headline: str
     detail: str
-    next_break_text: str
+    clock: BreakClock
     pause_text: str
     resume_condition: str
     filter: FeatureStatusPresentation
@@ -44,6 +56,10 @@ class StatusPresentation:
     breaks: FeatureStatusPresentation
     focus: FeatureStatusPresentation
     can_start_rest: bool = False
+
+    @property
+    def next_break_text(self) -> str:
+        return self.clock.text
 
     @property
     def effects(self) -> tuple[FeatureStatusPresentation, ...]:
@@ -175,18 +191,18 @@ class StatusPresenter:
             (item.resume_condition for item in effects if item.resume_condition),
             "",
         )
-        next_break_text = cls.next_break_text(state, breaks_status)
+        clock = cls.break_clock(state, breaks_status)
         headline, detail = cls._companion_copy(
             state,
             breaks_status=breaks_status,
             global_pause=global_pause,
             pause_text=pause_text,
-            next_break_text=next_break_text,
+            next_break_text=clock.text,
         )
         return StatusPresentation(
             headline=headline,
             detail=detail,
-            next_break_text=next_break_text,
+            clock=clock,
             pause_text=pause_text,
             resume_condition=resume_condition,
             filter=filter_status,
@@ -317,39 +333,53 @@ class StatusPresenter:
         long_remaining: int | None = None,
         compact: bool = False,
     ) -> str:
+        return cls.break_clock(
+            state, status, remaining=remaining, long_remaining=long_remaining, compact=compact,
+        ).text
+
+    @classmethod
+    def break_clock(
+        cls,
+        state: object,
+        status: FeatureStatusPresentation | None = None,
+        *,
+        remaining: int | None = None,
+        long_remaining: int | None = None,
+        compact: bool = False,
+    ) -> BreakClock:
         """Use the current tick when available. Cadence freezes during a rest or snooze."""
         status = status or cls._feature_status(state, "breaks")
         phase = str(_read(state, "breaks.phase", "stopped") or "stopped")
         if not status.desired_enabled:
-            return tr("休息提醒未开启")
+            return BreakClock(tr("休息提醒未开启"))
         global_pause = bool(_read(state, "global_pause.active", False))
         if compact and (global_pause or status.suppressed_by):
-            return tr("休息计时已暂停")
+            return BreakClock(tr("休息计时已暂停"))
         if global_pause:
-            return tr("休息计时已暂停 · 恢复后继续")
+            return BreakClock(tr("休息计时已暂停 · 恢复后继续"))
         if status.suppressed_by:
             suffix = status.resume_condition or tr("当前情境结束后自动恢复")
-            return tr('休息计时已暂停 · {0}', suffix)
+            return BreakClock(tr('休息计时已暂停 · {0}', suffix))
         if bool(_read(state, "breaks.paused", False)):
-            return tr("休息计时已暂停")
+            return BreakClock(tr("休息计时已暂停"))
         if phase == "prompting":
-            return tr("该休息一下了")
+            return BreakClock(tr("该休息一下了"))
         if remaining is None:
             remaining = _read(state, "breaks.remaining", 0)
             if phase == "working":
                 remaining = _read(state, "break_cadence.short_remaining", 0) or remaining
         if phase == "resting":
-            return tr('本次休息剩余 {0}', _format_duration(remaining))
+            return BreakClock(tr('本次休息剩余 {0}', _format_duration(remaining)))
         if phase == "snoozed":
-            return tr('已延后 · {0} 后提醒', _format_duration(remaining))
+            return BreakClock(tr('已延后 · {0} 后提醒', _format_duration(remaining)))
         if phase == "working" and _read(state, "break_cadence.long_enabled", False):
             if long_remaining is None:
                 long_remaining = _read(state, "break_cadence.long_remaining", None)
             if long_remaining is not None:
                 remaining = min(int(remaining or 0), int(long_remaining))
         if int(remaining or 0) <= 0:
-            return tr("正在准备下一次休息")
-        return tr('距离下次休息 {0}', _format_duration(remaining))
+            return BreakClock(tr("正在准备下一次休息"))
+        return BreakClock(tr('距离下次休息 {0}', _format_duration(remaining)), int(remaining))
 
     @staticmethod
     def _companion_copy(

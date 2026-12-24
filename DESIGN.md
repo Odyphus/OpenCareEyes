@@ -2,20 +2,20 @@
 name: OpenCareEyes Windows Soft Fluent
 description: 伙伴小屋的柔和原生 Windows 视觉规范
 colors:
-  primary-light: "#8CAEBE"
-  primary-dark: "#7196A9"
-  background-light: "#E7EDEF"
-  background-dark: "#19232A"
-  card-light: "#EEF2F1"
-  card-dark: "#24323B"
-  text-light: "#293A41"
-  text-dark: "#E0E8EB"
+  primary-light: "#355FC1"
+  primary-dark: "#99BDFF"
+  background-light: "#F3F6FC"
+  background-dark: "#101826"
+  card-light: "#FFFFFF"
+  card-dark: "#192435"
+  text-light: "#172942"
+  text-dark: "#F2F6FE"
   warm-value-light: "#9D570A"
   warm-accent: "#F2A65A"
   brand-accent: "#5B8DEF"
   pet-accent: "#65BFA5"
-  focus-light: "#527A8B"
-  focus-dark: "#A1C0D0"
+  focus-light: "#305DC7"
+  focus-dark: "#BCD5FF"
 typography:
   title:
     fontFamily: "Segoe UI, Microsoft YaHei UI, sans-serif"
@@ -35,8 +35,8 @@ rounded:
   field: "8px"
   button: "9px"
   disclosure: "10px"
-  card: "12px"
-  companion-card: "14px"
+  card: "15px"
+  companion-card: "18px"
 spacing:
   small: "8px"
   group: "12px"
@@ -76,13 +76,13 @@ ThemeSnapshot(
 
 | 语义 | token / 默认值 | 使用规则 |
 |---|---|---|
-| 主界面主要操作 | 亮 `#8CAEBE` / 暗 `#7196A9` | 主要按钮与选中方案；不可表示成功 |
+| 主界面主要操作 | 亮 `#355FC1` / 暗 `#99BDFF` | 主要按钮与选中方案；不可表示成功 |
 | 品牌快照强调 | `#5B8DEF` | 保留共享主题语义，具体控件遵循当前 QSS |
 | 暖色强调 / 色温数值 | `#F2A65A`；亮色数值 `#9D570A` | 暖色用于夜间场景；亮色数值使用更深的文字色，暗色数值保留暖色强调 |
 | 默认伙伴强调 | `#65BFA5` | 伙伴舞台和轻量状态点缀 |
-| 亮色背景/卡片/正文 | `#E7EDEF` / `#EEF2F1` / `#293A41` | 内容层次由灰蓝底面、灰绿卡片、轻边框和间距共同表达 |
-| 暗色背景/卡片/正文 | `#19232A` / `#24323B` / `#E0E8EB` | 避免纯黑大面积背景和发光描边 |
-| 亮/暗键盘焦点 | `#527A8B` / `#A1C0D0` | 导航与折叠标题使用清楚的焦点边框；其他控件遵循各自 QSS 焦点规则 |
+| 亮色背景/卡片/正文 | `#F3F6FC` / `#FFFFFF` / `#172942` | 内容层次由浅蓝底面、白色卡片、轻边框和间距共同表达 |
+| 暗色背景/卡片/正文 | `#101826` / `#192435` / `#F2F6FE` | 避免纯黑大面积背景和发光描边 |
+| 亮/暗键盘焦点 | `#305DC7` / `#BCD5FF` | 导航与折叠标题使用清楚的焦点边框；其他控件遵循各自 QSS 焦点规则 |
 | 圆角 | 8 / 9 / 10 / 12 / 14 px | 输入控件、按钮、折叠区与提示、普通卡片、首页伙伴卡；不把所有容器做成胶囊 |
 | 间距 | 8 px 基线 | 常用 8、12、16、24；同组紧、跨组松 |
 
@@ -101,6 +101,8 @@ ThemeSnapshot(
 ## 布局和响应式
 
 - 主窗口默认 `980×720`，最小 `480×320`，尺寸均为逻辑像素；支持 100%–200% DPI，并在显示时按当前工作区收回窗口。
+- 首页海景按主题、尺寸和屏幕缩放缓存。数字和进度直接使用计时器的剩余秒数。暂停、延后和休息时显示相应说明。
+- 渐进提醒的操作只放在右下角的 BreakPrompt 中。伙伴播放动作，暂时收起悬停倒计时。
 - 首页伙伴预览与状态/操作区按 `40:60` 分配伸展空间；默认窗口首屏同时展示休息/暂停、屏幕与专注实际状态，以及常用工具。
 - 页面只保留一个主标题和一个主要操作；相邻卡片避免重复同一状态。
 - 窗口宽度不低于 `760` 时保留 `188` 宽侧栏；低于 `760` 时导航移至 `64` 高顶部，首页、伙伴、屏幕与休息、设置始终显示完整中文名称。

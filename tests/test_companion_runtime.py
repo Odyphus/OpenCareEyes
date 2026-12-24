@@ -345,7 +345,7 @@ def test_retired_status_card_cannot_be_opened():
     surface.close()
 
 
-def test_global_pause_clears_due_visual_and_restores_latest_prompt_once():
+def test_global_pause_restores_due_gesture_once_without_opening_a_second_card():
     QApplication.instance() or QApplication(sys.argv)
     settings = Settings(MemoryStore())
     companion = CompanionCoordinator(
@@ -364,7 +364,7 @@ def test_global_pause_clears_due_visual_and_restores_latest_prompt_once():
 
     runtime.sync_state(due)
     assert companion.state.behavior.event_kind == 'break.due'
-    assert bubble.is_rest_prompt_active is True
+    assert not bubble.isVisible()
 
     paused = replace(
         due,
@@ -380,7 +380,7 @@ def test_global_pause_clears_due_visual_and_restores_latest_prompt_once():
 
     runtime.sync_state(due)
     assert companion.state.behavior.event_kind == 'break.due'
-    assert bubble.is_rest_prompt_active is True
+    assert not bubble.isVisible()
     assert len(surface.actions) == action_count + 1
     runtime.shutdown()
 

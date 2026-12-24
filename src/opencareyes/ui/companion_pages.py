@@ -1,6 +1,8 @@
-"""Pet-first control-centre pages for OpenCareEyes v0.5."""
+"""Desktop companion and break controls."""
 
 from __future__ import annotations
+
+import os
 
 from PySide6.QtCore import (
     QAbstractListModel,
@@ -18,6 +20,7 @@ from PySide6.QtGui import (
     QAccessibleEvent,
     QColor,
     QImage,
+    QIcon,
     QPainter,
     QPainterPath,
     QPen,
@@ -36,6 +39,7 @@ from PySide6.QtWidgets import (
     QMenu,
     QToolButton,
     QPushButton,
+    QProgressBar,
     QSlider,
     QSizePolicy,
     QStyle,
@@ -45,7 +49,9 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from opencareyes.constants import ICONS_DIR
 from opencareyes.i18n import tr
+from opencareyes.ui.companion_scene import seascape
 from opencareyes.application.status_presenter import StatusPresenter
 from opencareyes.ui.blue_light_page import BlueLightPage
 from opencareyes.ui.break_page import BreakPage
@@ -73,6 +79,7 @@ class FerretPreview(QWidget):
         self.setMinimumSize(240, 220)
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         self.setAccessibleName(tr('桌面伙伴预览'))
+        self._scene_key = None
         self._preview_path = ''
         self._preview_pet_id = ''
         self._surface = None
@@ -151,17 +158,15 @@ class FerretPreview(QWidget):
     def paintEvent(self, _event) -> None:
         painter = QPainter(self)
         painter.setRenderHint(QPainter.Antialiasing)
-        area = QRectF(self.rect()).adjusted(16, 16, -16, -16)
+        area = QRectF(self.rect())
         theme = getattr(QApplication.instance(), 'theme_snapshot', None)
         if not bool(getattr(theme, 'high_contrast', False)):
-            dark = getattr(theme, 'resolved', 'light') == 'dark'
-            window = QRectF(area.center().x() - 83, area.top() + 6, 166, min(210, area.height() - 12))
-            painter.setPen(Qt.NoPen)
-            painter.setBrush(QColor('#20343A' if dark else '#E3EDE9'))
-            painter.drawRoundedRect(window, 72, 72)
-            painter.setPen(QPen(QColor('#355056' if dark else '#C0D4CB'), 1.5))
-            painter.drawLine(QPointF(window.center().x(), window.top()), QPointF(window.center().x(), window.bottom()))
-            painter.drawLine(QPointF(window.left(), window.center().y()), QPointF(window.right(), window.center().y()))
+            night = getattr(theme, 'resolved', 'light') == 'dark'
+            key = self.size(), self.devicePixelRatioF(), night
+            if self._scene_key != key:
+                self._scene = seascape(key[0], key[1], night=night)
+                self._scene_key = key
+            painter.drawPixmap(0, 0, self._scene)
         surface = self._surface
         if (surface is not None and surface.isVisible() and surface.has_asset_frame
                 and surface.pet_id == self._preview_pet_id):
@@ -542,43 +547,62 @@ class CompanionHomePage(ScrollPage):
     def __init__(self, controller, parent=None, *, asset_repository=None):
         super().__init__(parent)
         self._controller = controller
-        self.layout.addWidget(
-            PageHeader(
-                tr('专注，也记得休息'),
-                tr('看看当前状态，按自己的节奏歇一会儿。'),
-            )
-        )
+        self.layout.setSpacing(12)
+        header = QHBoxLayout()
+        header.setSpacing(12)
+        self._name = QLabel(tr('伙伴'))
+        self._name.setObjectName('pageTitle')
+        self._name.setWordWrap(True)
+        header.addWidget(self._name)
+        self._status = QLabel()
+        self._status.setObjectName('statusDetail')
+        self._status.setWordWrap(True)
+        header.addWidget(self._status)
+        header.addStretch()
+        configure = QPushButton(tr('调整休息节奏'))
+        configure.setObjectName('quietButton')
+        configure.setIcon(QIcon(os.path.join(ICONS_DIR, 'nav-breaks.svg')))
+        configure.clicked.connect(lambda: self.page_requested.emit('休息角'))
+        header.addWidget(configure)
+        self.layout.addLayout(header)
 
         self._compact = None
         hero = Card()
         hero.setObjectName('companionHeroCard')
-        hero.body.setContentsMargins(20, 16, 20, 16)
+        hero.body.setContentsMargins(14, 14, 20, 14)
         self._hero_layout = QBoxLayout(QBoxLayout.LeftToRight)
-        self._hero_layout.setSpacing(24)
+        self._hero_layout.setSpacing(26)
         self._preview = FerretPreview(asset_repository=asset_repository)
         self._preview.setObjectName('companionStage')
         self._hero_layout.addWidget(self._preview, 40)
         copy = QVBoxLayout()
-        copy.setSpacing(8)
-        self._name = QLabel(tr('伙伴'))
-        self._name.setObjectName('cardTitle')
-        self._status = QLabel(tr('正在安静陪伴'))
-        self._status.setObjectName('statusDetail')
-        self._status.setWordWrap(True)
+        copy.setSpacing(6)
+        self._clock_caption = QLabel(tr('下一次休息'))
+        self._clock_caption.setObjectName('clockCaption')
         self._next_break = QLabel()
         self._next_break.setObjectName('restStatus')
         self._next_break.setWordWrap(True)
-        self._next_break.setAccessibleName(tr('下一次休息'))
-        self._detail = QLabel(tr('本地运行 · 所有数据仅保存在本机'))
+        self._progress = QProgressBar()
+        self._progress.setObjectName('workProgress')
+        self._progress.setTextVisible(False)
+        self._progress.setFixedHeight(6)
+        for widget in (self._clock_caption, self._progress):
+            policy = widget.sizePolicy()
+            policy.setRetainSizeWhenHidden(True)
+            widget.setSizePolicy(policy)
+        self._progress.setAccessibleName(tr('下一次休息'))
+        self._detail = QLabel()
         self._detail.setObjectName('statusDetail')
         self._detail.setWordWrap(True)
-        copy.addWidget(self._name)
-        copy.addWidget(self._status)
-        copy.addSpacing(8)
-        copy.addWidget(self._next_break)
-        copy.addWidget(self._detail)
         copy.addStretch()
+        copy.addWidget(self._clock_caption)
+        copy.addWidget(self._next_break)
+        copy.addWidget(self._progress)
+        copy.addSpacing(3)
+        copy.addWidget(self._detail)
+        copy.addSpacing(9)
         actions = QBoxLayout(QBoxLayout.LeftToRight)
+        actions.setSpacing(10)
         self._rest_actions = actions
         rest = QPushButton(tr('现在休息'))
         self._rest_button = rest
@@ -591,25 +615,75 @@ class CompanionHomePage(ScrollPage):
         self._pause_button.clicked.connect(self._toggle_pause)
         actions.addWidget(self._pause_button)
         copy.addLayout(actions)
-        configure = QPushButton(tr('调整休息节奏'))
-        configure.setObjectName('quietButton')
-        # Use MainPanel's stable route keys, independent of translated labels.
-        configure.clicked.connect(lambda: self.page_requested.emit('休息角'))
-        copy.addWidget(configure, 0, Qt.AlignLeft)
+        copy.addStretch()
         self._hero_layout.addLayout(copy, 60)
         hero.body.addLayout(self._hero_layout)
         self.layout.addWidget(hero)
+
+        self._effect_layout = QBoxLayout(QBoxLayout.LeftToRight)
+        self._effect_layout.setSpacing(10)
+        self._effect_rows = {}
+        self._effect_buttons = {}
+        for feature, label, route, icon in (
+            ('focus', tr('专注'), '学习桌', 'nav-focus.svg'),
+            ('dimmer', tr('屏幕调暗'), '屏幕舒适', 'nav-display.svg'),
+            ('filter', tr('Windows 夜间模式'), None, 'nav-moon.svg'),
+        ):
+            action = QPushButton()
+            action.setObjectName('effectShortcut')
+            action.setCursor(Qt.PointingHandCursor)
+            action.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+            action.setAccessibleName(tr('打开{0}设置', label))
+            if route is None:
+                opener = getattr(self._controller, 'open_windows_night_light', None)
+                action.setEnabled(callable(opener))
+                if callable(opener):
+                    action.clicked.connect(opener)
+            else:
+                action.clicked.connect(lambda _checked=False, selected=route: self.page_requested.emit(selected))
+            row = QHBoxLayout(action)
+            row.setContentsMargins(14, 10, 12, 10)
+            row.setSpacing(9)
+            glyph = QLabel()
+            glyph.setPixmap(QIcon(os.path.join(ICONS_DIR, icon)).pixmap(QSize(22, 22)))
+            row.addWidget(glyph)
+            labels = QVBoxLayout()
+            labels.setSpacing(2)
+            title = QLabel(label)
+            title.setObjectName('effectTitle')
+            title.setWordWrap(True)
+            labels.addWidget(title)
+            status = QLabel()
+            status.setObjectName('effectDetail')
+            status.setWordWrap(True)
+            labels.addWidget(status)
+            row.addLayout(labels, 1)
+            arrow = QLabel('›')
+            arrow.setObjectName('shortcutArrow')
+            row.addWidget(arrow)
+            for child in action.findChildren(QLabel):
+                child.setAttribute(Qt.WA_TransparentForMouseEvents)
+            self._effect_layout.addWidget(action, 1)
+            self._effect_rows[feature] = status
+            self._effect_buttons[feature] = action
+        self.layout.addLayout(self._effect_layout)
         self._tricks = CompanionGallery(controller, featured=True)
         self._tricks.open_all.connect(lambda: self.page_requested.emit('pet_actions'))
         self.layout.addWidget(self._tricks)
 
-        self._quick_card = Card(tr('常用工具'))
-        self._quick_card.body.setContentsMargins(20, 14, 20, 14)
-        self._quick_card.body.setSpacing(8)
+        self._quick_card = Card()
+        self._quick_card.body.setContentsMargins(14, 8, 14, 8)
+        self._tools_row = QBoxLayout(QBoxLayout.LeftToRight)
+        title = QLabel(tr('常用工具'))
+        title.setObjectName('cardTitle')
+        self._tools_row.addWidget(title)
         self._quick_grid = QGridLayout()
-        self._quick_card.body.addLayout(self._quick_grid)
+        self._tools_row.addLayout(self._quick_grid, 1)
+        self._quick_card.body.addLayout(self._tools_row)
         self._quick_grid.setContentsMargins(0, 0, 0, 0)
         self._quick_grid.setSpacing(8)
+        for column in range(3):
+            self._quick_grid.setColumnStretch(column, 1)
         self._quick_buttons = []
         for label, tool_id in ((tr('倒计时'), 'timer'), (tr('便签'), 'notes')):
             button = QPushButton(label)
@@ -620,6 +694,7 @@ class CompanionHomePage(ScrollPage):
             )
             self._quick_buttons.append(button)
         more = QToolButton()
+        more.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         more.setText(tr('更多工具'))
         more.setAccessibleName(tr('更多工具'))
         more.setPopupMode(QToolButton.InstantPopup)
@@ -632,43 +707,7 @@ class CompanionHomePage(ScrollPage):
         more.setMinimumHeight(36)
         self._quick_buttons.append(more)
 
-        self._effects_card = Card(tr('屏幕与专注'))
-        self._effects_card.body.setContentsMargins(20, 14, 20, 14)
-        self._effects_card.body.setSpacing(6)
-        self._effect_rows = {}
-        for feature_id, label, route in (
-            ('filter', tr('Windows 夜间模式'), None),
-            ('dimmer', tr('屏幕调暗'), '屏幕舒适'),
-            ('focus', tr('专注'), '学习桌'),
-        ):
-            row = QHBoxLayout()
-            title = QLabel(label)
-            title.setObjectName('effectTitle')
-            title.setMinimumWidth(70)
-            status = QLabel()
-            status.setObjectName('statusDetail')
-            status.setWordWrap(True)
-            action = QPushButton(tr('调整') if feature_id != 'focus' else tr('打开'))
-            action.setObjectName('quietButton')
-            action.setAccessibleName(tr('打开{0}设置', label))
-            if feature_id == 'filter':
-                action.setText(tr('打开'))
-                opener = getattr(self._controller, 'open_windows_night_light', None)
-                action.setEnabled(callable(opener))
-                if callable(opener):
-                    action.clicked.connect(opener)
-            else:
-                action.clicked.connect(lambda _checked=False, selected=route: self.page_requested.emit(selected))
-            row.addWidget(title)
-            row.addWidget(status, 1)
-            row.addWidget(action)
-            self._effects_card.body.addLayout(row)
-            self._effect_rows[feature_id] = status
-        self._bottom_layout = QBoxLayout(QBoxLayout.TopToBottom)
-        self._bottom_layout.setSpacing(12)
-        self._bottom_layout.addWidget(self._effects_card)
-        self._bottom_layout.addWidget(self._quick_card)
-        self.layout.addLayout(self._bottom_layout)
+        self.layout.addWidget(self._quick_card)
         self.layout.addStretch()
 
         controller.state_changed.connect(self.render)
@@ -696,25 +735,48 @@ class CompanionHomePage(ScrollPage):
         else:
             self._controller.pause_all(minutes=30)
 
+    def _show_clock(self, clock, total):
+        counting = clock.seconds is not None
+        if self._next_break.property('counting') != counting:
+            self._clock_caption.setVisible(counting)
+            self._next_break.setProperty('counting', counting)
+            style = self._next_break.style()
+            style.unpolish(self._next_break)
+            style.polish(self._next_break)
+            self._next_break.updateGeometry()
+        self._next_break.setAccessibleName(clock.text)
+        self._next_break.setText(clock.display)
+        self._progress.setVisible(counting and total > 0)
+        if counting and total > 0:
+            self._progress.setRange(0, total)
+            self._progress.setValue(max(0, total - clock.seconds))
+
     def _render_break_tick(self, remaining: int, _total: int = 0) -> None:
-        self._next_break.setText(StatusPresenter.next_break_text(
+        self._show_clock(StatusPresenter.break_clock(
             self._controller.state, remaining=remaining,
             long_remaining=getattr(self._controller, 'long_break_remaining', None),
-        ))
+        ), _total)
 
     def resizeEvent(self, event) -> None:
         super().resizeEvent(event)
         self._apply_compact_layout(self.viewport().width() < 640)
 
     def _apply_compact_layout(self, compact: bool) -> None:
+        # Only stack the actions when the translated buttons cannot share one row.
+        required = sum(b.sizeHint().width() for b in (self._rest_button, self._pause_button))
+        self._rest_actions.setDirection(
+            QBoxLayout.TopToBottom if compact and self.viewport().width() < required + 82
+            else QBoxLayout.LeftToRight
+        )
         if self._compact is compact:
             return
         self._compact = compact
         self._hero_layout.setDirection(
             QBoxLayout.TopToBottom if compact else QBoxLayout.LeftToRight
         )
-        self._rest_actions.setDirection(QBoxLayout.LeftToRight)
-        self._bottom_layout.setDirection(QBoxLayout.TopToBottom)
+
+        self._effect_layout.setDirection(QBoxLayout.TopToBottom if compact else QBoxLayout.LeftToRight)
+        self._tools_row.setDirection(QBoxLayout.TopToBottom if compact else QBoxLayout.LeftToRight)
         self.content.layout().setContentsMargins(
             16 if compact else 28,
             16 if compact else 24,
@@ -725,8 +787,8 @@ class CompanionHomePage(ScrollPage):
             self._preview.setMinimumSize(180, 160)
             self._preview.setMaximumHeight(180)
         else:
-            self._preview.setMinimumSize(210, 210)
-            self._preview.setMaximumHeight(240)
+            self._preview.setMinimumSize(190, 204)
+            self._preview.setMaximumHeight(220)
         while self._quick_grid.count():
             self._quick_grid.takeAt(0)
         columns = 3
@@ -776,10 +838,11 @@ class CompanionHomePage(ScrollPage):
         self._rest_button.setAccessibleName(self._rest_button.text())
         self._rest_button.setToolTip(tr('立即开始一次休息') if presentation.can_start_rest else presentation.next_break_text)
         status_text = presentation.headline
+        self._status.setVisible(presentation.detail != presentation.next_break_text and status_text != presentation.next_break_text)
         if self._status.text() != status_text:
             self._status.setText(status_text)
 
-        self._next_break.setText(presentation.next_break_text)
+        self._show_clock(presentation.clock, first_state_value(state, 'breaks.total', default=0))
         detail_text = presentation.detail if presentation.detail != presentation.next_break_text else tr('短休息 {0} 秒 · 按活跃用眼时间计时', int(first_state_value(state, "breaks.break_duration", default=20)))
         if self._detail.text() != detail_text:
             self._detail.setText(detail_text)
@@ -802,7 +865,9 @@ class CompanionHomePage(ScrollPage):
             if effect.resume_condition:
                 value += f' · {effect.resume_condition}'
             label.setText(value)
-            label.setToolTip(effect.detail)
+            action = self._effect_buttons[effect.feature_id]
+            action.setAccessibleDescription(value)
+            action.setToolTip(effect.detail)
 
 
 class PetCatalogPage(ScrollPage):
@@ -866,9 +931,9 @@ class PetCatalogPage(ScrollPage):
         self._countdown_layout = countdown_row
         countdown_row.addWidget(QLabel(tr('休息倒计时')))
         self._countdown_display = QComboBox()
-        self._countdown_display.addItem(tr('显示在休息提示'), 'floating')
+        self._countdown_display.addItem(tr('悬停和托盘'), 'floating')
         self._countdown_display.addItem(tr('仅在托盘显示'), 'tray')
-        self._countdown_display.addItem(tr('完全隐藏'), 'hidden')
+        self._countdown_display.addItem(tr('隐藏倒计时'), 'hidden')
         self._countdown_display.setAccessibleName(tr('休息倒计时显示位置'))
         countdown_row.addWidget(self._countdown_display, 1)
         appearance.body.addLayout(countdown_row)

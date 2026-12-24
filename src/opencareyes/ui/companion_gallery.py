@@ -35,7 +35,8 @@ class _TrickButton(QToolButton):
         self.setToolButtonStyle(Qt.ToolButtonTextUnderIcon)
         self.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
         self.setMinimumWidth(0)
-        self.setFixedHeight(124)
+        self._featured = parent._featured
+        self.setFixedHeight(110 if self._featured else 124)
         self.setCheckable(True)
         image = _thumbnails().copy(index % 6 * 192, index // 6 * 192, 192, 192)
         if trick.action == 'dizzy' and not image.isNull():
@@ -49,7 +50,7 @@ class _TrickButton(QToolButton):
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
-        side = max(36, min(92, self.width() - 6))
+        side = max(36, min(74 if self._featured else 90, self.width() - 10))
         self.setIconSize(QSize(side, side))
         self.setText(self.fontMetrics().elidedText(
             self.accessibleName(), Qt.ElideRight, max(1, self.width() - 10)
